@@ -1,3 +1,4 @@
+using EnglishSchool.SharedKernel.Outbox;
 using Scalar.AspNetCore;
 using Serilog;
 
@@ -22,6 +23,7 @@ internal static class HostSetup
         services.AddHostAntiforgery();
         services.AddHostHealthChecks();
         services.AddHostHangfire(configuration);
+        services.AddOutboxProcessor(configuration);
 
         services.AddAuthentication();
         services.AddAuthorization();
