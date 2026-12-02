@@ -1,6 +1,8 @@
 using EnglishSchool.IntegrationTests.Infrastructure;
 using EnglishSchool.SharedKernel.Outbox;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -45,7 +47,8 @@ public sealed class OutboxTests(ApiFactory factory) : IAsyncLifetime
             await using var scope = _services.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<OutboxTestDbContext>();
             await db.Database.ExecuteSqlRawAsync($"DROP SCHEMA IF EXISTS {OutboxTestDbContext.Schema} CASCADE");
-            await db.Database.EnsureCreatedAsync();
+            // EnsureCreated is a no-op once the database has any tables (the modules' migrations), so create ours directly.
+            await db.GetService<IRelationalDatabaseCreator>().CreateTablesAsync();
         }
         catch
         {

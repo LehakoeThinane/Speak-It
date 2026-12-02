@@ -33,8 +33,9 @@ public sealed class HostTests(ApiFactory factory)
     [Fact]
     public async Task Readiness_is_unhealthy_when_postgres_is_unreachable()
     {
-        using var broken = factory.WithWebHostBuilder(b =>
-            b.UseSetting("ConnectionStrings:Database", "Host=127.0.0.1;Port=1;Username=x;Password=x;Timeout=1"));
+        using var broken = factory.WithWebHostBuilder(b => b
+            .UseSetting("ConnectionStrings:Database", "Host=127.0.0.1;Port=1;Username=x;Password=x;Timeout=1")
+            .UseSetting("Database:MigrateOnStartup", "false"));
         using var client = broken.CreateClient();
 
         var response = await client.GetAsync(new Uri("/health/ready", UriKind.Relative), TestContext.Current.CancellationToken);

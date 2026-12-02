@@ -1,3 +1,4 @@
+using EnglishSchool.Modules.Identity;
 using EnglishSchool.SharedKernel.Modules;
 
 namespace EnglishSchool.Api;
@@ -7,6 +8,6 @@ internal static class ModuleRegistry
 {
     public static IReadOnlyList<IModule> All { get; } =
     [
-        // Modules are added here as they are built (Identity, Notifications, …).
+        new IdentityModule(),
     ];
 }

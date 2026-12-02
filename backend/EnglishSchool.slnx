@@ -6,8 +6,14 @@
   <Folder Name="/src/Host/">
     <Project Path="src/Host/EnglishSchool.Api/EnglishSchool.Api.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/EnglishSchool.Modules.Identity.Contracts/EnglishSchool.Modules.Identity.Contracts.csproj" />
+    <Project Path="src/Modules/Identity/EnglishSchool.Modules.Identity/EnglishSchool.Modules.Identity.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/EnglishSchool.IntegrationTests/EnglishSchool.IntegrationTests.csproj" />
+    <Project Path="tests/EnglishSchool.Modules.Identity.UnitTests/EnglishSchool.Modules.Identity.UnitTests.csproj" />
     <Project Path="tests/EnglishSchool.SharedKernel.UnitTests/EnglishSchool.SharedKernel.UnitTests.csproj" />
   </Folder>
 </Solution>

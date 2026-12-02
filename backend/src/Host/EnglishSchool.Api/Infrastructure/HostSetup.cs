@@ -17,6 +17,7 @@ internal static class HostSetup
         builder.AddLogging();
         builder.AddTelemetry();
         services.AddDatabase(configuration);
+        services.AddHostedService<DatabaseMigrator>(); // before the outbox processor and Hangfire
         services.AddHostProblemDetails();
         services.AddHostForwardedHeaders(configuration);
         services.AddHostRateLimiting(configuration);

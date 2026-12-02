@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\BuildingBlocks\EnglishSchool.SharedKernel\EnglishSchool.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Modules\Identity\EnglishSchool.Modules.Identity\EnglishSchool.Modules.Identity.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -7,6 +7,8 @@ WORKDIR /src
 # Restore first, so package downloads are cached while only source files change.
 COPY backend/Directory.Build.props backend/Directory.Packages.props backend/
 COPY backend/src/BuildingBlocks/EnglishSchool.SharedKernel/EnglishSchool.SharedKernel.csproj backend/src/BuildingBlocks/EnglishSchool.SharedKernel/
+COPY backend/src/Modules/Identity/EnglishSchool.Modules.Identity/EnglishSchool.Modules.Identity.csproj backend/src/Modules/Identity/EnglishSchool.Modules.Identity/
+COPY backend/src/Modules/Identity/EnglishSchool.Modules.Identity.Contracts/EnglishSchool.Modules.Identity.Contracts.csproj backend/src/Modules/Identity/EnglishSchool.Modules.Identity.Contracts/
 COPY backend/src/Host/EnglishSchool.Api/EnglishSchool.Api.csproj backend/src/Host/EnglishSchool.Api/
 RUN dotnet restore backend/src/Host/EnglishSchool.Api/EnglishSchool.Api.csproj
 

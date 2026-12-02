@@ -29,5 +29,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Database", ConnectionString);
         builder.UseSetting("Hangfire:ServerEnabled", "false");
+        builder.UseSetting("Database:MigrateOnStartup", "true");
     }
 }
