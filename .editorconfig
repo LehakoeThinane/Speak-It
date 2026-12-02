@@ -44,6 +44,12 @@ dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA2007.severity = none
 # CA1848: LoggerMessage delegates; Serilog structured logging is enough here
 dotnet_diagnostic.CA1848.severity = suggestion
+# CA1716: clashes with Visual Basic keywords (Error, Module); this is a C#-only codebase
+dotnet_diagnostic.CA1716.severity = none
+# CA1000: static factories on generic types (Result<T>.Success) are the intended API
+dotnet_diagnostic.CA1000.severity = none
+# CA1711: "IIntegrationEventHandler" is the accurate name for an event handler interface
+dotnet_diagnostic.CA1711.severity = none
 
 [**/Migrations/*.cs]
 generated_code = true
