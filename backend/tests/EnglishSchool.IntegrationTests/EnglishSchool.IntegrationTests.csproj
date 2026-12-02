@@ -11,4 +11,9 @@
     <ProjectReference Include="..\..\src\Host\EnglishSchool.Api\EnglishSchool.Api.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Test classes share one database and reset it; running them one at a time keeps that safe. -->
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

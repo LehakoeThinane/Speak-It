@@ -17,10 +17,14 @@ public interface IModuleOutbox
 /// <summary>
 /// Delivers the outbox of the module that owns <typeparamref name="TContext"/>.
 /// <para>
-/// Each batch runs in one transaction that locks the claimed rows (<c>FOR UPDATE SKIP LOCKED</c>), so two instances never
-/// deliver the same message at once. Every handler that succeeds gets an <see cref="OutboxConsumer"/> row, so a retry
-/// runs only the handlers that failed. Delivery is therefore at least once per handler; handlers that call outside
-/// systems or write to another database must be idempotent (ADR 0006).
+/// A batch is claimed with a single statement that sets a short lease (<c>locked_until</c>) on rows picked with
+/// <c>FOR UPDATE SKIP LOCKED</c>, so two instances never take the same message. Handlers then run <b>outside any
+/// transaction</b>: holding a transaction open while handlers use other connections can deadlock against anything that
+/// needs a strong table lock (a migration, for example), and the database cannot detect it.
+/// </para>
+/// <para>
+/// Each successful handler's <see cref="OutboxConsumer"/> row is saved straight away, so a retry runs only the handlers
+/// that failed. Delivery is at least once per handler; handlers must be idempotent (ADR 0006).
 /// </para>
 /// </summary>
 public sealed partial class ModuleOutbox<TContext>(
@@ -41,33 +45,29 @@ public sealed partial class ModuleOutbox<TContext>(
         await using var scope = scopeFactory.CreateAsyncScope();
         var context = scope.ServiceProvider.GetRequiredService<TContext>();
 
-        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-
         var now = timeProvider.GetUtcNow();
         var messages = await context.Set<OutboxMessage>()
-            .FromSqlRaw(ClaimSql(context), now, settings.MaxAttempts, settings.BatchSize)
+            .FromSqlRaw(ClaimSql(context), now, settings.MaxAttempts, settings.BatchSize, now + settings.LeaseDuration)
             .ToListAsync(cancellationToken);
 
         if (messages.Count == 0)
         {
-            await transaction.CommitAsync(cancellationToken);
             return 0;
         }
 
         var ids = messages.Select(m => m.Id).ToList();
         var done = (await context.Set<OutboxConsumer>()
+                .AsNoTracking()
                 .Where(c => ids.Contains(c.MessageId))
                 .Select(c => new { c.MessageId, c.HandlerName })
                 .ToListAsync(cancellationToken))
             .ToLookup(c => c.MessageId, c => c.HandlerName);
 
-        foreach (var message in messages)
+        foreach (var message in messages.OrderBy(m => m.OccurredAt))
         {
             await DeliverAsync(context, dispatcher, message, done[message.Id].ToHashSet(StringComparer.Ordinal), settings, cancellationToken);
         }
 
-        await context.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
         return messages.Count;
     }
 
@@ -91,12 +91,6 @@ public sealed partial class ModuleOutbox<TContext>(
                 try
                 {
                     await dispatcher.InvokeAsync(integrationEvent, handlerName, cancellationToken);
-                    context.Set<OutboxConsumer>().Add(new OutboxConsumer
-                    {
-                        MessageId = message.Id,
-                        HandlerName = handlerName,
-                        ProcessedAt = timeProvider.GetUtcNow(),
-                    });
                 }
 #pragma warning disable CA1031 // One failing handler must not stop the others or the batch.
                 catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
@@ -104,7 +98,17 @@ public sealed partial class ModuleOutbox<TContext>(
                 {
                     failure ??= ex;
                     LogHandlerFailed(logger, ex, handlerName, message.Id, message.Attempts + 1);
+                    continue;
                 }
+
+                // Record success at once, so a crash later in the batch doesn't make this handler run again.
+                context.Set<OutboxConsumer>().Add(new OutboxConsumer
+                {
+                    MessageId = message.Id,
+                    HandlerName = handlerName,
+                    ProcessedAt = timeProvider.GetUtcNow(),
+                });
+                await context.SaveChangesAsync(cancellationToken);
             }
         }
 #pragma warning disable CA1031 // A message that can't be read is recorded as failed, not thrown.
@@ -116,21 +120,26 @@ public sealed partial class ModuleOutbox<TContext>(
         }
 
         var now = timeProvider.GetUtcNow();
+        message.LockedUntil = null;
+
         if (failure is null)
         {
             message.ProcessedAt = now;
             message.LastError = null;
-            return;
         }
-
-        message.Attempts++;
-        message.LastError = Truncate($"{failure.GetType().Name}: {failure.Message}", 4000);
-        message.NextAttemptAt = now + settings.BackoffFor(message.Attempts);
-
-        if (message.Attempts >= settings.MaxAttempts)
+        else
         {
-            LogGaveUp(logger, message.Id, message.Type, message.Attempts);
+            message.Attempts++;
+            message.LastError = Truncate($"{failure.GetType().Name}: {failure.Message}", 4000);
+            message.NextAttemptAt = now + settings.BackoffFor(message.Attempts);
+
+            if (message.Attempts >= settings.MaxAttempts)
+            {
+                LogGaveUp(logger, message.Id, message.Type, message.Attempts);
+            }
         }
+
+        await context.SaveChangesAsync(cancellationToken);
     }
 
     private static string ClaimSql(DbContext context)
@@ -141,13 +150,20 @@ public sealed partial class ModuleOutbox<TContext>(
             ? $"\"{schema}\".\"{entity.GetTableName()}\""
             : $"\"{entity.GetTableName()}\"";
 
-        // {0}, {1}, {2} are FromSqlRaw parameters (sent as real parameters, not concatenated).
+        // One statement, so it commits on its own: {0} now, {1} max attempts, {2} batch size, {3} lease end.
+        // Parameters are sent as real parameters; only the table name (from the EF model) is formatted in.
         return $$"""
-            SELECT * FROM {{table}}
-            WHERE processed_at IS NULL AND next_attempt_at <= {0} AND attempts < {1}
-            ORDER BY occurred_at
-            LIMIT {2}
-            FOR UPDATE SKIP LOCKED
+            UPDATE {{table}} SET locked_until = {3}
+            WHERE id IN (
+                SELECT id FROM {{table}}
+                WHERE processed_at IS NULL
+                  AND next_attempt_at <= {0}
+                  AND attempts < {1}
+                  AND (locked_until IS NULL OR locked_until < {0})
+                ORDER BY occurred_at
+                LIMIT {2}
+                FOR UPDATE SKIP LOCKED)
+            RETURNING *
             """;
     }
 

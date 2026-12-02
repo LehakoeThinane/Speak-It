@@ -21,6 +21,29 @@ public sealed class OutboxMessage
 
     /// <summary>Not delivered before this time (back-off after a failure).</summary>
     public DateTimeOffset NextAttemptAt { get; set; }
+
+    /// <summary>
+    /// Set while a processor is delivering the message, so other instances skip it. If that processor dies, the
+    /// lease simply runs out and the message is picked up again.
+    /// </summary>
+    public DateTimeOffset? LockedUntil { get; set; }
+
+    /// <summary>
+    /// Wraps an event that has no aggregate to raise it (for example "someone tried to register with an existing
+    /// email"). Add it to the module's DbContext so it commits with the rest of the unit of work.
+    /// </summary>
+    public static OutboxMessage From(Events.IIntegrationEvent integrationEvent, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        return new OutboxMessage
+        {
+            Id = integrationEvent.EventId,
+            Type = OutboxSerializer.TypeName(integrationEvent.GetType()),
+            Payload = OutboxSerializer.Serialize(integrationEvent),
+            OccurredAt = integrationEvent.OccurredAt,
+            NextAttemptAt = now,
+        };
+    }
 }
 
 /// <summary>Records that one handler has processed one message, so a retry skips it.</summary>

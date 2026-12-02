@@ -52,14 +52,21 @@ public sealed class HandlerLog
     public ConcurrentQueue<(string Handler, Guid ThingId)> Calls { get; } = new();
 
     public int FailuresLeft { get; set; }
+
+    /// <summary>Optional work the recording handler does while it runs (to probe database locks).</summary>
+    public Func<Task>? DuringHandler { get; set; }
 }
 
 public sealed class RecordingHandler(HandlerLog log) : IIntegrationEventHandler<ThingCreated>
 {
-    public Task HandleAsync(ThingCreated integrationEvent, CancellationToken cancellationToken)
+    public async Task HandleAsync(ThingCreated integrationEvent, CancellationToken cancellationToken)
     {
+        if (log.DuringHandler is { } probe)
+        {
+            await probe();
+        }
+
         log.Calls.Enqueue((nameof(RecordingHandler), integrationEvent.ThingId));
-        return Task.CompletedTask;
     }
 }
 

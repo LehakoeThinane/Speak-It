@@ -27,6 +27,7 @@ public static class OutboxModelBuilderExtensions
             b.Property(m => m.Attempts).HasColumnName("attempts");
             b.Property(m => m.LastError).HasColumnName("last_error").HasMaxLength(4000);
             b.Property(m => m.NextAttemptAt).HasColumnName("next_attempt_at");
+            b.Property(m => m.LockedUntil).HasColumnName("locked_until");
             b.HasIndex(m => new { m.NextAttemptAt, m.OccurredAt })
                 .HasDatabaseName("ix_outbox_messages_pending")
                 .HasFilter("processed_at IS NULL");

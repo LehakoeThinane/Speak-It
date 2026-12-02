@@ -11,6 +11,10 @@
     <Project Path="src/Modules/Identity/EnglishSchool.Modules.Identity.Contracts/EnglishSchool.Modules.Identity.Contracts.csproj" />
     <Project Path="src/Modules/Identity/EnglishSchool.Modules.Identity/EnglishSchool.Modules.Identity.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Notifications/">
+    <Project Path="src/Modules/Notifications/EnglishSchool.Modules.Notifications.Contracts/EnglishSchool.Modules.Notifications.Contracts.csproj" />
+    <Project Path="src/Modules/Notifications/EnglishSchool.Modules.Notifications/EnglishSchool.Modules.Notifications.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/EnglishSchool.IntegrationTests/EnglishSchool.IntegrationTests.csproj" />
     <Project Path="tests/EnglishSchool.Modules.Identity.UnitTests/EnglishSchool.Modules.Identity.UnitTests.csproj" />

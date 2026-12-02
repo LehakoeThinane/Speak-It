@@ -24,6 +24,15 @@ public sealed record LearnerAdded(
     Guid UserId,
     string SignInType) : IIntegrationEvent;
 
+/// <summary>An account holder asked for the confirmation email again.</summary>
+public sealed record EmailConfirmationRequested(Guid EventId, DateTimeOffset OccurredAt, Guid UserId) : IIntegrationEvent;
+
+/// <summary>
+/// Someone tried to register with an email that already has an account. The response to the caller is the same as
+/// for a new registration (no account enumeration); the owner is told by email instead.
+/// </summary>
+public sealed record ExistingAccountSignUpAttempted(Guid EventId, DateTimeOffset OccurredAt, Guid UserId) : IIntegrationEvent;
+
 /// <summary>
 /// Consent was recorded. <see cref="LearnerId"/> is null for the account holder's own consent.
 /// <see cref="ConsentType"/> is "PrivacyPolicy" or "GuardianConsentForChild".
