@@ -1,0 +1,53 @@
+# Local development environment: PostgreSQL, Mailpit and the API.
+#   docker compose up --build      -> API on http://localhost:8080, Mailpit UI on http://localhost:8025
+# The database password below is a local-only default. Override it in a gitignored .env file (POSTGRES_PASSWORD=...).
+
+name: englishschool
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: englishschool
+      POSTGRES_USER: englishschool
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-englishschool_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U englishschool -d englishschool"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+  mailpit:
+    image: axllent/mailpit:v1.33
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # web UI and API
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/src/Host/EnglishSchool.Api/Dockerfile.dev
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__Database: "Host=db;Port=5432;Database=englishschool;Username=englishschool;Password=${POSTGRES_PASSWORD:-englishschool_dev}"
+      Email__SmtpHost: mailpit
+      Email__SmtpPort: "1025"
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+volumes:
+  pgdata:
