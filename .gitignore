@@ -1,0 +1,8 @@
+# Local-only project notes (never committed)
+CLAUDE.md
+kickoff-stage-1a.md
+kickoff-stage-1b.md
+
+# Environment files
+.env
+.env.*
