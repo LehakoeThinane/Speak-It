@@ -30,6 +30,11 @@
     <PackageVersion Include="Scalar.AspNetCore" Version="3.4.1" />
   </ItemGroup>
 
+  <ItemGroup Label="Transitive pins (security)">
+    <!-- Hangfire.Core asks for Newtonsoft.Json >= 11.0.1, which has GHSA-5crp-9r3c-p9vr. Pinned to a patched version. -->
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
   <ItemGroup Label="Tests">
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />

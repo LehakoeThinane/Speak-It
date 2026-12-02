@@ -3,7 +3,11 @@
   <Folder Name="/src/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/EnglishSchool.SharedKernel/EnglishSchool.SharedKernel.csproj" />
   </Folder>
+  <Folder Name="/src/Host/">
+    <Project Path="src/Host/EnglishSchool.Api/EnglishSchool.Api.csproj" />
+  </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/EnglishSchool.IntegrationTests/EnglishSchool.IntegrationTests.csproj" />
     <Project Path="tests/EnglishSchool.SharedKernel.UnitTests/EnglishSchool.SharedKernel.UnitTests.csproj" />
   </Folder>
 </Solution>
