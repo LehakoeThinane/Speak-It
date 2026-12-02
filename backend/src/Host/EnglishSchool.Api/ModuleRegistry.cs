@@ -1,0 +1,13 @@
+using EnglishSchool.Modules.Identity;
+using EnglishSchool.SharedKernel.Modules;
+
+namespace EnglishSchool.Api;
+
+/// <summary>Every module the Host runs. Adding a module is one line here.</summary>
+internal static class ModuleRegistry
+{
+    public static IReadOnlyList<IModule> All { get; } =
+    [
+        new IdentityModule(),
+    ];
+}

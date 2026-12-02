@@ -6,3 +6,31 @@ kickoff-stage-1b.md
 # Environment files
 .env
 .env.*
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.trx
+coverage*.xml
+
+# The Vue build is copied into the API at build time
+backend/src/Host/EnglishSchool.Api/wwwroot/
+
+# Node / front end
+node_modules/
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Editors and OS
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

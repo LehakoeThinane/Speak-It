@@ -1,0 +1,27 @@
+# Development image for docker compose. Not for production (see Stage 1b for the hardened, chiselled image).
+# Build context: repository root.
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+WORKDIR /src
+
+# Restore first, so package downloads are cached while only source files change.
+COPY backend/Directory.Build.props backend/Directory.Packages.props backend/
+COPY backend/src/BuildingBlocks/EnglishSchool.SharedKernel/EnglishSchool.SharedKernel.csproj backend/src/BuildingBlocks/EnglishSchool.SharedKernel/
+COPY backend/src/Modules/Identity/EnglishSchool.Modules.Identity/EnglishSchool.Modules.Identity.csproj backend/src/Modules/Identity/EnglishSchool.Modules.Identity/
+COPY backend/src/Modules/Identity/EnglishSchool.Modules.Identity.Contracts/EnglishSchool.Modules.Identity.Contracts.csproj backend/src/Modules/Identity/EnglishSchool.Modules.Identity.Contracts/
+COPY backend/src/Host/EnglishSchool.Api/EnglishSchool.Api.csproj backend/src/Host/EnglishSchool.Api/
+RUN dotnet restore backend/src/Host/EnglishSchool.Api/EnglishSchool.Api.csproj
+
+COPY .editorconfig .
+COPY backend/src backend/src
+RUN dotnet publish backend/src/Host/EnglishSchool.Api/EnglishSchool.Api.csproj -c Release -o /app --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
+# ICU and time-zone data: culture formatting and time-zone conversion need them (InvariantGlobalization is off).
+RUN apk add --no-cache icu-libs icu-data-full tzdata
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
+WORKDIR /app
+COPY --from=build /app .
+USER $APP_UID
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "EnglishSchool.Api.dll"]

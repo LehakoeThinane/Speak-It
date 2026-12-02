@@ -1,0 +1,17 @@
+.git
+.github
+.vs
+.vscode
+.idea
+**/bin
+**/obj
+**/TestResults
+**/node_modules
+**/dist
+**/playwright-report
+**/test-results
+backend/tests
+docs
+*.md
+.env
+.env.*
