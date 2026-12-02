@@ -40,6 +40,26 @@ internal sealed class SendAlreadyRegisteredNotice(
     }
 }
 
+/// <summary>Sends the password-reset link. Asks Identity for a fresh token; children never get one.</summary>
+internal sealed class SendPasswordResetLink(IIdentityModule identity, IEmailSender sender, IOptions<EmailOptions> options)
+    : IIntegrationEventHandler<PasswordResetRequested>
+{
+    public async Task HandleAsync(PasswordResetRequested integrationEvent, CancellationToken cancellationToken)
+    {
+        var token = await identity.CreatePasswordResetTokenAsync(integrationEvent.UserId, cancellationToken);
+        if (token is null)
+        {
+            return;
+        }
+
+        var link = string.Create(
+            CultureInfo.InvariantCulture,
+            $"{options.Value.AppBaseUrl.TrimEnd('/')}/reset-password?userId={token.UserId}&token={Uri.EscapeDataString(token.Token)}");
+
+        await sender.SendAsync(Templates.ResetPassword(token.Email, link), cancellationToken);
+    }
+}
+
 internal sealed class ConfirmationEmails(IIdentityModule identity, IEmailSender sender, IOptions<EmailOptions> options)
 {
     /// <summary>

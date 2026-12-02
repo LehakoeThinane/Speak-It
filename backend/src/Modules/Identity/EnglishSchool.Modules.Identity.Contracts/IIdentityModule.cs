@@ -9,9 +9,15 @@ public interface IIdentityModule
     /// </summary>
     Task<EmailConfirmationToken?> CreateEmailConfirmationTokenAsync(Guid userId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Creates a password-reset token for an email user (holder or staff). Returns null for children (guardians reset
+    /// their PINs) and for unknown users.
+    /// </summary>
+    Task<EmailConfirmationToken?> CreatePasswordResetTokenAsync(Guid userId, CancellationToken cancellationToken);
+
     /// <summary>The user's email address, or null if they have none (children) or do not exist.</summary>
     Task<string?> GetEmailAddressAsync(Guid userId, CancellationToken cancellationToken);
 }
 
-/// <summary>A confirmation token, already URL-safe, for <see cref="Email"/>.</summary>
+/// <summary>A one-time token (email confirmation or password reset), already URL-safe, for <see cref="Email"/>.</summary>
 public sealed record EmailConfirmationToken(Guid UserId, string Email, string Token);

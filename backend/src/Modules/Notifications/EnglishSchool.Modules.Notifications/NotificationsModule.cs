@@ -40,6 +40,7 @@ public static class NotificationsModuleExtensions
         services.AddIntegrationEventHandler<AccountRegistered, SendConfirmationOnAccountRegistered>();
         services.AddIntegrationEventHandler<EmailConfirmationRequested, SendConfirmationOnRequest>();
         services.AddIntegrationEventHandler<ExistingAccountSignUpAttempted, SendAlreadyRegisteredNotice>();
+        services.AddIntegrationEventHandler<PasswordResetRequested, SendPasswordResetLink>();
 
         return services;
     }

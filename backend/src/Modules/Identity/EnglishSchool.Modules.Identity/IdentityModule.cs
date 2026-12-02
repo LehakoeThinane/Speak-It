@@ -2,7 +2,13 @@ using EnglishSchool.Modules.Identity.Contracts;
 using EnglishSchool.Modules.Identity.Features.ConfirmEmail;
 using EnglishSchool.Modules.Identity.Features.RegisterAdult;
 using EnglishSchool.Modules.Identity.Features.RegisterGuardian;
+using EnglishSchool.Modules.Identity.Features.ForgotPassword;
+using EnglishSchool.Modules.Identity.Features.GetMe;
 using EnglishSchool.Modules.Identity.Features.ResendConfirmation;
+using EnglishSchool.Modules.Identity.Features.ResetPassword;
+using EnglishSchool.Modules.Identity.Features.SignIn;
+using EnglishSchool.Modules.Identity.Features.SignInChild;
+using EnglishSchool.Modules.Identity.Features.SignOut;
 using EnglishSchool.Modules.Identity.Infrastructure;
 using EnglishSchool.SharedKernel.Modules;
 using EnglishSchool.SharedKernel.Outbox;
@@ -46,6 +52,7 @@ public static class IdentityModuleExtensions
         services.AddModuleDatabase<IdentityModuleDbContext>();
         services.AddModuleOutbox<IdentityModuleDbContext>();
         services.AddIdentityStores();
+        services.AddSessions();
 
         services.AddScoped<IIdentityModule, IdentityModuleApi>();
         services.AddScoped<HolderRegistration>();
@@ -53,6 +60,11 @@ public static class IdentityModuleExtensions
         services.AddScoped<RegisterGuardianHandler>();
         services.AddScoped<ConfirmEmailHandler>();
         services.AddScoped<ResendConfirmationHandler>();
+        services.AddScoped<SignInHandler>();
+        services.AddScoped<SignInChildHandler>();
+        services.AddScoped<ForgotPasswordHandler>();
+        services.AddScoped<ResetPasswordHandler>();
+        services.AddScoped<GetMeHandler>();
         services.AddValidatorsFromAssemblyContaining<IdentityModule>(includeInternalTypes: true);
 
         return services;
@@ -65,6 +77,12 @@ public static class IdentityModuleExtensions
         auth.MapRegisterGuardian();
         auth.MapConfirmEmail();
         auth.MapResendConfirmation();
+        auth.MapSignIn();
+        auth.MapSignInChild();
+        auth.MapSignOut();
+        auth.MapForgotPassword();
+        auth.MapResetPassword();
+        api.MapGetMe();
         return api;
     }
 }
