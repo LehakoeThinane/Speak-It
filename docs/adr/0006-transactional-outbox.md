@@ -23,10 +23,15 @@ Each module has an `outbox_messages` table in its own schema.
 - After the transaction **commits**, the interceptor signals an in-process channel.
 - A single `BackgroundService` in the API process delivers messages for every module. It wakes on the signal, and
   also polls every 2 seconds as a safety net (other instances, missed signals, retries).
-- It claims messages with `SELECT … FOR UPDATE SKIP LOCKED`, so several instances never deliver the same message at once.
-- Each message is delivered in-process to every subscriber (`IIntegrationEventHandler<T>`), each in its own DI scope,
-  while the outbox row stays locked. When a handler succeeds, an `outbox_consumers` row (message id + handler name) is
-  recorded, so a retry runs only the handlers that failed.
+- It claims a batch with one statement that sets a short lease (`locked_until`, 5 minutes) on rows picked with
+  `FOR UPDATE SKIP LOCKED`, so several instances never deliver the same message at once. If a processor dies, the lease
+  runs out and another instance takes over.
+- Handlers run **outside any database transaction**. Keeping a transaction open while handlers use other connections
+  can deadlock against anything that needs a strong table lock (a migration, a test reset), and PostgreSQL cannot
+  detect it because one side of the wait is in application code. (Found by the Stage 1a integration tests.)
+- Each message is delivered in-process to every subscriber (`IIntegrationEventHandler<T>`), each in its own DI scope.
+  When a handler succeeds, an `outbox_consumers` row (message id + handler name) is saved straight away, so a retry
+  runs only the handlers that failed.
 - Handlers usually live in other modules with their own `DbContext`, or call outside systems (SMTP), so their work
   cannot share the outbox transaction. Delivery is therefore **at least once per handler**: a crash after a handler
   succeeds but before its consumer row commits means it runs again. Handlers must be idempotent.

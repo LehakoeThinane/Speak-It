@@ -19,6 +19,9 @@ public sealed class OutboxOptions
 
     public TimeSpan MaxBackoff { get; set; } = TimeSpan.FromMinutes(15);
 
+    /// <summary>How long a claimed batch is reserved for one processor. Must exceed the slowest handler.</summary>
+    public TimeSpan LeaseDuration { get; set; } = TimeSpan.FromMinutes(5);
+
     /// <summary>Delay before the next attempt: 2^attempts seconds, capped at <see cref="MaxBackoff"/>.</summary>
     public TimeSpan BackoffFor(int attempts)
     {

@@ -195,6 +195,64 @@ public sealed class OutboxTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_message_leased_by_another_processor_is_skipped_until_the_lease_runs_out()
+    {
+        var thing = await CreateThingAsync("leased elsewhere");
+        await using (var scope = _services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<OutboxTestDbContext>();
+            await db.Set<OutboxMessage>().ExecuteUpdateAsync(
+                s => s.SetProperty(m => m.LockedUntil, _clock.GetUtcNow().AddMinutes(1)),
+                TestContext.Current.CancellationToken);
+        }
+
+        await RunProcessorAsync();
+        Log.Calls.ShouldBeEmpty();
+
+        // The other processor died: its lease expires and we take over.
+        _clock.Advance(TimeSpan.FromMinutes(2));
+        await RunProcessorAsync();
+
+        Log.Calls.Count.ShouldBe(2);
+        Log.Calls.ShouldAllBe(c => c.ThingId == thing.Id);
+        var message = (await QueryAsync(db => db.Set<OutboxMessage>().ToListAsync())).ShouldHaveSingleItem();
+        message.ProcessedAt.ShouldNotBeNull();
+        message.LockedUntil.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task No_transaction_is_held_open_while_handlers_run()
+    {
+        await CreateThingAsync("check locks");
+        var handlerSawOpenTransaction = false;
+        Log.DuringHandler = async () =>
+        {
+            // Another connection takes a lock that conflicts with any open outbox transaction. If the processor held one,
+            // this would block until the timeout.
+            await using var scope = _services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<OutboxTestDbContext>();
+            db.Database.SetCommandTimeout(TimeSpan.FromSeconds(3));
+            await using var transaction = await db.Database.BeginTransactionAsync();
+            try
+            {
+                await db.Database.ExecuteSqlRawAsync(
+                    $"LOCK TABLE {OutboxTestDbContext.Schema}.outbox_messages IN ACCESS EXCLUSIVE MODE NOWAIT");
+            }
+            catch (Npgsql.PostgresException)
+            {
+                handlerSawOpenTransaction = true;
+            }
+
+            await transaction.RollbackAsync();
+        };
+
+        await RunProcessorAsync();
+
+        handlerSawOpenTransaction.ShouldBeFalse();
+        Log.Calls.Count.ShouldBe(2);
+    }
+
+    [Fact]
     public async Task Concurrent_processors_never_deliver_a_message_twice()
     {
         for (var i = 0; i < 30; i++)

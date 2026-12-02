@@ -66,14 +66,7 @@ public sealed class OutboxInterceptor(OutboxSignal signal, TimeProvider timeProv
         {
             foreach (var integrationEvent in aggregate.DomainEvents.OfType<IIntegrationEvent>())
             {
-                context.Set<OutboxMessage>().Add(new OutboxMessage
-                {
-                    Id = integrationEvent.EventId,
-                    Type = OutboxSerializer.TypeName(integrationEvent.GetType()),
-                    Payload = OutboxSerializer.Serialize(integrationEvent),
-                    OccurredAt = integrationEvent.OccurredAt,
-                    NextAttemptAt = now,
-                });
+                context.Set<OutboxMessage>().Add(OutboxMessage.From(integrationEvent, now));
             }
 
             aggregate.ClearDomainEvents();

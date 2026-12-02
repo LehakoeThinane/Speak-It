@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Notifications module (Stage 1a stub): sends transactional email in response to other modules' events.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EnglishSchool.Modules.Notifications.Contracts\EnglishSchool.Modules.Notifications.Contracts.csproj" />
+    <ProjectReference Include="..\..\Identity\EnglishSchool.Modules.Identity.Contracts\EnglishSchool.Modules.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\EnglishSchool.SharedKernel\EnglishSchool.SharedKernel.csproj" />
+  </ItemGroup>
+
+</Project>

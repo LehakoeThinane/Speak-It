@@ -1,7 +1,15 @@
+using EnglishSchool.Modules.Identity.Contracts;
+using EnglishSchool.Modules.Identity.Features.ConfirmEmail;
+using EnglishSchool.Modules.Identity.Features.RegisterAdult;
+using EnglishSchool.Modules.Identity.Features.RegisterGuardian;
+using EnglishSchool.Modules.Identity.Features.ResendConfirmation;
 using EnglishSchool.Modules.Identity.Infrastructure;
 using EnglishSchool.SharedKernel.Modules;
 using EnglishSchool.SharedKernel.Outbox;
 using EnglishSchool.SharedKernel.Persistence;
+using FluentValidation;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,6 +33,11 @@ public static class IdentityModuleExtensions
     {
         var connectionString = configuration.GetConnectionString("Database") ?? string.Empty;
 
+        services.AddOptions<IdentityModuleOptions>()
+            .Bind(configuration.GetSection(IdentityModuleOptions.Section))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
         services.AddHttpContextAccessor();
         services.TryAddScoped<ICurrentAccount, ClaimsCurrentAccount>();
 
@@ -32,13 +45,26 @@ public static class IdentityModuleExtensions
             options.UseIdentityDatabase(connectionString).UseOutbox(sp));
         services.AddModuleDatabase<IdentityModuleDbContext>();
         services.AddModuleOutbox<IdentityModuleDbContext>();
+        services.AddIdentityStores();
+
+        services.AddScoped<IIdentityModule, IdentityModuleApi>();
+        services.AddScoped<HolderRegistration>();
+        services.AddScoped<RegisterAdultHandler>();
+        services.AddScoped<RegisterGuardianHandler>();
+        services.AddScoped<ConfirmEmailHandler>();
+        services.AddScoped<ResendConfirmationHandler>();
+        services.AddValidatorsFromAssemblyContaining<IdentityModule>(includeInternalTypes: true);
 
         return services;
     }
 
     public static IEndpointRouteBuilder MapIdentityEndpoints(this IEndpointRouteBuilder api)
     {
-        // Endpoints are added feature by feature (Stage 1a steps 8–10).
+        var auth = api.MapGroup("/auth").WithTags("Auth");
+        auth.MapRegisterAdult();
+        auth.MapRegisterGuardian();
+        auth.MapConfirmEmail();
+        auth.MapResendConfirmation();
         return api;
     }
 }
