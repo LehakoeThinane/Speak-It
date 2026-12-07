@@ -20,6 +20,13 @@ public sealed class ApiClient(HttpClient http)
         return await http.SendAsync(request);
     }
 
+    public async Task<HttpResponseMessage> PutAsync(string path, object body)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Put, path) { Content = JsonContent.Create(body) };
+        request.Headers.Add("X-XSRF-TOKEN", await AntiforgeryTokenAsync());
+        return await http.SendAsync(request);
+    }
+
     /// <summary>A write without the antiforgery header, to prove it's rejected.</summary>
     public Task<HttpResponseMessage> PostWithoutAntiforgeryAsync(string path, object body) =>
         http.PostAsJsonAsync(path, body);

@@ -36,7 +36,17 @@ _To be completed in Stage 1a._
 
 ## Seeded logins (Development only)
 
-_To be completed in Stage 1a._
+In the `Development` environment the API creates these demo users on first start (`Database:SeedDevelopmentData`).
+They exist only in local databases; the seeder refuses to run in Production.
+
+| Who | Sign in with | Password / PIN |
+| --- | --- | --- |
+| Admin | `admin@englishschool.local` | `Dev-password-2026` |
+| Tutor | `tutor@englishschool.local` | `Dev-password-2026` |
+| Adult learner | `adult@englishschool.local` | `Dev-password-2026` |
+| Guardian (two children) | `guardian@englishschool.local` | `Dev-password-2026` |
+| Child: Lerato | username `lerato` | PIN `482915` |
+| Child: Sipho | username `sipho` | PIN `739164` |
 
 ## Project layout
 

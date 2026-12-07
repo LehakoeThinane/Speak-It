@@ -34,4 +34,13 @@ public static class IdentityErrors
         new Dictionary<string, string[]> { ["birthYear"] = ["identity.birth_year_invalid"] });
 
     public static readonly Error LearnerNotFound = Error.NotFound("identity.learner_not_found", "Learner not found.");
+
+    public static readonly Error UsernameTaken = Error.Conflict(
+        "identity.username_taken", "That username is already in use. Please choose another.") with
+    {
+        Fields = new Dictionary<string, string[]> { ["username"] = ["identity.username_taken"] },
+    };
+
+    public static readonly Error NotAChildLearner = Error.Validation(
+        "identity.not_child_learner", "Only child learners have a PIN.");
 }
