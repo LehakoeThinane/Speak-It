@@ -1,5 +1,5 @@
 # Continuous integration: build and test on every pull request and every push to main.
-# Stage 1a: back end only (the front-end job arrives with the Vue app). Stage 1b adds end-to-end tests,
+# Two jobs run in parallel: the .NET back end and the Vue front end. Stage 1b adds end-to-end tests,
 # the production image, migration bundles, CodeQL and Dependabot, and pins actions to commit SHAs.
 
 name: CI
@@ -63,3 +63,42 @@ jobs:
 
       - name: Integration tests (Testcontainers PostgreSQL)
         run: dotnet test --project backend/tests/EnglishSchool.IntegrationTests --configuration Release --no-build
+
+  frontend:
+    name: Front end (lint, type-check, unit tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend/web
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm (version from package.json)
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: frontend/web/package.json
+
+      - name: Set up Node (version from .nvmrc)
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: frontend/web/pnpm-lock.yaml
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint (no warnings allowed)
+        run: pnpm lint
+
+      - name: Type-check
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
