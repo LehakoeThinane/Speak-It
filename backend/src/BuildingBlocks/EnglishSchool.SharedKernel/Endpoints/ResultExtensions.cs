@@ -24,13 +24,19 @@ public static class ResultExtensions
 
         var extensions = new Dictionary<string, object?> { ["code"] = error.Code };
 
-        if (error.Fields is { Count: > 0 })
+        if (error.Fields is { Count: > 0 } && error.Type == ErrorType.Validation)
         {
             return TypedResults.ValidationProblem(
                 error.Fields,
                 detail: error.Message,
                 title: "One or more fields are invalid.",
                 extensions: extensions);
+        }
+
+        // Other error types can still point at a field (for example a 409 "username taken"); keep the status.
+        if (error.Fields is { Count: > 0 })
+        {
+            extensions["errors"] = error.Fields;
         }
 
         // Never leak internal messages for unexpected failures.

@@ -1,5 +1,8 @@
 using EnglishSchool.Modules.Identity.Contracts;
+using EnglishSchool.Modules.Identity.Features.AddChild;
 using EnglishSchool.Modules.Identity.Features.ConfirmEmail;
+using EnglishSchool.Modules.Identity.Features.GetLearner;
+using EnglishSchool.Modules.Identity.Features.ResetChildPin;
 using EnglishSchool.Modules.Identity.Features.RegisterAdult;
 using EnglishSchool.Modules.Identity.Features.RegisterGuardian;
 using EnglishSchool.Modules.Identity.Features.ForgotPassword;
@@ -65,6 +68,10 @@ public static class IdentityModuleExtensions
         services.AddScoped<ForgotPasswordHandler>();
         services.AddScoped<ResetPasswordHandler>();
         services.AddScoped<GetMeHandler>();
+        services.AddScoped<AddChildHandler>();
+        services.AddScoped<GetLearnerHandler>();
+        services.AddScoped<ResetChildPinHandler>();
+        services.AddHostedService<DevelopmentSeeder>(); // after the Host's migrator; no-op unless enabled
         services.AddValidatorsFromAssemblyContaining<IdentityModule>(includeInternalTypes: true);
 
         return services;
@@ -83,6 +90,11 @@ public static class IdentityModuleExtensions
         auth.MapForgotPassword();
         auth.MapResetPassword();
         api.MapGetMe();
+
+        var learners = api.MapGroup("/learners").WithTags("Learners");
+        learners.MapAddChild();
+        learners.MapGetLearner();
+        learners.MapResetChildPin();
         return api;
     }
 }

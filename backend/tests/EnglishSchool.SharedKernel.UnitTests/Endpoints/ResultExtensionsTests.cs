@@ -55,6 +55,21 @@ public sealed class ResultExtensionsTests
     }
 
     [Fact]
+    public void Non_validation_error_with_fields_keeps_its_own_status_and_the_fields()
+    {
+        var conflict = Error.Conflict("identity.username_taken", "Taken.") with
+        {
+            Fields = new Dictionary<string, string[]> { ["username"] = ["identity.username_taken"] },
+        };
+
+        var problem = conflict.ToProblem().ShouldBeOfType<ProblemHttpResult>();
+
+        problem.StatusCode.ShouldBe(409);
+        problem.ProblemDetails.Extensions["errors"].ShouldBeAssignableTo<IReadOnlyDictionary<string, string[]>>()!
+            ["username"].ShouldBe(["identity.username_taken"]);
+    }
+
+    [Fact]
     public void Match_returns_the_success_result()
     {
         Result<int> result = 7;

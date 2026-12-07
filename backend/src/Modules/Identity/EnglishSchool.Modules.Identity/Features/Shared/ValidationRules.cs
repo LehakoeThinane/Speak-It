@@ -27,6 +27,20 @@ internal static class ValidationRules
         rule.NotEmpty().WithErrorCode("identity.policy_not_accepted")
             .MaximumLength(20).WithErrorCode("identity.policy_outdated");
 
+    /// <summary>
+    /// Child usernames: 3–30 of lower-case letters, digits, '.', '_' and '-'. Never '@', so they can't clash with the
+    /// email-style user names of holders and staff (ADR 0007). Upper case is accepted and lower-cased by the handler.
+    /// </summary>
+    public static IRuleBuilderOptions<T, string> ValidChildUsername<T>(this IRuleBuilder<T, string> rule) =>
+        rule.NotEmpty().WithErrorCode("identity.username_required")
+            .Length(3, 30).WithErrorCode("identity.username_length")
+            .Matches("^[A-Za-z0-9._-]+$").WithErrorCode("identity.username_invalid");
+
+    /// <summary>Format only; the "not trivial" rule is the password validator's (one place for PIN rules).</summary>
+    public static IRuleBuilderOptions<T, string> ValidPinFormat<T>(this IRuleBuilder<T, string> rule) =>
+        rule.NotEmpty().WithErrorCode("identity.pin_required")
+            .Matches("^[0-9]{6}$").WithErrorCode("identity.pin_must_be_six_digits");
+
     public static IRuleBuilderOptions<T, int> PlausibleBirthYear<T>(this IRuleBuilder<T, int> rule) =>
         rule.InclusiveBetween(1900, 2100).WithErrorCode("identity.birth_year_invalid");
 }
