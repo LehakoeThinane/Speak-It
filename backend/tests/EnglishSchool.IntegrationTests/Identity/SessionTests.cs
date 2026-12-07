@@ -271,6 +271,27 @@ public sealed class SessionTests(ApiFactory factory) : IAsyncLifetime
         await factory.Emails.ShouldReceiveNothingAsync(nobody);
     }
 
+    [Theory]
+    [InlineData("{\"userId\":\"not-a-guid\",\"token\":\"x\"}")]
+    [InlineData("{ this is not json")]
+    [InlineData("")]
+    public async Task Unreadable_request_bodies_are_400_problem_details_not_500(string body)
+    {
+        var token = (await _api.Http.GetFromJsonAsync<JsonElement>("/api/v1/antiforgery", TestContext.Current.CancellationToken))
+            .GetProperty("token").GetString();
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/confirm-email")
+        {
+            Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json"),
+        };
+        request.Headers.Add("X-XSRF-TOKEN", token);
+
+        var response = await _api.Http.SendAsync(request, TestContext.Current.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");
+        (await ApiClient.ProblemAsync(response)).GetProperty("code").GetString().ShouldBe("bad_request");
+    }
+
     private static Task<HttpResponseMessage> SignInAsync(ApiClient api, string email, string password) =>
         api.PostAsync("/api/v1/auth/sign-in", new { email, password, rememberMe = false });
 

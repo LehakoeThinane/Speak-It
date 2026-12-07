@@ -20,7 +20,8 @@ RUN dotnet publish backend/src/Host/EnglishSchool.Api/EnglishSchool.Api.csproj -
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
 # ICU and time-zone data: culture formatting and time-zone conversion need them (InvariantGlobalization is off).
-RUN apk add --no-cache icu-libs icu-data-full tzdata
+# krb5-libs: Npgsql probes for GSSAPI at startup and logs an error without it.
+RUN apk add --no-cache icu-libs icu-data-full tzdata krb5-libs
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 WORKDIR /app
 COPY --from=build /app .

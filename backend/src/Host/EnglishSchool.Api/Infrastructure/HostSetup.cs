@@ -19,6 +19,9 @@ internal static class HostSetup
         services.AddDatabase(configuration);
         services.AddHostedService<DatabaseMigrator>(); // before the outbox processor and Hangfire
         services.AddHostProblemDetails();
+        services.AddExceptionHandler<BadRequestExceptionHandler>();
+        // Same behaviour in every environment: unreadable requests become exceptions handled above.
+        services.Configure<Microsoft.AspNetCore.Routing.RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
         services.AddHostForwardedHeaders(configuration);
         services.AddHostRateLimiting(configuration);
         services.AddHostAntiforgery();
