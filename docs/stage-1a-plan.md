@@ -1,6 +1,7 @@
 # Stage 1a plan — Foundation (app)
 
-Status: **approved 2026-12-02**. Decisions on §8: all four (ask) packages approved; work is committed to the `dev`
+Status: **complete 2026-12-07**; see [stage-1a-notes.md](stage-1a-notes.md) for what changed from this plan.
+Approved 2026-12-02. Decisions on §8: all four (ask) packages approved; work is committed to the `dev`
 branch, one commit per step, and merged into `main` by the owner; TOTP for staff goes in Stage 2; §7 accepted as written.
 
 ## 1. Tool check (2026-12-02)
