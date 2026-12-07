@@ -1,6 +1,17 @@
 # Development image for docker compose. Not for production (see Stage 1b for the hardened, chiselled image).
-# Build context: repository root.
+# Build context: repository root. Serves the Vue app and the API from one origin (ADR 0005).
 
+# 1. Front end: install exactly the locked packages, then build.
+FROM node:26-alpine AS web
+WORKDIR /web
+# Corepack is no longer bundled with Node 25+, so install the pinned pnpm directly.
+RUN npm install --global pnpm@10.6.2
+COPY frontend/web/package.json frontend/web/pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY frontend/web/ ./
+RUN pnpm build
+
+# 2. Back end: restore, add the built front end to wwwroot, publish.
 FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
 WORKDIR /src
 
@@ -16,8 +27,10 @@ RUN dotnet restore backend/src/Host/EnglishSchool.Api/EnglishSchool.Api.csproj
 
 COPY .editorconfig .
 COPY backend/src backend/src
+COPY --from=web /web/dist backend/src/Host/EnglishSchool.Api/wwwroot
 RUN dotnet publish backend/src/Host/EnglishSchool.Api/EnglishSchool.Api.csproj -c Release -o /app --no-restore
 
+# 3. Runtime.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine
 # ICU and time-zone data: culture formatting and time-zone conversion need them (InvariantGlobalization is off).
 # krb5-libs: Npgsql probes for GSSAPI at startup and logs an error without it.

@@ -26,8 +26,12 @@ export function loadSession(queryClient: QueryClient): Promise<MeResponse | null
   return queryClient.fetchQuery({ queryKey: sessionQueryKey, queryFn: fetchSession, staleTime: 60_000 })
 }
 
-/** After sign-in or sign-out: forget the cached session so the next read asks the API. */
+/**
+ * After sign-in or sign-out: reload the session, and everything else cached for the previous user.
+ * Reset (not remove) keeps the cache entry, so components already watching it, like the header, get the new
+ * session. Removing it left them showing the old one (found by the end-to-end test).
+ */
 export async function invalidateSession(queryClient: QueryClient): Promise<void> {
-  queryClient.removeQueries({ queryKey: sessionQueryKey })
-  await queryClient.invalidateQueries()
+  await queryClient.resetQueries({ queryKey: sessionQueryKey })
+  await queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] !== sessionQueryKey[0] })
 }
