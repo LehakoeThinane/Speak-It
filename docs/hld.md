@@ -1,6 +1,6 @@
 # EnglishSchool — High-Level Design
 
-Status: living document. Last updated 2026-12-02.
+Status: living document. Last updated 2026-12-07 (aligned with CLAUDE.md after Stage 1a).
 Rules for building live in `/CLAUDE.md`; this document explains the design and the reasons behind it.
 Decisions are recorded in `/docs/adr/`.
 
@@ -160,7 +160,8 @@ Rules that keep the boundaries honest:
 - A module never reads another module's tables; it calls the other module's Contracts or listens to its events.
 - Cross-module references are plain IDs; foreign keys exist only inside a module.
 - Events are written to the module's outbox in the same transaction as the change, then delivered by a
-  background worker that polls every 2 seconds and is woken immediately after a save.
+  background worker that polls every 2 seconds and is woken immediately after a save. Handlers run outside any
+  transaction, so delivery is at least once per handler and handlers must be idempotent (ADR 0006).
 - Enrolment alone answers "may this learner see this?". Billing, trials and admin overrides feed into it.
 - Architecture tests in CI fail the build if a module references another module's internals.
 
@@ -170,8 +171,9 @@ If one module ever needs to scale alone (most likely Media or Reporting), it can
 
 ```mermaid
 erDiagram
-    ACCOUNT ||--|{ LEARNER : holds
-    LEARNER ||--o{ CONSENT_RECORD : has
+    ACCOUNT ||--o{ LEARNER : holds
+    ACCOUNT ||--o{ CONSENT_RECORD : records
+    LEARNER |o--o{ CONSENT_RECORD : "is about"
     COUNTRY_RULE ||--o{ ACCOUNT : "applies to"
     COURSE ||--|{ COURSE_VERSION : has
     COURSE_VERSION ||--|{ MODULE : contains
@@ -190,22 +192,23 @@ erDiagram
         uuid account_id
         uuid user_id "unique"
         string display_name "PII"
-        int birth_year
-        bool is_minor
+        int birth_year "minor status is computed, never stored"
         string sign_in_type "OwnLogin | ChildPin"
     }
     CONSENT_RECORD {
         uuid id
-        uuid learner_id
+        uuid account_id
+        uuid learner_id "null for the holder's own consent"
         uuid given_by_user_id
+        string consent_type "PrivacyPolicy | GuardianConsentForChild"
         string policy_version
         timestamptz given_at
+        inet ip_address "PII"
     }
     COUNTRY_RULE {
         string country_code
         int adult_age "default 18"
         bool is_blocked
-        string price_tier
     }
     COURSE { uuid id string track string cefr_level }
     COURSE_VERSION { uuid id uuid course_id int version string status }
@@ -321,7 +324,7 @@ Sunday evening in the holder's time zone, a job builds each learner's report fro
 ## 8. Security, identity and privacy
 
 - Cookie sessions only; no tokens in the browser. One origin, `SameSite=Lax`, antiforgery on every write, no CORS.
-- Two-factor (TOTP) optional for holders, required for tutors and admins.
+- Two-factor (TOTP) optional for holders, required for tutors and admins (built in Stage 2, before admin authoring).
 - Policy-based authorisation; every query on account data filtered by account ID; a test proves one account cannot read another's data.
 - Video links signed by Bunny (hours); files and audio via signed R2 URLs (minutes).
 - Hosted checkouts keep card data off the platform (PCI SAQ A). Webhook signatures: HMAC-SHA512 (Paystack), HMAC-SHA256 (Paddle).
@@ -362,7 +365,7 @@ The worst failure is a customer charged without access, or the reverse, so relia
 - Jobs retry with back-off, then go to a dead-letter list visible in admin.
 - Timeouts and circuit breakers on outside calls (`Microsoft.Extensions.Http.Resilience`).
 - Liveness and readiness endpoints; readiness covers the database.
-- Serilog structured logs, OpenTelemetry traces and metrics, Sentry for errors in API and Vue.
+- Serilog structured logs, OpenTelemetry traces and metrics (errors are found through these; no separate error tracker).
 - Uptime checks and a public status page. Alerts: API down, error rate > 2% for 5 minutes, webhook signature
   failures, reconciliation mismatch, backup failure.
 - Point-in-time restore plus a nightly `pg_dump` copied to R2; quarterly restore drills.
