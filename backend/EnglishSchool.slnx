@@ -16,6 +16,7 @@
     <Project Path="src/Modules/Notifications/EnglishSchool.Modules.Notifications/EnglishSchool.Modules.Notifications.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/EnglishSchool.ArchitectureTests/EnglishSchool.ArchitectureTests.csproj" />
     <Project Path="tests/EnglishSchool.IntegrationTests/EnglishSchool.IntegrationTests.csproj" />
     <Project Path="tests/EnglishSchool.Modules.Identity.UnitTests/EnglishSchool.Modules.Identity.UnitTests.csproj" />
     <Project Path="tests/EnglishSchool.SharedKernel.UnitTests/EnglishSchool.SharedKernel.UnitTests.csproj" />

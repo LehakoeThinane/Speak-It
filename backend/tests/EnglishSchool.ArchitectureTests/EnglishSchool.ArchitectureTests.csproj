@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- References the Host so every module assembly is copied to the output folder and can be inspected. -->
+    <ProjectReference Include="..\..\src\Host\EnglishSchool.Api\EnglishSchool.Api.csproj" />
+  </ItemGroup>
+
+</Project>

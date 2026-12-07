@@ -1,0 +1,65 @@
+# Continuous integration: build and test on every pull request and every push to main.
+# Stage 1a: back end only (the front-end job arrives with the Vue app). Stage 1b adds end-to-end tests,
+# the production image, migration bundles, CodeQL and Dependabot, and pins actions to commit SHAs.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  NUGET_PACKAGES: ${{ github.workspace }}/.nuget/packages
+
+jobs:
+  backend:
+    name: Back end (build, unit, architecture, integration)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up .NET (version from global.json)
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.NUGET_PACKAGES }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('backend/Directory.Packages.props', 'backend/**/*.csproj', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore backend/EnglishSchool.slnx
+
+      - name: Build (warnings are errors)
+        run: dotnet build backend/EnglishSchool.slnx --configuration Release --no-restore
+
+      - name: Unit tests
+        run: |
+          dotnet test --project backend/tests/EnglishSchool.SharedKernel.UnitTests --configuration Release --no-build
+          dotnet test --project backend/tests/EnglishSchool.Modules.Identity.UnitTests --configuration Release --no-build
+
+      - name: Architecture tests
+        run: dotnet test --project backend/tests/EnglishSchool.ArchitectureTests --configuration Release --no-build
+
+      - name: Pull the PostgreSQL test image
+        run: docker pull postgres:17-alpine
+
+      - name: Integration tests (Testcontainers PostgreSQL)
+        run: dotnet test --project backend/tests/EnglishSchool.IntegrationTests --configuration Release --no-build
