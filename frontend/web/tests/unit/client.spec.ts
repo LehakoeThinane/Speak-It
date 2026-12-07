@@ -17,7 +17,11 @@ function fakeApi(answers: Record<string, () => Response> = {}) {
     return Promise.resolve(answer ? answer() : new Response(null, { status: 204 }))
   })
   const api = (onUnauthorized = vi.fn()) => ({
-    ...createApiClient({ baseUrl: 'http://local', fetch: fetch as unknown as typeof globalThis.fetch, onUnauthorized }),
+    ...createApiClient({
+      baseUrl: 'http://local',
+      fetch: fetch as unknown as typeof globalThis.fetch,
+      onUnauthorized,
+    }),
     onUnauthorized,
   })
   const calls = (path: string) => requests.filter((r) => new URL(r.url).pathname === path)
@@ -94,7 +98,8 @@ describe('API client wrapper', () => {
 
   it('replaces the token after a write is rejected with 400', async () => {
     const fake = fakeApi({
-      'POST /api/v1/auth/forgot-password': () => Response.json({ code: 'antiforgery.invalid' }, { status: 400 }),
+      'POST /api/v1/auth/forgot-password': () =>
+        Response.json({ code: 'antiforgery.invalid' }, { status: 400 }),
     })
     const { client } = fake.api()
 

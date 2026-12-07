@@ -10,7 +10,12 @@ function route(meta: RouteMeta, fullPath = '/somewhere'): RouteLocationNormalize
 
 function session(accountType: 'Adult' | 'Guardian' | null): MeResponse {
   return {
-    user: { id: 'u1', kind: accountType ? 'Holder' : 'Staff', email: 'a@example.com', userName: 'a@example.com' },
+    user: {
+      id: 'u1',
+      kind: accountType ? 'Holder' : 'Staff',
+      email: 'a@example.com',
+      userName: 'a@example.com',
+    },
     account: accountType ? { id: 'a1', type: accountType, countryCode: 'ZA', preferredLanguage: 'en' } : null,
     learners: [],
     roles: [],

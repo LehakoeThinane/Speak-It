@@ -12,6 +12,12 @@ export default defineConfigWithVueTs(
 
   // WCAG 2.1 AA (CLAUDE.md): labels, keyboard access, alt text.
   ...vueA11y.configs['flat/recommended'],
+  {
+    rules: {
+      // Every label points at its control with for/id (wrapping alone is not required on top of that).
+      'vuejs-accessibility/label-has-for': ['error', { required: { every: ['id'] } }],
+    },
+  },
 
   // No user-facing string literals in components (CLAUDE.md): everything goes through vue-i18n.
   ...vueI18n.configs.recommended,
@@ -22,7 +28,8 @@ export default defineConfigWithVueTs(
     rules: {
       '@intlify/vue-i18n/no-raw-text': ['error', { ignorePattern: '^[-–—·|/:()\\s]+$' }],
       '@intlify/vue-i18n/no-missing-keys': 'error',
-      '@intlify/vue-i18n/no-unused-keys': ['error', { extensions: ['.ts', '.vue'] }],
+      // errors.* keys are looked up from API error codes (composables/useForm.ts); page titles from route meta.
+      '@intlify/vue-i18n/no-unused-keys': ['error', { extensions: ['.ts', '.vue'], ignores: ['/^errors\\./', '/^pages\\.[^.]+\\.title$/'] }],
       '@intlify/vue-i18n/no-v-html': 'error',
     },
   },

@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using EnglishSchool.IntegrationTests.Infrastructure;
 using EnglishSchool.Modules.Identity.Domain;
@@ -24,6 +26,32 @@ public sealed partial class RegistrationTests(ApiFactory factory) : IAsyncLifeti
     public async ValueTask InitializeAsync() => await factory.ResetDatabaseAsync();
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    [Fact]
+    public async Task Registration_options_list_open_countries_and_the_current_policy_version()
+    {
+        await SetCountryAsync("AQ", adultAge: 18, blocked: true);
+        await SetCountryAsync("JP", adultAge: 20, blocked: false);
+        try
+        {
+            var response = await _api.Http.GetAsync(new Uri("/api/v1/auth/registration-options", UriKind.Relative), Ct);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+            var body = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
+            body.GetProperty("privacyPolicyVersion").GetString().ShouldBe(Policy);
+            var countries = body.GetProperty("countries").EnumerateArray()
+                .ToDictionary(c => c.GetProperty("code").GetString()!, c => c.GetProperty("adultAge").GetInt32());
+            countries.Count.ShouldBe(248);
+            countries.ShouldNotContainKey("AQ");
+            countries["JP"].ShouldBe(20);
+            countries["ZA"].ShouldBe(18);
+        }
+        finally
+        {
+            await SetCountryAsync("AQ", adultAge: 18, blocked: false);
+            await SetCountryAsync("JP", adultAge: 18, blocked: false);
+        }
+    }
 
     [Fact]
     public async Task Adult_registration_creates_user_account_learner_consent_and_sends_confirmation_email()

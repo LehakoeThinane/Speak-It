@@ -3,27 +3,168 @@
     "name": "EnglishSchool",
     "titleWithPage": "{page} · EnglishSchool",
     "skipToContent": "Skip to main content",
-    "mainNavigation": "Main navigation"
+    "mainNavigation": "Main navigation",
+    "signOut": "Sign out",
+    "signIn": "Sign in",
+    "register": "Create an account"
   },
   "preferences": {
     "largerText": "Larger text"
   },
+  "common": {
+    "loading": "Loading…",
+    "backToDashboard": "Back to your dashboard"
+  },
+  "fields": {
+    "email": "Email address",
+    "password": "Password",
+    "passwordHint": "At least 12 characters. A few random words work well.",
+    "newPassword": "New password",
+    "confirmPassword": "Type the new password again",
+    "displayName": "Your name",
+    "displayNameHint": "How you'll appear to tutors. A first name is enough.",
+    "childName": "Child's first name",
+    "birthYear": "Year of birth",
+    "birthYearHint": "We only store the year.",
+    "country": "Country",
+    "chooseCountry": "Choose your country",
+    "username": "Username",
+    "childUsernameHint": "Your child signs in with this. 3 to 30 letters, numbers, dots, dashes or underscores.",
+    "pin": "PIN",
+    "pinHint": "6 digits. Not all the same, and not in a row like 123456.",
+    "confirmPin": "Type the PIN again",
+    "rememberMe": "Keep me signed in on this device",
+    "acceptPolicy": "I have read and accept the privacy policy (version {version})."
+  },
   "pages": {
-    "signIn": { "title": "Sign in" },
-    "register": { "title": "Create an account" },
-    "confirmEmail": { "title": "Confirm your email" },
-    "forgotPassword": { "title": "Forgot your password?" },
-    "resetPassword": { "title": "Choose a new password" },
-    "dashboard": { "title": "Your dashboard" },
-    "addChild": { "title": "Add a child" },
-    "resetChildPin": { "title": "Set a new PIN" },
+    "signIn": {
+      "title": "Sign in",
+      "tabsLabel": "How do you sign in?",
+      "tabEmail": "With email",
+      "tabChild": "I'm a child",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgotPassword": "Forgot your password?",
+      "childHelp": "Forgot your PIN? Ask the grown-up who looks after your account.",
+      "noAccount": "New here?",
+      "resend": "Send the confirmation email again",
+      "resent": "We've sent a new confirmation email. Check your inbox."
+    },
+    "register": {
+      "title": "Create an account",
+      "whoLabel": "Who is going to learn?",
+      "forMyself": "I'm learning for myself",
+      "forMyselfHint": "For adults.",
+      "forMyChild": "I'm signing up my child",
+      "forMyChildHint": "You create a parent account, then add your children.",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "doneTitle": "Check your email",
+      "doneBody": "We've sent a link to {email}. Open it to confirm your email address, then sign in.",
+      "resend": "Send the email again",
+      "resent": "If you haven't confirmed yet, a new email is on its way."
+    },
+    "confirmEmail": {
+      "title": "Confirm your email",
+      "working": "Confirming your email address…",
+      "done": "Your email address is confirmed. You can sign in now.",
+      "failed": "This confirmation link doesn't work. It may have expired. Sign in to get a new one."
+    },
+    "forgotPassword": {
+      "title": "Forgot your password?",
+      "intro": "Enter your email address and we'll send you a link to choose a new password.",
+      "submit": "Send link",
+      "submitting": "Sending…",
+      "done": "If there's an account for that email address, we've sent a link. Check your inbox.",
+      "childHelp": "Children's PINs are reset by the grown-up who looks after the account."
+    },
+    "resetPassword": {
+      "title": "Choose a new password",
+      "submit": "Save new password",
+      "submitting": "Saving…",
+      "done": "Your password has been changed. You can sign in with it now.",
+      "missingLink": "This page needs the link from the reset email. Ask for a new one."
+    },
+    "dashboard": {
+      "title": "Your dashboard",
+      "welcome": "Welcome, {name}",
+      "yourCourses": "Your courses",
+      "noCourses": "You haven't started a course yet. Courses are coming soon.",
+      "children": "Your children",
+      "noChildren": "You haven't added a child yet.",
+      "addChild": "Add a child",
+      "childDetails": "Username {username} · born {year}",
+      "setPin": "Set a new PIN for {name}",
+      "staff": "Staff tools will appear here in a later version."
+    },
+    "addChild": {
+      "title": "Add a child",
+      "intro": "By adding your child you agree, as their parent or guardian, to our privacy policy for them.",
+      "submit": "Add child",
+      "submitting": "Adding…"
+    },
+    "resetChildPin": {
+      "title": "Set a new PIN",
+      "forChild": "For {name}",
+      "submit": "Save new PIN",
+      "submitting": "Saving…",
+      "done": "The new PIN works straight away. Any devices {name} was signed in on will be signed out soon.",
+      "notFound": "We couldn't find that child on your account."
+    },
     "notFound": {
       "title": "Page not found",
       "body": "We couldn't find that page.",
       "home": "Go to your dashboard"
     }
   },
-  "common": {
-    "comingSoon": "This page is being built."
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "We couldn't reach the server. Check your internet connection and try again.",
+    "bad_request": "Something went wrong with that request. Please refresh the page and try again.",
+    "rate_limited": "Too many attempts. Please wait a minute and try again.",
+    "unauthorized": "Please sign in.",
+    "forbidden": "You can't do that with this account.",
+    "not_found": "We couldn't find that.",
+    "passwords_do_not_match": "The two passwords are different.",
+    "pins_do_not_match": "The two PINs are different.",
+    "server": { "error": "Something went wrong on our side. Please try again later." },
+    "antiforgery": { "invalid": "Your session has changed. Please refresh the page and try again." },
+    "validation": { "failed": "Please check the highlighted fields." },
+    "identity": {
+      "email_required": "Enter your email address.",
+      "email_invalid": "Enter a valid email address, like name{'@'}example.com.",
+      "password_required": "Enter a password.",
+      "password_too_long": "That password is too long (128 characters at most).",
+      "password_too_short": "Use at least 12 characters.",
+      "password_too_simple": "Use a less predictable password.",
+      "password_invalid": "That password doesn't meet the rules.",
+      "display_name_required": "Enter a name.",
+      "display_name_too_long": "Use 50 characters or fewer.",
+      "birth_year_invalid": "Enter a real year of birth.",
+      "country_required": "Choose your country.",
+      "country_unknown": "Choose your country from the list.",
+      "country_blocked": "Sorry, we can't offer accounts in this country.",
+      "policy_not_accepted": "Please accept the privacy policy to continue.",
+      "policy_outdated": "Our privacy policy has changed. Please refresh the page and accept the new version.",
+      "under_adult_age": "You need to be an adult to sign up yourself. Because we only store your year of birth, you can sign up from January of the year you're sure to be an adult. Until then, a parent or guardian can create an account for you.",
+      "invalid_credentials": "That email or password is wrong.",
+      "locked_out": "Too many wrong tries. Your account is locked for 15 minutes.",
+      "email_not_confirmed": "Please confirm your email address first. Look for our email in your inbox.",
+      "confirmation_invalid": "This confirmation link doesn't work. It may have expired.",
+      "reset_invalid": "This reset link doesn't work. It may have expired or already been used.",
+      "username_required": "Enter a username.",
+      "username_length": "Use 3 to 30 characters.",
+      "username_invalid": "Use only letters, numbers, dots, dashes and underscores.",
+      "username_taken": "That username is taken. Try another one.",
+      "pin_required": "Enter a PIN.",
+      "pin_must_be_six_digits": "The PIN must be exactly 6 digits.",
+      "pin_too_simple": "That PIN is too easy to guess. Avoid repeats and runs like 123456.",
+      "pin_invalid": "That PIN doesn't meet the rules.",
+      "not_guardian": "Only parent accounts can add children.",
+      "child_is_adult": "With that year of birth they're an adult, so they should create their own account.",
+      "learner_not_found": "We couldn't find that learner on your account.",
+      "not_child_learner": "Only children have a PIN."
+    }
   }
 }

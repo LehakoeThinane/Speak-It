@@ -37,7 +37,9 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
   let token: Promise<string> | undefined
 
   async function fetchToken(): Promise<string> {
-    const response = await doFetch(new Request(`${baseUrl}/api/v1/antiforgery`, { credentials: 'same-origin' }))
+    const response = await doFetch(
+      new Request(`${baseUrl}/api/v1/antiforgery`, { credentials: 'same-origin' }),
+    )
     if (!response.ok) {
       throw new Error(`Could not get an antiforgery token (HTTP ${response.status}).`)
     }
