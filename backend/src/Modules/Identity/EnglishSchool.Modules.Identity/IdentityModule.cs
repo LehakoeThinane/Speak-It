@@ -2,6 +2,7 @@ using EnglishSchool.Modules.Identity.Contracts;
 using EnglishSchool.Modules.Identity.Features.AddChild;
 using EnglishSchool.Modules.Identity.Features.ConfirmEmail;
 using EnglishSchool.Modules.Identity.Features.GetLearner;
+using EnglishSchool.Modules.Identity.Features.GetRegistrationOptions;
 using EnglishSchool.Modules.Identity.Features.ResetChildPin;
 using EnglishSchool.Modules.Identity.Features.RegisterAdult;
 using EnglishSchool.Modules.Identity.Features.RegisterGuardian;
@@ -71,6 +72,7 @@ public static class IdentityModuleExtensions
         services.AddScoped<AddChildHandler>();
         services.AddScoped<GetLearnerHandler>();
         services.AddScoped<ResetChildPinHandler>();
+        services.AddScoped<GetRegistrationOptionsHandler>();
         services.AddHostedService<DevelopmentSeeder>(); // after the Host's migrator; no-op unless enabled
         services.AddValidatorsFromAssemblyContaining<IdentityModule>(includeInternalTypes: true);
 
@@ -80,6 +82,7 @@ public static class IdentityModuleExtensions
     public static IEndpointRouteBuilder MapIdentityEndpoints(this IEndpointRouteBuilder api)
     {
         var auth = api.MapGroup("/auth").WithTags("Auth");
+        auth.MapGetRegistrationOptions();
         auth.MapRegisterAdult();
         auth.MapRegisterGuardian();
         auth.MapConfirmEmail();
