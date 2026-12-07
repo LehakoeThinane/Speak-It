@@ -27,6 +27,9 @@ public sealed record LearnerAdded(
 /// <summary>An account holder asked for the confirmation email again.</summary>
 public sealed record EmailConfirmationRequested(Guid EventId, DateTimeOffset OccurredAt, Guid UserId) : IIntegrationEvent;
 
+/// <summary>An email user asked to reset their password.</summary>
+public sealed record PasswordResetRequested(Guid EventId, DateTimeOffset OccurredAt, Guid UserId) : IIntegrationEvent;
+
 /// <summary>
 /// Someone tried to register with an email that already has an account. The response to the caller is the same as
 /// for a new registration (no account enumeration); the owner is told by email instead.

@@ -48,6 +48,23 @@ internal static class Templates
             <p>If this wasn't you, you can ignore this email. Your account has not changed.</p>
             """));
 
+    public static EmailMessage ResetPassword(string to, string link) => new(
+        to,
+        "Reset your password",
+        $"""
+        You asked to reset your password. Open this link to choose a new one:
+        {link}
+
+        The link works for 24 hours. If you did not ask for this, you can ignore this email; your password has not changed.
+        """,
+        Html(
+            "Reset your password",
+            $"""
+            <p>You asked to reset your password.</p>
+            <p><a href="{WebUtility.HtmlEncode(link)}">Choose a new password</a></p>
+            <p>The link works for 24 hours. If you did not ask for this, you can ignore this email; your password has not changed.</p>
+            """));
+
     private static string Html(string title, string body) => $"""
         <!doctype html>
         <html lang="en"><head><meta charset="utf-8"><title>{WebUtility.HtmlEncode(title)}</title></head>

@@ -38,6 +38,7 @@ internal static class IdentitySetup
             .AddRoles<IdentityRole<Guid>>()
             .AddEntityFrameworkStores<IdentityModuleDbContext>()
             .AddSignInManager()
+            .AddClaimsPrincipalFactory<AccountClaimsFactory>()
             .AddDefaultTokenProviders();
 
         // One validator that knows about children; replaces Identity's default.
