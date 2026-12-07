@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+
+/* Larger-text setting (stores/preferences.ts): every rem-based size scales with the root font size. */
+html.text-large {
+  font-size: 125%;
+}
+
+/* A clearly visible focus ring for keyboard users everywhere (WCAG 2.4.7). */
+:focus-visible {
+  outline: 3px solid var(--color-blue-600);
+  outline-offset: 2px;
+}

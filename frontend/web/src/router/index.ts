@@ -1,0 +1,85 @@
+import type { QueryClient } from '@tanstack/vue-query'
+import { createRouter, createWebHistory, type Router } from 'vue-router'
+
+import { loadSession } from '@/api/session'
+import { i18n } from '@/i18n'
+
+import { decide } from './guards'
+
+export function createAppRouter(queryClient: QueryClient): Router {
+  const router = createRouter({
+    history: createWebHistory(),
+    scrollBehavior: () => ({ top: 0 }),
+    routes: [
+      { path: '/', redirect: { name: 'dashboard' } },
+      {
+        path: '/sign-in',
+        name: 'sign-in',
+        component: () => import('@/pages/SignInPage.vue'),
+        meta: { titleKey: 'pages.signIn.title', guestOnly: true },
+      },
+      {
+        path: '/register',
+        name: 'register',
+        component: () => import('@/pages/RegisterPage.vue'),
+        meta: { titleKey: 'pages.register.title', guestOnly: true },
+      },
+      {
+        path: '/confirm-email',
+        name: 'confirm-email',
+        component: () => import('@/pages/ConfirmEmailPage.vue'),
+        meta: { titleKey: 'pages.confirmEmail.title' },
+      },
+      {
+        path: '/forgot-password',
+        name: 'forgot-password',
+        component: () => import('@/pages/ForgotPasswordPage.vue'),
+        meta: { titleKey: 'pages.forgotPassword.title', guestOnly: true },
+      },
+      {
+        path: '/reset-password',
+        name: 'reset-password',
+        component: () => import('@/pages/ResetPasswordPage.vue'),
+        meta: { titleKey: 'pages.resetPassword.title' },
+      },
+      {
+        path: '/dashboard',
+        name: 'dashboard',
+        component: () => import('@/pages/DashboardPage.vue'),
+        meta: { titleKey: 'pages.dashboard.title', requiresAuth: true },
+      },
+      {
+        path: '/children/new',
+        name: 'add-child',
+        component: () => import('@/pages/AddChildPage.vue'),
+        meta: { titleKey: 'pages.addChild.title', requiresAuth: true, requiresGuardian: true },
+      },
+      {
+        path: '/children/:id/pin',
+        name: 'reset-child-pin',
+        component: () => import('@/pages/ResetChildPinPage.vue'),
+        meta: { titleKey: 'pages.resetChildPin.title', requiresAuth: true, requiresGuardian: true },
+        props: true,
+      },
+      {
+        path: '/:pathMatch(.*)*',
+        name: 'not-found',
+        component: () => import('@/pages/NotFoundPage.vue'),
+        meta: { titleKey: 'pages.notFound.title' },
+      },
+    ],
+  })
+
+  router.beforeEach(async (to) => {
+    const needsSession = to.meta.requiresAuth || to.meta.guestOnly || to.meta.requiresGuardian
+    return needsSession ? decide(to, await loadSession(queryClient)) : true
+  })
+
+  router.afterEach((to) => {
+    const t = i18n.global.t
+    const page = to.meta.titleKey ? t(to.meta.titleKey) : ''
+    document.title = page ? t('app.titleWithPage', { page }) : t('app.name')
+  })
+
+  return router
+}
