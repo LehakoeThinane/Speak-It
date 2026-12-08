@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useQueryClient } from '@tanstack/vue-query'
-import { nextTick, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { api } from '@/api'
@@ -9,11 +10,13 @@ import FormAlert from '@/components/FormAlert.vue'
 import FormField from '@/components/FormField.vue'
 import SubmitButton from '@/components/SubmitButton.vue'
 import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
+import BaseTabs, { type TabItem } from '@/components/ui/BaseTabs.vue'
 import { useForm } from '@/composables/useForm'
 import { safeRedirect } from '@/router/guards'
 
 type Mode = 'email' | 'child'
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const queryClient = useQueryClient()
@@ -27,25 +30,15 @@ const username = ref('')
 const pin = ref('')
 const resent = ref(false)
 
-const tabs: Mode[] = ['email', 'child']
-const tabRefs = ref<HTMLButtonElement[]>([])
+const tabs = computed<TabItem<Mode>[]>(() => [
+  { value: 'email', label: t('pages.signIn.tabEmail') },
+  { value: 'child', label: t('pages.signIn.tabChild') },
+])
 
-function select(next: Mode): void {
-  mode.value = next
+watch(mode, () => {
   form.clear()
   resent.value = false
-}
-
-/** Arrow keys move between tabs (WAI-ARIA tabs pattern). */
-async function onTabKey(event: KeyboardEvent): Promise<void> {
-  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
-  event.preventDefault()
-  const index = tabs.indexOf(mode.value)
-  const next = tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length] ?? 'email'
-  select(next)
-  await nextTick()
-  tabRefs.value[tabs.indexOf(next)]?.focus()
-}
+})
 
 async function submit(): Promise<void> {
   const ok = await form.run(() =>
@@ -73,98 +66,73 @@ async function resendConfirmation(): Promise<void> {
   >
     <h1 class="text-2xl font-semibold text-text">{{ $t('pages.signIn.title') }}</h1>
 
-    <div role="tablist" :aria-label="$t('pages.signIn.tabsLabel')" class="flex gap-2 border-b border-border">
-      <button
-        v-for="tab in tabs"
-        :id="`tab-${tab}`"
-        :key="tab"
-        ref="tabRefs"
-        type="button"
-        role="tab"
-        :aria-selected="mode === tab"
-        :aria-controls="`panel-${tab}`"
-        :tabindex="mode === tab ? 0 : -1"
-        class="-mb-px border-b-2 px-3 py-2 font-medium"
-        :class="mode === tab ? 'border-primary text-primary' : 'border-transparent text-muted'"
-        @click="select(tab)"
-        @keydown="onTabKey"
-      >
-        {{ tab === 'email' ? $t('pages.signIn.tabEmail') : $t('pages.signIn.tabChild') }}
-      </button>
-    </div>
+    <BaseTabs id="signin" v-model="mode" :label="$t('pages.signIn.tabsLabel')" :tabs="tabs">
+      <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
+        <FormAlert v-if="form.formError()">
+          <p>{{ form.formError() }}</p>
+          <button
+            v-if="form.problem.value?.code === 'identity.email_not_confirmed' && !resent"
+            type="button"
+            class="mt-2 underline"
+            @click="resendConfirmation"
+          >
+            {{ $t('pages.signIn.resend') }}
+          </button>
+        </FormAlert>
+        <FormAlert v-if="resent" tone="success">{{ $t('pages.signIn.resent') }}</FormAlert>
 
-    <form
-      :id="`panel-${mode}`"
-      role="tabpanel"
-      :aria-labelledby="`tab-${mode}`"
-      class="flex flex-col gap-4"
-      novalidate
-      @submit.prevent="submit"
-    >
-      <FormAlert v-if="form.formError()">
-        <p>{{ form.formError() }}</p>
-        <button
-          v-if="form.problem.value?.code === 'identity.email_not_confirmed' && !resent"
-          type="button"
-          class="mt-2 underline"
-          @click="resendConfirmation"
-        >
-          {{ $t('pages.signIn.resend') }}
-        </button>
-      </FormAlert>
-      <FormAlert v-if="resent" tone="success">{{ $t('pages.signIn.resent') }}</FormAlert>
+        <template v-if="mode === 'email'">
+          <FormField
+            id="email"
+            v-model="email"
+            :label="$t('fields.email')"
+            type="email"
+            inputmode="email"
+            autocomplete="username"
+            required
+            :errors="form.fieldErrors('email')"
+          />
+          <FormField
+            id="password"
+            v-model="password"
+            :label="$t('fields.password')"
+            type="password"
+            autocomplete="current-password"
+            required
+            :errors="form.fieldErrors('password')"
+          />
+          <BaseCheckbox id="remember" v-model="rememberMe" :label="$t('fields.rememberMe')" />
+        </template>
 
-      <template v-if="mode === 'email'">
-        <FormField
-          id="email"
-          v-model="email"
-          :label="$t('fields.email')"
-          type="email"
-          inputmode="email"
-          autocomplete="username"
-          required
-          :errors="form.fieldErrors('email')"
-        />
-        <FormField
-          id="password"
-          v-model="password"
-          :label="$t('fields.password')"
-          type="password"
-          autocomplete="current-password"
-          required
-          :errors="form.fieldErrors('password')"
-        />
-        <BaseCheckbox id="remember" v-model="rememberMe" :label="$t('fields.rememberMe')" />
-      </template>
+        <template v-else>
+          <FormField
+            id="username"
+            v-model="username"
+            :label="$t('fields.username')"
+            autocomplete="username"
+            required
+            :errors="form.fieldErrors('username')"
+          />
+          <FormField
+            id="pin"
+            v-model="pin"
+            :label="$t('fields.pin')"
+            type="password"
+            inputmode="numeric"
+            autocomplete="current-password"
+            :maxlength="6"
+            required
+            :errors="form.fieldErrors('pin')"
+          />
+        </template>
 
-      <template v-else>
-        <FormField
-          id="username"
-          v-model="username"
-          :label="$t('fields.username')"
-          autocomplete="username"
-          required
-          :errors="form.fieldErrors('username')"
+        <SubmitButton
+          :pending="form.pending.value"
+          :label="$t('pages.signIn.submit')"
+          :pending-label="$t('pages.signIn.submitting')"
         />
-        <FormField
-          id="pin"
-          v-model="pin"
-          :label="$t('fields.pin')"
-          type="password"
-          inputmode="numeric"
-          autocomplete="current-password"
-          :maxlength="6"
-          required
-          :errors="form.fieldErrors('pin')"
-        />
-      </template>
-
-      <SubmitButton
-        :pending="form.pending.value"
-        :label="$t('pages.signIn.submit')"
-        :pending-label="$t('pages.signIn.submitting')"
-      />
-    </form>
+      </form>
+    </BaseTabs>
 
     <p v-if="mode === 'email'">
       <RouterLink to="/forgot-password" class="text-primary underline">{{

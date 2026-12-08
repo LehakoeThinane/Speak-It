@@ -36,3 +36,15 @@ design brief is `docs/ui-design-brief.md`.
   "Create an account" as the berry call to action. On the dark header the focus ring switches to white, since
   teal would fall below 3:1.
 - **Auth pages sit on a card** on the off-white background, which gives the sparse forms a clear frame.
+
+## 2026-12-08 — UI-1 step 3: navigation, progress, people and page states
+
+- **One Tabs component** (WAI-ARIA, automatic activation, arrows/Home/End, arrows swap in right-to-left). The
+  sign-in page now uses it instead of its own copy.
+- **Progress shows a number, not just a bar.** ProgressBar and ProgressRing expose `aria-valuenow` and print the
+  percentage; ProgressRing uses a circle with circumference ≈ 100, so the dash length is the percentage.
+- **Avatars are decorative by default** (the name sits beside them); the colour comes from the name, from a
+  set that all keep white initials at 4.5:1.
+- **Every screen gets loading, empty and error states**: SkeletonBlock (shaped like the content, so no layout
+  shift), EmptyState (a next step, never a dead end), ErrorState (calm wording, retry, announced as an alert).
+- **Breadcrumbs** are a nav landmark with an ordered list; the separator flips in right-to-left layouts.

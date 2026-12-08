@@ -4,6 +4,14 @@ import BaseBadge, { type BadgeTone } from '@/components/ui/BaseBadge.vue'
 import BaseButton, { type ButtonVariant } from '@/components/ui/BaseButton.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import FormAlert from '@/components/FormAlert.vue'
+import BaseAvatar from '@/components/ui/BaseAvatar.vue'
+import BaseBreadcrumbs from '@/components/ui/BaseBreadcrumbs.vue'
+import BaseTabs, { type TabItem } from '@/components/ui/BaseTabs.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
+import ErrorState from '@/components/ui/ErrorState.vue'
+import ProgressBar from '@/components/ui/ProgressBar.vue'
+import ProgressRing from '@/components/ui/ProgressRing.vue'
+import SkeletonBlock from '@/components/ui/SkeletonBlock.vue'
 import FormField from '@/components/FormField.vue'
 import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
 import BaseRadioGroup, { type RadioOption } from '@/components/ui/BaseRadioGroup.vue'
@@ -23,6 +31,18 @@ const note = ref('')
 const agree = ref(true)
 const pace = ref<'relaxed' | 'steady'>('steady')
 const paceList = ref<'relaxed' | 'steady'>('relaxed')
+type DemoTab = 'overview' | 'notes' | 'resources'
+const tab = ref<DemoTab>('overview')
+const tabItems = computed<TabItem<DemoTab>[]>(() => [
+  { value: 'overview', label: t('designSystem.tabOverview') },
+  { value: 'notes', label: t('designSystem.tabNotes') },
+  { value: 'resources', label: t('designSystem.tabResources') },
+])
+const crumbs = computed(() => [
+  { label: t('designSystem.title'), to: '/design-system' },
+  { label: t('designSystem.cardTitle'), to: '/design-system' },
+  { label: t('designSystem.cardBody') },
+])
 const levels = ['A1', 'A2', 'B1', 'B2'].map((value) => ({ value, label: value }))
 const paces = computed<RadioOption<'relaxed' | 'steady'>[]>(() => [
   { value: 'relaxed', label: t('designSystem.paceRelaxed'), description: t('designSystem.paceRelaxedHint') },
@@ -153,6 +173,57 @@ const tones: BadgeTone[] = ['neutral', 'primary', 'accent', 'warm', 'success', '
       <FormAlert tone="error">{{ $t('designSystem.exampleError') }}</FormAlert>
       <FormAlert tone="success">{{ $t('designSystem.completed') }}</FormAlert>
       <FormAlert tone="info">{{ $t('designSystem.exampleHint') }}</FormAlert>
+    </section>
+
+    <section aria-labelledby="ds-nav" class="space-y-4">
+      <h2 id="ds-nav" class="text-2xl font-semibold">{{ $t('designSystem.navigation') }}</h2>
+      <BaseBreadcrumbs :items="crumbs" />
+      <BaseTabs id="ds-tabs" v-model="tab" :label="$t('designSystem.navigation')" :tabs="tabItems">
+        <template #default="{ active }">
+          <p class="text-muted">{{ tabItems.find((t) => t.value === active)?.label }}</p>
+        </template>
+      </BaseTabs>
+    </section>
+
+    <section aria-labelledby="ds-progress" class="space-y-4">
+      <h2 id="ds-progress" class="text-2xl font-semibold">{{ $t('designSystem.progress') }}</h2>
+      <BaseCard class="grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
+        <div class="flex flex-col gap-4">
+          <ProgressBar :value="35" :label="$t('designSystem.cardTitle')" />
+          <ProgressBar :value="70" tone="warm" :label="$t('designSystem.inProgress')" />
+          <ProgressBar :value="100" tone="success" :label="$t('designSystem.completed')" />
+        </div>
+        <div class="flex gap-4">
+          <ProgressRing :value="42" :label="$t('designSystem.cardTitle')" />
+          <ProgressRing :value="88" :size="80" :label="$t('designSystem.cardTitle')" />
+        </div>
+      </BaseCard>
+    </section>
+
+    <section aria-labelledby="ds-people" class="space-y-4">
+      <h2 id="ds-people" class="text-2xl font-semibold">{{ $t('designSystem.people') }}</h2>
+      <div class="flex items-center gap-3">
+        <BaseAvatar name="Thandi Mokoena" size="sm" labelled />
+        <BaseAvatar name="Lerato" labelled />
+        <BaseAvatar name="Ana Souza" size="lg" labelled />
+      </div>
+    </section>
+
+    <section aria-labelledby="ds-states" class="space-y-4">
+      <h2 id="ds-states" class="text-2xl font-semibold">{{ $t('designSystem.states') }}</h2>
+      <div class="grid gap-4 md:grid-cols-3">
+        <BaseCard class="flex flex-col gap-4">
+          <div class="flex items-center gap-3">
+            <SkeletonBlock shape="circle" />
+            <div class="flex-1"><SkeletonBlock :lines="2" /></div>
+          </div>
+          <SkeletonBlock shape="block" />
+        </BaseCard>
+        <EmptyState :title="$t('designSystem.emptyTitle')" :body="$t('designSystem.emptyBody')">
+          <BaseButton variant="accent">{{ $t('designSystem.continue') }}</BaseButton>
+        </EmptyState>
+        <ErrorState />
+      </div>
     </section>
 
     <section aria-labelledby="ds-badges" class="space-y-4">
