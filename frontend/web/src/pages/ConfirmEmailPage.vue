@@ -26,12 +26,14 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-md flex-col gap-6">
-    <h1 class="text-2xl font-semibold text-slate-900">{{ $t('pages.confirmEmail.title') }}</h1>
+  <div
+    class="mx-auto flex max-w-md flex-col gap-6 rounded-lg border border-border bg-surface p-6 shadow-card sm:p-8"
+  >
+    <h1 class="text-2xl font-semibold text-text">{{ $t('pages.confirmEmail.title') }}</h1>
     <p v-if="state === 'working'" role="status">{{ $t('pages.confirmEmail.working') }}</p>
     <FormAlert v-else-if="state === 'done'" tone="success">{{ $t('pages.confirmEmail.done') }}</FormAlert>
     <FormAlert v-else>{{ $t('pages.confirmEmail.failed') }}</FormAlert>
-    <RouterLink v-if="state !== 'working'" to="/sign-in" class="text-blue-700 underline">{{
+    <RouterLink v-if="state !== 'working'" to="/sign-in" class="text-primary underline">{{
       $t('app.signIn')
     }}</RouterLink>
   </div>

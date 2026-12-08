@@ -35,15 +35,17 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-md flex-col gap-6">
-    <h1 class="text-2xl font-semibold text-slate-900">{{ $t('pages.resetChildPin.title') }}</h1>
+  <div
+    class="mx-auto flex max-w-md flex-col gap-6 rounded-lg border border-border bg-surface p-6 shadow-card sm:p-8"
+  >
+    <h1 class="text-2xl font-semibold text-text">{{ $t('pages.resetChildPin.title') }}</h1>
 
     <p v-if="session.isPending.value" role="status">{{ $t('common.loading') }}</p>
 
     <FormAlert v-else-if="!child">{{ $t('pages.resetChildPin.notFound') }}</FormAlert>
 
     <template v-else>
-      <p class="text-slate-700">{{ $t('pages.resetChildPin.forChild', { name: child.displayName }) }}</p>
+      <p class="text-muted">{{ $t('pages.resetChildPin.forChild', { name: child.displayName }) }}</p>
 
       <FormAlert v-if="done" tone="success">{{
         $t('pages.resetChildPin.done', { name: child.displayName })
@@ -82,8 +84,6 @@ async function submit(): Promise<void> {
       </form>
     </template>
 
-    <RouterLink to="/dashboard" class="text-blue-700 underline">{{
-      $t('common.backToDashboard')
-    }}</RouterLink>
+    <RouterLink to="/dashboard" class="text-primary underline">{{ $t('common.backToDashboard') }}</RouterLink>
   </div>
 </template>

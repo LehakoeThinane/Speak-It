@@ -1,0 +1,38 @@
+# Design decisions
+
+A running log of UI/UX decisions and why they were made. Architecture decisions live in `docs/adr/`; the
+design brief is `docs/ui-design-brief.md`.
+
+## 2026-12-08 — UI-1 step 1: tokens, themes, first components
+
+- **Own palette, inspired, not copied.** A bright, many-coloured feel (deep teal, berry, amber, green on warm
+  off-white with a slate header), picked to suit kids, teens and adults. A reference site's hues failed WCAG
+  contrast and belonged to a competitor, so every colour was darkened and re-mixed until each text pairing
+  reaches 4.5:1.
+- **Contrast is tested, not eyeballed.** `tests/unit/tokens.spec.ts` reads `src/design/tokens.css` and checks
+  22 pairings in both themes, so a colour change that breaks contrast fails CI.
+- **Tokens as CSS variables + Tailwind `@theme inline`.** Components use semantic utilities (`bg-primary`,
+  `text-muted`), and a `.dark` class on `<html>` re-themes everything with no duplicated classes.
+- **Dark mode is built but hidden.** It shows only on `/design-system` until every page is checked in it.
+- **System font stack.** No web-font download, which matters on mobile data; the type scale is Tailwind's.
+- **44 px minimum targets.** Every button size is at least 44 px tall (WCAG 2.5.8 asks for 24 px; 44 px suits
+  children and phones better).
+- **Loading buttons stay focusable.** They use `aria-busy` and ignore clicks rather than `disabled`, so keyboard
+  and screen-reader users don't lose their place mid-submit.
+- **Brand motif:** a four-colour stripe in the track colours (Adults teal, Teens berry, Kids amber, green).
+- **Reduced motion:** all transitions and animations collapse to near zero under `prefers-reduced-motion`.
+- **`/design-system` is dev-only** (or `VITE_DESIGN_SYSTEM=true`), so it never ships to learners.
+
+## 2026-12-08 — UI-1 step 2: form controls and the restyled 1a pages
+
+- **One look for every text-like control.** `fieldStyles.ts` gives inputs, selects and textareas the same
+  44 px height, token colours and a thicker red border on error, so forms feel consistent without a wrapper library.
+- **Errors carry an icon as well as colour** (`FieldErrors.vue`), and stay linked with `aria-describedby`.
+- **Native `<select>`, checkbox and radio**, styled with `accent-color`, so phones show their own pickers and
+  screen readers get the real controls; the whole row is the 44 px tap target.
+- **Card radios for big choices** (adult vs guardian account): a large, described option is easier to read and
+  tap than a bare radio.
+- **Slate header with the brand stripe**, a monogram from the translated product name (no hard-coded name), and
+  "Create an account" as the berry call to action. On the dark header the focus ring switches to white, since
+  teal would fall below 3:1.
+- **Auth pages sit on a card** on the off-white background, which gives the sparse forms a clear frame.

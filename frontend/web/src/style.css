@@ -1,12 +1,38 @@
 @import 'tailwindcss';
+@import './design/tokens.css';
+
+/* Dark mode follows the .dark class on <html> (composables/useTheme.ts), not only the system setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html {
+  background-color: var(--es-bg);
+  color: var(--es-text);
+}
 
 /* Larger-text setting (stores/preferences.ts): every rem-based size scales with the root font size. */
 html.text-large {
   font-size: 125%;
 }
 
-/* A clearly visible focus ring for keyboard users everywhere (WCAG 2.4.7). */
+/* A clearly visible focus ring for keyboard users everywhere (WCAG 2.4.7, 2.4.11). */
 :focus-visible {
-  outline: 3px solid var(--color-blue-600);
+  outline: 3px solid var(--es-focus);
   outline-offset: 2px;
+}
+
+/* On the dark header the teal ring would be too faint (WCAG 1.4.11); use the header's text colour. */
+.bg-header :focus-visible {
+  outline-color: var(--es-on-header);
+}
+
+/* The four-colour track stripe: the brand motif (docs/ui-design-brief.md). */
+.brand-stripe {
+  height: 4px;
+  background: linear-gradient(
+    to right,
+    var(--es-track-adults) 0 25%,
+    var(--es-track-teens) 25% 50%,
+    var(--es-track-kids) 50% 75%,
+    var(--es-track-extra) 75% 100%
+  );
 }

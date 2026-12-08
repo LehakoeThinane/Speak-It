@@ -21,22 +21,27 @@ async function signOut(): Promise<void> {
 <template>
   <a
     href="#main"
-    class="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:rounded focus:bg-white focus:px-3 focus:py-2"
+    class="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-10 focus:rounded focus:bg-surface focus:px-3 focus:py-2 focus:text-text"
   >
     {{ $t('app.skipToContent') }}
   </a>
 
-  <header class="border-b border-slate-200 bg-white">
+  <header class="bg-header text-on-header">
     <nav
       :aria-label="$t('app.mainNavigation')"
-      class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-3"
+      class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-2"
     >
-      <RouterLink to="/" class="text-lg font-semibold text-slate-900">{{ $t('app.name') }}</RouterLink>
+      <RouterLink to="/" class="flex min-h-11 items-center gap-2 text-xl font-bold tracking-tight">
+        <span class="grid size-8 place-items-center rounded-md bg-accent text-on-accent" aria-hidden="true">
+          {{ $t('app.name').charAt(0) }}
+        </span>
+        {{ $t('app.name') }}
+      </RouterLink>
 
-      <div class="flex flex-wrap items-center gap-3">
+      <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          class="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-800 hover:bg-slate-100"
+          class="min-h-11 rounded-md border border-white/40 px-3 text-sm font-medium hover:bg-white/10"
           :aria-pressed="preferences.largeText"
           @click="preferences.toggleLargeText()"
         >
@@ -46,16 +51,28 @@ async function signOut(): Promise<void> {
         <button
           v-if="session.data.value"
           type="button"
-          class="rounded px-3 py-1.5 text-sm text-slate-800 underline hover:bg-slate-100"
+          class="min-h-11 rounded-md px-3 text-sm font-medium underline hover:bg-white/10"
           @click="signOut"
         >
           {{ $t('app.signOut') }}
         </button>
-        <RouterLink v-else to="/sign-in" class="px-3 py-1.5 text-sm text-blue-700 underline">
-          {{ $t('app.signIn') }}
-        </RouterLink>
+        <template v-else>
+          <RouterLink
+            to="/sign-in"
+            class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium underline hover:bg-white/10"
+          >
+            {{ $t('app.signIn') }}
+          </RouterLink>
+          <RouterLink
+            to="/register"
+            class="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover"
+          >
+            {{ $t('app.register') }}
+          </RouterLink>
+        </template>
       </div>
     </nav>
+    <div class="brand-stripe" />
   </header>
 
   <main id="main" tabindex="-1" class="mx-auto max-w-5xl px-4 py-8">

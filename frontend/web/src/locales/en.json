@@ -8,6 +8,40 @@
     "signIn": "Sign in",
     "register": "Create an account"
   },
+  "designSystem": {
+    "title": "Design system",
+    "darkMode": "Dark mode",
+    "colours": "Colours",
+    "type": "Type scale",
+    "sample": "Learn English, one lesson at a time",
+    "buttons": "Buttons",
+    "button": "Continue",
+    "disabled": "Not available",
+    "badges": "Badges",
+    "cards": "Cards",
+    "cardTitle": "Everyday conversations",
+    "cardBody": "Unit 3 · Ordering food and drink",
+    "completed": "Completed",
+    "inProgress": "In progress",
+    "continue": "Continue lesson",
+    "forms": "Form controls",
+    "exampleName": "Your name",
+    "exampleHint": "A first name is enough.",
+    "exampleError": "Enter your name.",
+    "exampleLevel": "Your level",
+    "exampleChoose": "Choose a level",
+    "exampleNote": "A note for your tutor",
+    "exampleAgree": "Email me a weekly summary",
+    "examplePace": "How fast do you want to go?",
+    "paceRelaxed": "Relaxed",
+    "paceRelaxedHint": "About 1 hour a week",
+    "paceSteady": "Steady",
+    "paceSteadyHint": "About 3 hours a week",
+    "alerts": "Alerts"
+  },
+  "ui": {
+    "charactersLeft": "{count} character left | {count} characters left"
+  },
   "preferences": {
     "largerText": "Larger text"
   },

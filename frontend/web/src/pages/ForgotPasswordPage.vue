@@ -20,13 +20,15 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-md flex-col gap-6">
-    <h1 class="text-2xl font-semibold text-slate-900">{{ $t('pages.forgotPassword.title') }}</h1>
+  <div
+    class="mx-auto flex max-w-md flex-col gap-6 rounded-lg border border-border bg-surface p-6 shadow-card sm:p-8"
+  >
+    <h1 class="text-2xl font-semibold text-text">{{ $t('pages.forgotPassword.title') }}</h1>
 
     <FormAlert v-if="done" tone="success">{{ $t('pages.forgotPassword.done') }}</FormAlert>
 
     <form v-else class="flex flex-col gap-4" novalidate @submit.prevent="submit">
-      <p class="text-slate-700">{{ $t('pages.forgotPassword.intro') }}</p>
+      <p class="text-muted">{{ $t('pages.forgotPassword.intro') }}</p>
       <FormAlert v-if="form.formError()">{{ form.formError() }}</FormAlert>
       <FormField
         id="email"
@@ -45,7 +47,7 @@ async function submit(): Promise<void> {
       />
     </form>
 
-    <p class="text-sm text-slate-600">{{ $t('pages.forgotPassword.childHelp') }}</p>
-    <RouterLink to="/sign-in" class="text-blue-700 underline">{{ $t('app.signIn') }}</RouterLink>
+    <p class="text-sm text-muted">{{ $t('pages.forgotPassword.childHelp') }}</p>
+    <RouterLink to="/sign-in" class="text-primary underline">{{ $t('app.signIn') }}</RouterLink>
   </div>
 </template>
