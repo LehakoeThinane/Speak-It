@@ -31,6 +31,18 @@ internal sealed class IdentityModuleApi(UserManager<ApplicationUser> userManager
         return new EmailConfirmationToken(user.Id, email, UrlSafeToken.Encode(token));
     }
 
+    public async Task<EmailConfirmationToken?> CreateStaffInvitationTokenAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        if (user is not { Kind: UserKind.Staff, Email: { } email, EmailConfirmed: false })
+        {
+            return null;
+        }
+
+        var token = await userManager.GeneratePasswordResetTokenAsync(user);
+        return new EmailConfirmationToken(user.Id, email, UrlSafeToken.Encode(token));
+    }
+
     public async Task<string?> GetEmailAddressAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await userManager.FindByIdAsync(userId.ToString());

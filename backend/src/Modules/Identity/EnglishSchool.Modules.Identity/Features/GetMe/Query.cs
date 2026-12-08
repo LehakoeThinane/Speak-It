@@ -14,7 +14,12 @@ public sealed record MeResponse(MeUser User, MeAccount? Account, IReadOnlyList<M
 /// <param name="Kind">"Holder", "Child" or "Staff".</param>
 /// <param name="Email">Email; null for children.</param>
 /// <param name="UserName">Sign-in name (the email for email users).</param>
-public sealed record MeUser(Guid Id, string Kind, string? Email, string UserName);
+/// <param name="TwoFactorEnabled">Whether the user has two-factor sign-in on.</param>
+/// <param name="TwoFactorSession">
+/// Whether this session was signed in with two-factor. Staff need it for every staff feature; a staff member
+/// without it should be sent to two-factor set-up.
+/// </param>
+public sealed record MeUser(Guid Id, string Kind, string? Email, string UserName, bool TwoFactorEnabled, bool TwoFactorSession);
 
 /// <summary>The account the user belongs to.</summary>
 /// <param name="Id">Account ID.</param>

@@ -1,4 +1,5 @@
 using EnglishSchool.Modules.Identity.Domain;
+using EnglishSchool.SharedKernel.Audit;
 using EnglishSchool.SharedKernel.Outbox;
 using EnglishSchool.SharedKernel.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -42,6 +43,7 @@ public sealed class IdentityModuleDbContext(
         builder.Entity<ConsentRecord>().HasQueryFilter(c => CurrentAccountId != null && c.AccountId == CurrentAccountId);
 
         builder.AddOutbox();
+        builder.AddAuditLog();
     }
 }
 

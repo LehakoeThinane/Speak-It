@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http;
@@ -35,8 +36,22 @@ internal static class SessionSetup
                     context, StatusCodes.Status403Forbidden, "forbidden", "You are not allowed to do this.");
             }));
 
-        // Sessions end within 10 minutes of a password or PIN change (security stamp).
-        services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(10));
+        // Sessions end within 10 minutes of a password or PIN change (security stamp). When the session is rebuilt,
+        // keep the "signed in with two-factor" marker, or staff would lose access mid-session.
+        services.Configure<SecurityStampValidatorOptions>(o =>
+        {
+            o.ValidationInterval = TimeSpan.FromMinutes(10);
+            o.OnRefreshingPrincipal = context =>
+            {
+                var mfa = context.CurrentPrincipal?.FindFirst(c => c.Type == TwoFactorClaim.Type && c.Value == TwoFactorClaim.Value);
+                if (mfa is not null && context.NewPrincipal?.Identity is ClaimsIdentity identity && !identity.HasClaim(mfa.Type, mfa.Value))
+                {
+                    identity.AddClaim(new Claim(mfa.Type, mfa.Value));
+                }
+
+                return Task.CompletedTask;
+            };
+        });
 
         return services;
     }

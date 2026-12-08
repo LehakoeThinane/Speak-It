@@ -8,13 +8,15 @@ function route(meta: RouteMeta, fullPath = '/somewhere'): RouteLocationNormalize
   return { meta, fullPath } as RouteLocationNormalized
 }
 
-function session(accountType: 'Adult' | 'Guardian' | null): MeResponse {
+function session(accountType: 'Adult' | 'Guardian' | null, twoFactorSession = true): MeResponse {
   return {
     user: {
       id: 'u1',
       kind: accountType ? 'Holder' : 'Staff',
       email: 'a@example.com',
       userName: 'a@example.com',
+      twoFactorEnabled: twoFactorSession,
+      twoFactorSession,
     },
     account: accountType ? { id: 'a1', type: accountType, countryCode: 'ZA', preferredLanguage: 'en' } : null,
     learners: [],
@@ -23,6 +25,20 @@ function session(accountType: 'Adult' | 'Guardian' | null): MeResponse {
 }
 
 describe('route guards', () => {
+  it('sends staff without a two-factor session to two-factor set-up', () => {
+    expect(decide(route({ requiresAuth: true }), session(null, false))).toEqual({ name: 'two-factor-setup' })
+  })
+
+  it('lets staff without a two-factor session open set-up and public pages', () => {
+    const setup = { ...route({ requiresAuth: true }), name: 'two-factor-setup' } as RouteLocationNormalized
+    expect(decide(setup, session(null, false))).toBe(true)
+    expect(decide(route({}), session(null, false))).toBe(true)
+  })
+
+  it('never sends learners to two-factor set-up', () => {
+    expect(decide(route({ requiresAuth: true }), session('Adult', false))).toBe(true)
+  })
+
   it('lets anyone open public pages', () => {
     expect(decide(route({}), null)).toBe(true)
   })

@@ -124,7 +124,13 @@
       "childHelp": "Forgot your PIN? Ask the grown-up who looks after your account.",
       "noAccount": "New here?",
       "resend": "Send the confirmation email again",
-      "resent": "We've sent a new confirmation email. Check your inbox."
+      "resent": "We've sent a new confirmation email. Check your inbox.",
+      "codeIntro": "Open your authenticator app and enter the 6-digit code for this account.",
+      "recoveryIntro": "Enter one of the recovery codes you saved when you set up two-step sign-in. Each code works once.",
+      "code": "6-digit code",
+      "recoveryCode": "Recovery code",
+      "useRecovery": "I can't use my authenticator app",
+      "useApp": "Use my authenticator app instead"
     },
     "register": {
       "title": "Create an account",
@@ -192,6 +198,32 @@
       "title": "Page not found",
       "body": "We couldn't find that page.",
       "home": "Go to your dashboard"
+    },
+    "acceptInvitation": {
+      "title": "Join the teaching team",
+      "intro": "Choose a password for your staff account. Next time you sign in, you'll set up two-step sign-in with an authenticator app.",
+      "missingLink": "This page needs the link from your invitation email. Open the email and use the link there.",
+      "done": "Your password is set. You can sign in now.",
+      "submit": "Set my password",
+      "submitting": "Setting your password…"
+    },
+    "twoFactorSetup": {
+      "title": "Set up two-step sign-in",
+      "intro": "Staff accounts need a second step when signing in. It keeps learners, and especially children, safe if your password is ever stolen.",
+      "step1": "Install an authenticator app on your phone, such as Microsoft Authenticator, Google Authenticator or 2FAS.",
+      "step2": "In the app, add an account and scan this QR code.",
+      "qrAlt": "QR code for your authenticator app",
+      "keyInstead": "Can't scan it? Choose to enter a key instead, pick \"time-based\", and type this key:",
+      "step3": "Enter the 6-digit code the app shows",
+      "submit": "Turn on two-step sign-in",
+      "submitting": "Checking the code…",
+      "enabled": "Two-step sign-in is on.",
+      "recoveryTitle": "Your recovery codes",
+      "recoveryBody": "If you lose your phone, each of these codes lets you sign in once. Save them somewhere safe, like a password manager. You won't see them again.",
+      "download": "Download the codes",
+      "saved": "I have saved my recovery codes",
+      "continue": "Continue",
+      "alreadyOn": "Two-step sign-in is already on for your account."
     }
   },
   "errors": {
@@ -204,9 +236,15 @@
     "not_found": "We couldn't find that.",
     "passwords_do_not_match": "The two passwords are different.",
     "pins_do_not_match": "The two PINs are different.",
-    "server": { "error": "Something went wrong on our side. Please try again later." },
-    "antiforgery": { "invalid": "Your session has changed. Please refresh the page and try again." },
-    "validation": { "failed": "Please check the highlighted fields." },
+    "server": {
+      "error": "Something went wrong on our side. Please try again later."
+    },
+    "antiforgery": {
+      "invalid": "Your session has changed. Please refresh the page and try again."
+    },
+    "validation": {
+      "failed": "Please check the highlighted fields."
+    },
     "identity": {
       "email_required": "Enter your email address.",
       "email_invalid": "Enter a valid email address, like name{'@'}example.com.",
@@ -240,7 +278,18 @@
       "not_guardian": "Only parent accounts can add children.",
       "child_is_adult": "With that year of birth they're an adult, so they should create their own account.",
       "learner_not_found": "We couldn't find that learner on your account.",
-      "not_child_learner": "Only children have a PIN."
+      "not_child_learner": "Only children have a PIN.",
+      "invitation_invalid": "This invitation link doesn't work. It may have expired or already been used. Ask an admin to send a new one.",
+      "email_in_use": "This email already belongs to someone.",
+      "staff_roles_required": "Choose at least one role.",
+      "staff_roles_invalid": "Choose Admin, Tutor or both.",
+      "staff_not_found": "We couldn't find that staff member.",
+      "invitation_already_accepted": "They have already accepted the invitation.",
+      "two_factor_invalid": "That code didn't work. Codes change every 30 seconds, so try the newest one.",
+      "two_factor_code_required": "Enter the code.",
+      "two_factor_already_enabled": "Two-step sign-in is already on.",
+      "two_factor_not_enabled": "Two-step sign-in is not on yet.",
+      "two_factor_session_required": "Please sign in again with your code to do this."
     }
   }
 }

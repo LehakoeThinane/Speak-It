@@ -14,4 +14,9 @@ public sealed class IdentityModuleOptions
     [Required]
     [MaxLength(20)]
     public string CurrentPrivacyPolicyVersion { get; set; } = "2026-12";
+
+    /// <summary>Shown as the account's issuer in authenticator apps (the product name lives in config, not code).</summary>
+    [Required]
+    [MaxLength(50)]
+    public string AuthenticatorIssuer { get; set; } = "EnglishSchool";
 }

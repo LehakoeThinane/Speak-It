@@ -111,6 +111,10 @@ They exist only in local databases, and the seeder refuses to run in Production.
 | Child: Lerato | username `lerato` ("I'm a child" tab) | PIN `482915` |
 | Child: Sipho | username `sipho` ("I'm a child" tab) | PIN `739164` |
 
+Staff accounts need two-factor sign-in. The seeded admin and tutor share the authenticator key
+`DEVSTAFFTWOFACTORKEYDEVSTAFFTWOF`: add it to any authenticator app (manual entry, TOTP, 6 digits, 30 seconds)
+to get their codes. This key is for local databases only.
+
 ## Project layout
 
 ```

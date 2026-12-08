@@ -21,7 +21,7 @@ public sealed class SessionTests(ApiFactory factory) : IAsyncLifetime
         var email = await TestUsers.ConfirmedAdultAsync(factory, _api);
 
         var signIn = await SignInAsync(_api, email, TestUsers.Password);
-        signIn.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        signIn.StatusCode.ShouldBe(HttpStatusCode.OK);
 
         var me = await GetMeAsync(_api);
         me.GetProperty("user").GetProperty("email").GetString().ShouldBe(email);
@@ -219,7 +219,7 @@ public sealed class SessionTests(ApiFactory factory) : IAsyncLifetime
             .StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
         (await SignInAsync(new ApiClient(factory.CreateClient()), email, TestUsers.Password)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
-        (await SignInAsync(new ApiClient(factory.CreateClient()), email, newPassword)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await SignInAsync(new ApiClient(factory.CreateClient()), email, newPassword)).StatusCode.ShouldBe(HttpStatusCode.OK);
 
         // The link is single-use: the password change rotated the security stamp.
         (await _api.PostAsync("/api/v1/auth/reset-password", new { userId, token, newPassword = "yet another passphrase" }))
@@ -241,7 +241,7 @@ public sealed class SessionTests(ApiFactory factory) : IAsyncLifetime
             "reset-password");
         await _api.PostAsync("/api/v1/auth/reset-password", new { userId, token, newPassword = "a brand new long passphrase" });
 
-        (await SignInAsync(_api, email, "a brand new long passphrase")).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await SignInAsync(_api, email, "a brand new long passphrase")).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
     [Fact]

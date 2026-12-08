@@ -43,6 +43,18 @@ export function createAppRouter(queryClient: QueryClient): Router {
         meta: { titleKey: 'pages.resetPassword.title' },
       },
       {
+        path: '/accept-invitation',
+        name: 'accept-invitation',
+        component: () => import('@/pages/AcceptInvitationPage.vue'),
+        meta: { titleKey: 'pages.acceptInvitation.title' },
+      },
+      {
+        path: '/staff/two-factor',
+        name: 'two-factor-setup',
+        component: () => import('@/pages/TwoFactorSetupPage.vue'),
+        meta: { titleKey: 'pages.twoFactorSetup.title', requiresAuth: true },
+      },
+      {
         path: '/dashboard',
         name: 'dashboard',
         component: () => import('@/pages/DashboardPage.vue'),

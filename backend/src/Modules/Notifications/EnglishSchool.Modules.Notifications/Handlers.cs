@@ -60,6 +60,29 @@ internal sealed class SendPasswordResetLink(IIdentityModule identity, IEmailSend
     }
 }
 
+/// <summary>
+/// Sends a staff invitation link. Asks Identity for a fresh token; once the invitation is accepted Identity returns
+/// none, so a retried delivery sends nothing.
+/// </summary>
+internal sealed class SendStaffInvitation(IIdentityModule identity, IEmailSender sender, IOptions<EmailOptions> options)
+    : IIntegrationEventHandler<StaffInvited>
+{
+    public async Task HandleAsync(StaffInvited integrationEvent, CancellationToken cancellationToken)
+    {
+        var token = await identity.CreateStaffInvitationTokenAsync(integrationEvent.UserId, cancellationToken);
+        if (token is null)
+        {
+            return;
+        }
+
+        var link = string.Create(
+            CultureInfo.InvariantCulture,
+            $"{options.Value.AppBaseUrl.TrimEnd('/')}/accept-invitation?userId={token.UserId}&token={Uri.EscapeDataString(token.Token)}");
+
+        await sender.SendAsync(Templates.StaffInvitation(token.Email, link), cancellationToken);
+    }
+}
+
 internal sealed class ConfirmationEmails(IIdentityModule identity, IEmailSender sender, IOptions<EmailOptions> options)
 {
     /// <summary>

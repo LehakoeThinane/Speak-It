@@ -15,6 +15,12 @@ public interface IIdentityModule
     /// </summary>
     Task<EmailConfirmationToken?> CreatePasswordResetTokenAsync(Guid userId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Creates a token for an invited staff member who has not accepted yet (it doubles as their first password-set
+    /// token). Returns null for anyone else, so a retried delivery after acceptance sends nothing.
+    /// </summary>
+    Task<EmailConfirmationToken?> CreateStaffInvitationTokenAsync(Guid userId, CancellationToken cancellationToken);
+
     /// <summary>The user's email address, or null if they have none (children) or do not exist.</summary>
     Task<string?> GetEmailAddressAsync(Guid userId, CancellationToken cancellationToken);
 }
