@@ -117,8 +117,8 @@ describe('Sign-in form', () => {
     post.mockReturnValue(respond(204))
     const { wrapper, router } = await mountPage()
 
-    await wrapper.get('#tab-child').trigger('click')
-    expect(wrapper.get('#tab-child').attributes('aria-selected')).toBe('true')
+    await wrapper.get('#signin-tab-child').trigger('click')
+    expect(wrapper.get('#signin-tab-child').attributes('aria-selected')).toBe('true')
     await wrapper.get('#username').setValue('lerato')
     await wrapper.get('#pin').setValue('482915')
     await wrapper.get('form').trigger('submit')
@@ -133,10 +133,10 @@ describe('Sign-in form', () => {
   it('moves between tabs with the arrow keys', async () => {
     const { wrapper } = await mountPage()
 
-    await wrapper.get('#tab-email').trigger('keydown', { key: 'ArrowRight' })
+    await wrapper.get('#signin-tab-email').trigger('keydown', { key: 'ArrowRight' })
 
-    expect(wrapper.get('#tab-child').attributes('aria-selected')).toBe('true')
-    expect(wrapper.get('#tab-email').attributes('tabindex')).toBe('-1')
+    expect(wrapper.get('#signin-tab-child').attributes('aria-selected')).toBe('true')
+    expect(wrapper.get('#signin-tab-email').attributes('tabindex')).toBe('-1')
     expect(wrapper.find('#username').exists()).toBe(true)
   })
 })

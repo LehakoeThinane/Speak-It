@@ -4,6 +4,7 @@ import { RouterLink, RouterView, useRouter } from 'vue-router'
 
 import { api } from '@/api'
 import { invalidateSession, useSession } from '@/api/session'
+import ToastRegion from '@/components/ui/ToastRegion.vue'
 import { usePreferencesStore } from '@/stores/preferences'
 
 const preferences = usePreferencesStore()
@@ -78,4 +79,6 @@ async function signOut(): Promise<void> {
   <main id="main" tabindex="-1" class="mx-auto max-w-5xl px-4 py-8">
     <RouterView />
   </main>
+
+  <ToastRegion />
 </template>
