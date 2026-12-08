@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Modules\Catalogue\EnglishSchool.Modules.Catalogue\EnglishSchool.Modules.Catalogue.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,3 +1,4 @@
+using EnglishSchool.Modules.Catalogue;
 using EnglishSchool.Modules.Identity;
 using EnglishSchool.Modules.Notifications;
 using EnglishSchool.SharedKernel.Modules;
@@ -10,6 +11,7 @@ internal static class ModuleRegistry
     public static IReadOnlyList<IModule> All { get; } =
     [
         new IdentityModule(),
+        new CatalogueModule(),
         new NotificationsModule(),
     ];
 }
