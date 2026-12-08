@@ -61,6 +61,16 @@ export function createAppRouter(queryClient: QueryClient): Router {
         meta: { titleKey: 'pages.resetChildPin.title', requiresAuth: true, requiresGuardian: true },
         props: true,
       },
+      ...(import.meta.env.DEV || import.meta.env.VITE_DESIGN_SYSTEM === 'true'
+        ? [
+            {
+              path: '/design-system',
+              name: 'design-system',
+              component: () => import('@/design/DesignSystemPage.vue'),
+              meta: { titleKey: 'designSystem.title' },
+            },
+          ]
+        : []),
       {
         path: '/:pathMatch(.*)*',
         name: 'not-found',

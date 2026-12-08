@@ -1,0 +1,109 @@
+/*
+ * Design tokens (docs/ui-design-brief.md, section 4). Raw values live in --es-* variables, per theme; Tailwind
+ * utilities (bg-primary, text-muted, …) read them through @theme inline, so switching the class on <html> retheme
+ * everything at once. tests/unit/tokens.spec.ts checks the WCAG contrast of every text pairing below.
+ */
+
+:root {
+  color-scheme: light;
+
+  --es-primary: #0e7490;
+  --es-primary-hover: #155e75;
+  --es-on-primary: #ffffff;
+  --es-accent: #be185d;
+  --es-accent-hover: #9d174d;
+  --es-on-accent: #ffffff;
+  --es-warm: #b45309;
+  --es-warm-fill: #f59e0b;
+  --es-success: #15803d;
+  --es-danger: #b91c1c;
+  --es-info: #0369a1;
+
+  --es-bg: #fafaf9;
+  --es-surface: #ffffff;
+  --es-surface-muted: #f5f5f4;
+  --es-border: #d6d3d1;
+  --es-header: #334155;
+  --es-on-header: #ffffff;
+  --es-text: #1c1917;
+  --es-muted: #57534e;
+  --es-focus: #0e7490;
+
+  --es-track-kids: #f59e0b;
+  --es-track-teens: #be185d;
+  --es-track-adults: #0e7490;
+  --es-track-extra: #15803d;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --es-primary: #67e8f9;
+  --es-primary-hover: #a5f3fc;
+  --es-on-primary: #0f172a;
+  --es-accent: #f9a8d4;
+  --es-accent-hover: #fbcfe8;
+  --es-on-accent: #0f172a;
+  --es-warm: #fcd34d;
+  --es-warm-fill: #fbbf24;
+  --es-success: #86efac;
+  --es-danger: #fca5a5;
+  --es-info: #7dd3fc;
+
+  --es-bg: #0f172a;
+  --es-surface: #1e293b;
+  --es-surface-muted: #273449;
+  --es-border: #475569;
+  --es-header: #0b1220;
+  --es-on-header: #f1f5f9;
+  --es-text: #f1f5f9;
+  --es-muted: #94a3b8;
+  --es-focus: #67e8f9;
+}
+
+@theme inline {
+  --color-primary: var(--es-primary);
+  --color-primary-hover: var(--es-primary-hover);
+  --color-on-primary: var(--es-on-primary);
+  --color-accent: var(--es-accent);
+  --color-accent-hover: var(--es-accent-hover);
+  --color-on-accent: var(--es-on-accent);
+  --color-warm: var(--es-warm);
+  --color-warm-fill: var(--es-warm-fill);
+  --color-success: var(--es-success);
+  --color-danger: var(--es-danger);
+  --color-info: var(--es-info);
+  --color-bg: var(--es-bg);
+  --color-surface: var(--es-surface);
+  --color-surface-muted: var(--es-surface-muted);
+  --color-border: var(--es-border);
+  --color-header: var(--es-header);
+  --color-on-header: var(--es-on-header);
+  --color-text: var(--es-text);
+  --color-muted: var(--es-muted);
+  --color-focus: var(--es-focus);
+  --color-track-kids: var(--es-track-kids);
+  --color-track-teens: var(--es-track-teens);
+  --color-track-adults: var(--es-track-adults);
+  --color-track-extra: var(--es-track-extra);
+}
+
+@theme {
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.1);
+  --shadow-overlay: 0 10px 30px rgb(15 23 42 / 0.18);
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
