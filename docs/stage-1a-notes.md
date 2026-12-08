@@ -98,12 +98,17 @@ Recorded in commits, pull requests and the ADRs below.
 | The dev Dockerfile lists every project file by hand | A new module has to be added there | Fix in 1b's production Dockerfile |
 | Registration timing differs slightly for existing emails | A small enumeration signal (ADR 0010) | Accepted for v1 |
 
-## Disagreements between `hld.md` and `CLAUDE.md` (CLAUDE.md was followed)
+## Disagreements between `hld.md` and `CLAUDE.md` (resolved 2026-12-07)
 
-1. `hld.md` lists **Sentry**; it isn't in the stack.
-2. `hld.md` puts **`price_tier` on `CountryRule`** in Identity; pricing belongs to Billing.
-3. `hld.md` requires **TOTP for staff**; it's planned for Stage 2.
-4. `hld.md`'s consent record lacks **`consent_type`** and the **IP address**. The kickoff fields were used, plus `account_id`.
+`CLAUDE.md` was followed during the stage, and `hld.md` has since been brought into line:
+
+1. **Sentry** was listed in `hld.md` but isn't in the stack. Removed; errors are found through logs and traces.
+2. **`price_tier` on `CountryRule`** in Identity. Removed; pricing belongs to Billing.
+3. **TOTP for staff:** `hld.md` now says it's built in Stage 2, before admin authoring.
+4. **Consent record:** `hld.md` now shows `account_id`, an optional `learner_id`, `consent_type` and `ip_address`.
+
+Also aligned: minor status is computed, not stored; an account may have no learners (a new guardian); outbox
+handlers run outside any transaction.
 
 ## What Stage 1b needs
 
