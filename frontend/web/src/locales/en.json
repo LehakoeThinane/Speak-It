@@ -46,6 +46,23 @@
     "people": "People",
     "states": "Loading, empty and error",
     "emptyTitle": "No courses yet",
+    "overlays": "Dialogs, toasts and tooltips",
+    "openModal": "Open dialog",
+    "openDrawer": "Open drawer",
+    "showToast": "Show toast",
+    "showErrorToast": "Show error toast",
+    "toastSaved": "Your note was saved.",
+    "tooltipText": "Shortcuts and tips for this page",
+    "help": "Help",
+    "modalTitle": "Leave this quiz?",
+    "modalBody": "Your answers so far are saved. You can come back and finish later.",
+    "keep": "Keep going",
+    "confirm": "Leave quiz",
+    "table": "Learners",
+    "colLearner": "Learner",
+    "colStatus": "Status",
+    "colScore": "Score",
+    "clear": "Clear selection",
     "emptyBody": "Pick a course to start learning. You can change it any time."
   },
   "ui": {
@@ -54,7 +71,18 @@
     "breadcrumbs": "Breadcrumb",
     "errorTitle": "Something went wrong",
     "errorBody": "We couldn't load this just now. Check your connection and try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "close": "Close",
+    "dismiss": "Dismiss",
+    "pagination": "Pages",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "page": "Page {page}",
+    "selectAll": "Select all rows",
+    "selectRow": "Select {row}",
+    "selectedCount": "{count} selected",
+    "noResults": "Nothing matches yet.",
+    "ellipsis": "…"
   },
   "preferences": {
     "largerText": "Larger text"

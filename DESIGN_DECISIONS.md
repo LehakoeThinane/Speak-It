@@ -48,3 +48,19 @@ design brief is `docs/ui-design-brief.md`.
 - **Every screen gets loading, empty and error states**: SkeletonBlock (shaped like the content, so no layout
   shift), EmptyState (a next step, never a dead end), ErrorState (calm wording, retry, announced as an alert).
 - **Breadcrumbs** are a nav landmark with an ordered list; the separator flips in right-to-left layouts.
+
+## 2026-12-08 — UI-1 step 4: overlays, feedback, paging and tables
+
+- **Dialogs use the native `<dialog>` element.** `showModal()` provides focus trapping, Escape, an inert
+  background and the top layer, so no focus-trap library is needed. The same component is a modal or a side
+  drawer (it opens from the logical end, so it flips in right-to-left layouts). Focus returns to the opener.
+- **Toasts never hide errors on their own.** Success and info stay at least 6 seconds; errors stay until
+  dismissed and are announced assertively, others politely.
+- **Tooltips are extras.** They open on hover and keyboard focus, stay while hovered, close on Escape
+  (WCAG 1.4.13), and nothing important lives only in a tooltip.
+- **IconButton requires a label**, because it has no visible text.
+- **Pagination windows long lists** (first, last, current ± 1, with gaps); the windowing is a plain function
+  with its own tests.
+- **DataTable only renders and reports.** Sorting, filtering and paging run on the server, so the table emits
+  sort and selection changes (`aria-sort` on headers, a live "n selected" bar for bulk actions) and the page
+  decides what to fetch. Cells can be customised by slot; narrow screens scroll the table sideways.
