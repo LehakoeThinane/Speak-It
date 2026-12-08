@@ -48,6 +48,27 @@ internal static class Templates
             <p>If this wasn't you, you can ignore this email. Your account has not changed.</p>
             """));
 
+    public static EmailMessage StaffInvitation(string to, string link) => new(
+        to,
+        "You're invited to join the teaching team",
+        $"""
+        You have been invited to join as a member of staff.
+
+        Open this link to choose your password:
+        {link}
+
+        After that you will set up two-step sign-in with an authenticator app. The link works for 24 hours; ask an
+        admin to send a new one if it runs out. If you weren't expecting this, you can ignore this email.
+        """,
+        Html(
+            "You're invited to join the teaching team",
+            $"""
+            <p>You have been invited to join as a member of staff.</p>
+            <p><a href="{WebUtility.HtmlEncode(link)}">Choose my password</a></p>
+            <p>After that you will set up two-step sign-in with an authenticator app. The link works for 24 hours;
+               ask an admin to send a new one if it runs out. If you weren't expecting this, you can ignore this email.</p>
+            """));
+
     public static EmailMessage ResetPassword(string to, string link) => new(
         to,
         "Reset your password",

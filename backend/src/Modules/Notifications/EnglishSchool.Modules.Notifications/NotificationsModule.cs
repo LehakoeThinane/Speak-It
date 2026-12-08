@@ -41,6 +41,7 @@ public static class NotificationsModuleExtensions
         services.AddIntegrationEventHandler<EmailConfirmationRequested, SendConfirmationOnRequest>();
         services.AddIntegrationEventHandler<ExistingAccountSignUpAttempted, SendAlreadyRegisteredNotice>();
         services.AddIntegrationEventHandler<PasswordResetRequested, SendPasswordResetLink>();
+        services.AddIntegrationEventHandler<StaffInvited, SendStaffInvitation>();
 
         return services;
     }

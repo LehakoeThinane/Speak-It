@@ -43,6 +43,12 @@ export function createAppRouter(queryClient: QueryClient): Router {
         meta: { titleKey: 'pages.resetPassword.title' },
       },
       {
+        path: '/accept-invitation',
+        name: 'accept-invitation',
+        component: () => import('@/pages/AcceptInvitationPage.vue'),
+        meta: { titleKey: 'pages.acceptInvitation.title' },
+      },
+      {
         path: '/dashboard',
         name: 'dashboard',
         component: () => import('@/pages/DashboardPage.vue'),

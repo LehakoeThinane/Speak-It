@@ -204,6 +204,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/auth/accept-invitation': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Set a password from a staff invitation */
+    post: operations['AcceptStaffInvitation']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/learners': {
     parameters: {
       query?: never
@@ -255,10 +272,57 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/staff': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Tutors and admins */
+    get: operations['ListStaff']
+    put?: never
+    /** Invite a tutor or admin */
+    post: operations['InviteStaff']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/staff/{id}/invitation': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Send a staff invitation again */
+    post: operations['ResendStaffInvitation']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /** @description An invited staff member sets their password from the emailed link. */
+    AcceptStaffInvitationCommand: {
+      /**
+       * Format: uuid
+       * @description From the link.
+       */
+      userId: string
+      /** @description From the link. */
+      token: string
+      /** @description At least 12 characters. */
+      password: string
+    }
     /** @description A guardian adds a child learner. Giving this is also the guardian's consent for the child. */
     AddChildCommand: {
       /** @description How the child is shown (first name is enough), up to 50 characters. */
@@ -310,6 +374,18 @@ export interface components {
     ForgotPasswordCommand: {
       /** @description The sign-in email. */
       email: string
+    }
+    /** @description An admin invites a tutor or admin by email. */
+    InviteStaffCommand: {
+      /** @description Where the invitation goes. Must not already belong to any user. */
+      email: string
+      /** @description One or both of "Admin" and "Tutor". */
+      roles: string[]
+    }
+    /** @description The invited staff member's user ID. */
+    InviteStaffResponse: {
+      /** Format: uuid */
+      id: string
     }
     /** @description One learner on the caller's account. */
     LearnerResponse: {
@@ -477,6 +553,22 @@ export interface components {
       password: string
       /** @description Keep the session across browser restarts (14 days, sliding). */
       rememberMe: boolean
+    }
+    /** @description A staff member as admins see them. */
+    StaffMemberResponse: {
+      /**
+       * Format: uuid
+       * @description User ID.
+       */
+      id: string
+      /** @description Their email (also their sign-in name). */
+      email: string
+      /** @description "Admin" and/or "Tutor". */
+      roles: string[]
+      /** @description "Invited" until they accept, then "Active". */
+      status: string
+      /** @description Whether they have set up an authenticator app. */
+      twoFactorEnabled: boolean
     }
   }
   responses: never
@@ -930,6 +1022,46 @@ export interface operations {
       }
     }
   }
+  AcceptStaffInvitation: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AcceptStaffInvitationCommand']
+      }
+    }
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+    }
+  }
   AddChild: {
     parameters: {
       query?: never
@@ -1054,6 +1186,106 @@ export interface operations {
       }
       /** @description Not Found */
       404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+    }
+  }
+  ListStaff: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StaffMemberResponse'][]
+        }
+      }
+    }
+  }
+  InviteStaff: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['InviteStaffCommand']
+      }
+    }
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['InviteStaffResponse']
+        }
+      }
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+    }
+  }
+  ResendStaffInvitation: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+      /** @description Conflict */
+      409: {
         headers: {
           [name: string]: unknown
         }

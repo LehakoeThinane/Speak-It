@@ -11,6 +11,11 @@ foreach (var module in ModuleRegistry.All)
 
 var app = builder.Build();
 
+if (args is ["seed-admin", var adminEmail])
+{
+    return await AdminSeeder.RunAsync(app, adminEmail);
+}
+
 app.UseHostPipeline();
 
 var api = app.MapGroup("/api/v1").AddEndpointFilter<AntiforgeryFilter>();
@@ -23,6 +28,7 @@ foreach (var module in ModuleRegistry.All)
 app.MapHostEndpoints();
 
 await app.RunAsync();
+return 0;
 
 /// <summary>Entry point. Public and partial so integration tests can use <c>WebApplicationFactory&lt;Program&gt;</c>.</summary>
 #pragma warning disable CA1515 // Must be public for WebApplicationFactory in the test project.

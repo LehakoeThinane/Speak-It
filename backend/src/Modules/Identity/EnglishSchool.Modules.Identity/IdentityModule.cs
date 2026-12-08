@@ -1,5 +1,9 @@
 using EnglishSchool.Modules.Identity.Contracts;
+using EnglishSchool.Modules.Identity.Features.AcceptStaffInvitation;
 using EnglishSchool.Modules.Identity.Features.AddChild;
+using EnglishSchool.Modules.Identity.Features.InviteStaff;
+using EnglishSchool.Modules.Identity.Features.ListStaff;
+using EnglishSchool.Modules.Identity.Features.ResendStaffInvitation;
 using EnglishSchool.Modules.Identity.Features.ConfirmEmail;
 using EnglishSchool.Modules.Identity.Features.GetLearner;
 using EnglishSchool.Modules.Identity.Features.GetRegistrationOptions;
@@ -13,7 +17,9 @@ using EnglishSchool.Modules.Identity.Features.ResetPassword;
 using EnglishSchool.Modules.Identity.Features.SignIn;
 using EnglishSchool.Modules.Identity.Features.SignInChild;
 using EnglishSchool.Modules.Identity.Features.SignOut;
+using EnglishSchool.Modules.Identity.Domain;
 using EnglishSchool.Modules.Identity.Infrastructure;
+using EnglishSchool.SharedKernel.Endpoints;
 using EnglishSchool.SharedKernel.Modules;
 using EnglishSchool.SharedKernel.Outbox;
 using EnglishSchool.SharedKernel.Persistence;
@@ -73,6 +79,15 @@ public static class IdentityModuleExtensions
         services.AddScoped<GetLearnerHandler>();
         services.AddScoped<ResetChildPinHandler>();
         services.AddScoped<GetRegistrationOptionsHandler>();
+        services.AddScoped<InviteStaffHandler>();
+        services.AddScoped<ResendStaffInvitationHandler>();
+        services.AddScoped<AcceptStaffInvitationHandler>();
+        services.AddScoped<ListStaffHandler>();
+
+        // Identity owns roles, so it defines the shared staff policies (two-factor is added in Stage 2 step 2).
+        services.AddAuthorizationBuilder()
+            .AddPolicy(AuthPolicies.Admin, p => p.RequireAuthenticatedUser().RequireRole(Roles.Admin))
+            .AddPolicy(AuthPolicies.Staff, p => p.RequireAuthenticatedUser().RequireRole(Roles.Admin, Roles.Tutor));
         services.AddHostedService<DevelopmentSeeder>(); // after the Host's migrator; no-op unless enabled
         services.AddValidatorsFromAssemblyContaining<IdentityModule>(includeInternalTypes: true);
 
@@ -92,12 +107,18 @@ public static class IdentityModuleExtensions
         auth.MapSignOut();
         auth.MapForgotPassword();
         auth.MapResetPassword();
+        auth.MapAcceptStaffInvitation();
         api.MapGetMe();
 
         var learners = api.MapGroup("/learners").WithTags("Learners");
         learners.MapAddChild();
         learners.MapGetLearner();
         learners.MapResetChildPin();
+
+        var staff = api.MapGroup("/staff").WithTags("Staff");
+        staff.MapInviteStaff();
+        staff.MapListStaff();
+        staff.MapResendStaffInvitation();
         return api;
     }
 }

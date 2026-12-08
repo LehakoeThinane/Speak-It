@@ -48,3 +48,6 @@ public sealed record ConsentGiven(
     Guid GivenByUserId,
     string ConsentType,
     string PolicyVersion) : IIntegrationEvent;
+
+/// <summary>An admin invited a staff member (tutor or admin). Notifications emails them a link to set a password.</summary>
+public sealed record StaffInvited(Guid EventId, DateTimeOffset OccurredAt, Guid UserId) : IIntegrationEvent;
