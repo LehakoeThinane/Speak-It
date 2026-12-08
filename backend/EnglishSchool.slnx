@@ -7,6 +7,10 @@
     <Project Path="src/Host/EnglishSchool.Api/EnglishSchool.Api.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Catalogue/">
+    <Project Path="src/Modules/Catalogue/EnglishSchool.Modules.Catalogue.Contracts/EnglishSchool.Modules.Catalogue.Contracts.csproj" />
+    <Project Path="src/Modules/Catalogue/EnglishSchool.Modules.Catalogue/EnglishSchool.Modules.Catalogue.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Identity/">
     <Project Path="src/Modules/Identity/EnglishSchool.Modules.Identity.Contracts/EnglishSchool.Modules.Identity.Contracts.csproj" />
     <Project Path="src/Modules/Identity/EnglishSchool.Modules.Identity/EnglishSchool.Modules.Identity.csproj" />
@@ -18,6 +22,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/EnglishSchool.ArchitectureTests/EnglishSchool.ArchitectureTests.csproj" />
     <Project Path="tests/EnglishSchool.IntegrationTests/EnglishSchool.IntegrationTests.csproj" />
+    <Project Path="tests/EnglishSchool.Modules.Catalogue.UnitTests/EnglishSchool.Modules.Catalogue.UnitTests.csproj" />
     <Project Path="tests/EnglishSchool.Modules.Identity.UnitTests/EnglishSchool.Modules.Identity.UnitTests.csproj" />
     <Project Path="tests/EnglishSchool.SharedKernel.UnitTests/EnglishSchool.SharedKernel.UnitTests.csproj" />
   </Folder>

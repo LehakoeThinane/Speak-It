@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Catalogue module: tracks, courses, course versions, modules, lesson items and unlock rules.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EnglishSchool.Modules.Catalogue.Contracts\EnglishSchool.Modules.Catalogue.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\EnglishSchool.SharedKernel\EnglishSchool.SharedKernel.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EnglishSchool.Modules.Catalogue.UnitTests" />
+    <InternalsVisibleTo Include="EnglishSchool.IntegrationTests" />
+  </ItemGroup>
+
+</Project>
