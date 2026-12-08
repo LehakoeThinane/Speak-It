@@ -23,10 +23,13 @@ backend/src/Host/EnglishSchool.Api/wwwroot/
 # Node / front end
 node_modules/
 dist/
+dist-visual/
 .vite/
 coverage/
 playwright-report/
+playwright-report-visual/
 test-results/
+test-results-visual/
 blob-report/
 
 # Editors and OS
