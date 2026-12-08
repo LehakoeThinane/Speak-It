@@ -17,7 +17,10 @@ const tones: Record<BadgeTone, string> = {
 
 <template>
   <span
-    :class="[tones[tone], 'inline-flex items-center gap-1 rounded-full border bg-surface px-2.5 py-0.5 text-sm font-medium']"
+    :class="[
+      tones[tone],
+      'inline-flex items-center gap-1 rounded-full border bg-surface px-2.5 py-0.5 text-sm font-medium',
+    ]"
   >
     <slot />
   </span>

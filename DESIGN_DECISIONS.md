@@ -22,3 +22,17 @@ design brief is `docs/ui-design-brief.md`.
 - **Brand motif:** a four-colour stripe in the track colours (Adults teal, Teens berry, Kids amber, green).
 - **Reduced motion:** all transitions and animations collapse to near zero under `prefers-reduced-motion`.
 - **`/design-system` is dev-only** (or `VITE_DESIGN_SYSTEM=true`), so it never ships to learners.
+
+## 2026-12-08 — UI-1 step 2: form controls and the restyled 1a pages
+
+- **One look for every text-like control.** `fieldStyles.ts` gives inputs, selects and textareas the same
+  44 px height, token colours and a thicker red border on error, so forms feel consistent without a wrapper library.
+- **Errors carry an icon as well as colour** (`FieldErrors.vue`), and stay linked with `aria-describedby`.
+- **Native `<select>`, checkbox and radio**, styled with `accent-color`, so phones show their own pickers and
+  screen readers get the real controls; the whole row is the 44 px tap target.
+- **Card radios for big choices** (adult vs guardian account): a large, described option is easier to read and
+  tap than a bare radio.
+- **Slate header with the brand stripe**, a monogram from the translated product name (no hard-coded name), and
+  "Create an account" as the berry call to action. On the dark header the focus ring switches to white, since
+  teal would fall below 3:1.
+- **Auth pages sit on a card** on the off-white background, which gives the sparse forms a clear frame.

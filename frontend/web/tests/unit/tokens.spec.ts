@@ -11,7 +11,9 @@ const css = readFileSync(resolve(process.cwd(), 'src/design/tokens.css'), 'utf8'
 function theme(selector: ':root' | '.dark'): Record<string, string> {
   const start = css.indexOf(`${selector} {`)
   const block = css.slice(start, css.indexOf('}', start))
-  return Object.fromEntries([...block.matchAll(/--es-([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1]!, m[2]!]))
+  return Object.fromEntries(
+    [...block.matchAll(/--es-([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1]!, m[2]!]),
+  )
 }
 
 function luminance(hex: string): number {

@@ -3,9 +3,31 @@
 import BaseBadge, { type BadgeTone } from '@/components/ui/BaseBadge.vue'
 import BaseButton, { type ButtonVariant } from '@/components/ui/BaseButton.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
+import FormAlert from '@/components/FormAlert.vue'
+import FormField from '@/components/FormField.vue'
+import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
+import BaseRadioGroup, { type RadioOption } from '@/components/ui/BaseRadioGroup.vue'
+import BaseSelect from '@/components/ui/BaseSelect.vue'
+import BaseTextarea from '@/components/ui/BaseTextarea.vue'
 import { useTheme } from '@/composables/useTheme'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 const { theme, toggle } = useTheme()
+const { t } = useI18n()
+
+const exampleName = ref('Thandi')
+const empty = ref('')
+const level = ref('')
+const note = ref('')
+const agree = ref(true)
+const pace = ref<'relaxed' | 'steady'>('steady')
+const paceList = ref<'relaxed' | 'steady'>('relaxed')
+const levels = ['A1', 'A2', 'B1', 'B2'].map((value) => ({ value, label: value }))
+const paces = computed<RadioOption<'relaxed' | 'steady'>[]>(() => [
+  { value: 'relaxed', label: t('designSystem.paceRelaxed'), description: t('designSystem.paceRelaxedHint') },
+  { value: 'steady', label: t('designSystem.paceSteady'), description: t('designSystem.paceSteadyHint') },
+])
 
 const swatches = [
   'primary',
@@ -68,6 +90,69 @@ const tones: BadgeTone[] = ['neutral', 'primary', 'accent', 'warm', 'success', '
           {{ $t('designSystem.button') }}
         </BaseButton>
       </div>
+    </section>
+
+    <section aria-labelledby="ds-forms" class="space-y-4">
+      <h2 id="ds-forms" class="text-2xl font-semibold">{{ $t('designSystem.forms') }}</h2>
+      <BaseCard class="grid gap-5 md:grid-cols-2">
+        <FormField
+          id="ds-name"
+          v-model="exampleName"
+          :label="$t('designSystem.exampleName')"
+          :hint="$t('designSystem.exampleHint')"
+        />
+        <FormField
+          id="ds-name-error"
+          v-model="empty"
+          :label="$t('designSystem.exampleName')"
+          :errors="[$t('designSystem.exampleError')]"
+        />
+        <FormField
+          id="ds-name-disabled"
+          v-model="exampleName"
+          :label="$t('designSystem.exampleName')"
+          disabled
+        />
+        <BaseSelect
+          id="ds-level"
+          v-model="level"
+          :label="$t('designSystem.exampleLevel')"
+          :placeholder="$t('designSystem.exampleChoose')"
+          :options="levels"
+        />
+        <BaseTextarea id="ds-note" v-model="note" :label="$t('designSystem.exampleNote')" :maxlength="200" />
+        <div class="flex flex-col gap-3">
+          <BaseCheckbox id="ds-agree" v-model="agree" :label="$t('designSystem.exampleAgree')" />
+          <BaseCheckbox
+            id="ds-agree-disabled"
+            v-model="agree"
+            :label="$t('designSystem.exampleAgree')"
+            disabled
+          />
+          <BaseRadioGroup
+            v-model="paceList"
+            name="ds-pace-list"
+            :legend="$t('designSystem.examplePace')"
+            :options="paces"
+          />
+        </div>
+        <div class="md:col-span-2">
+          <BaseRadioGroup
+            v-model="pace"
+            name="ds-pace"
+            layout="card"
+            :legend="$t('designSystem.examplePace')"
+            :options="paces"
+          />
+        </div>
+      </BaseCard>
+    </section>
+
+    <section aria-labelledby="ds-alerts" class="space-y-3">
+      <h2 id="ds-alerts" class="text-2xl font-semibold">{{ $t('designSystem.alerts') }}</h2>
+      <FormAlert tone="error">{{ $t('designSystem.exampleError') }}</FormAlert>
+      <FormAlert tone="success">{{ $t('designSystem.completed') }}</FormAlert>
+      <FormAlert tone="info">{{ $t('designSystem.exampleHint') }}</FormAlert>
     </section>
 
     <section aria-labelledby="ds-badges" class="space-y-4">

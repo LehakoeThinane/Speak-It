@@ -8,6 +8,7 @@ import { invalidateSession } from '@/api/session'
 import FormAlert from '@/components/FormAlert.vue'
 import FormField from '@/components/FormField.vue'
 import SubmitButton from '@/components/SubmitButton.vue'
+import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
 import { useForm } from '@/composables/useForm'
 import { safeRedirect } from '@/router/guards'
 
@@ -67,14 +68,12 @@ async function resendConfirmation(): Promise<void> {
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-md flex-col gap-6">
-    <h1 class="text-2xl font-semibold text-slate-900">{{ $t('pages.signIn.title') }}</h1>
+  <div
+    class="mx-auto flex max-w-md flex-col gap-6 rounded-lg border border-border bg-surface p-6 shadow-card sm:p-8"
+  >
+    <h1 class="text-2xl font-semibold text-text">{{ $t('pages.signIn.title') }}</h1>
 
-    <div
-      role="tablist"
-      :aria-label="$t('pages.signIn.tabsLabel')"
-      class="flex gap-2 border-b border-slate-200"
-    >
+    <div role="tablist" :aria-label="$t('pages.signIn.tabsLabel')" class="flex gap-2 border-b border-border">
       <button
         v-for="tab in tabs"
         :id="`tab-${tab}`"
@@ -86,7 +85,7 @@ async function resendConfirmation(): Promise<void> {
         :aria-controls="`panel-${tab}`"
         :tabindex="mode === tab ? 0 : -1"
         class="-mb-px border-b-2 px-3 py-2 font-medium"
-        :class="mode === tab ? 'border-blue-700 text-blue-800' : 'border-transparent text-slate-600'"
+        :class="mode === tab ? 'border-primary text-primary' : 'border-transparent text-muted'"
         @click="select(tab)"
         @keydown="onTabKey"
       >
@@ -135,10 +134,7 @@ async function resendConfirmation(): Promise<void> {
           required
           :errors="form.fieldErrors('password')"
         />
-        <div class="flex items-center gap-2">
-          <input id="remember" v-model="rememberMe" type="checkbox" class="size-4" />
-          <label for="remember">{{ $t('fields.rememberMe') }}</label>
-        </div>
+        <BaseCheckbox id="remember" v-model="rememberMe" :label="$t('fields.rememberMe')" />
       </template>
 
       <template v-else>
@@ -171,15 +167,15 @@ async function resendConfirmation(): Promise<void> {
     </form>
 
     <p v-if="mode === 'email'">
-      <RouterLink to="/forgot-password" class="text-blue-700 underline">{{
+      <RouterLink to="/forgot-password" class="text-primary underline">{{
         $t('pages.signIn.forgotPassword')
       }}</RouterLink>
     </p>
-    <p v-else class="text-slate-700">{{ $t('pages.signIn.childHelp') }}</p>
+    <p v-else class="text-muted">{{ $t('pages.signIn.childHelp') }}</p>
 
-    <p class="text-slate-700">
+    <p class="text-muted">
       {{ $t('pages.signIn.noAccount') }}
-      <RouterLink to="/register" class="text-blue-700 underline">{{ $t('app.register') }}</RouterLink>
+      <RouterLink to="/register" class="text-primary underline">{{ $t('app.register') }}</RouterLink>
     </p>
   </div>
 </template>

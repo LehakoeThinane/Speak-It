@@ -23,7 +23,24 @@
     "cardBody": "Unit 3 · Ordering food and drink",
     "completed": "Completed",
     "inProgress": "In progress",
-    "continue": "Continue lesson"
+    "continue": "Continue lesson",
+    "forms": "Form controls",
+    "exampleName": "Your name",
+    "exampleHint": "A first name is enough.",
+    "exampleError": "Enter your name.",
+    "exampleLevel": "Your level",
+    "exampleChoose": "Choose a level",
+    "exampleNote": "A note for your tutor",
+    "exampleAgree": "Email me a weekly summary",
+    "examplePace": "How fast do you want to go?",
+    "paceRelaxed": "Relaxed",
+    "paceRelaxedHint": "About 1 hour a week",
+    "paceSteady": "Steady",
+    "paceSteadyHint": "About 3 hours a week",
+    "alerts": "Alerts"
+  },
+  "ui": {
+    "charactersLeft": "{count} character left | {count} characters left"
   },
   "preferences": {
     "largerText": "Larger text"

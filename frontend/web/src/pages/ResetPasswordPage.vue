@@ -31,8 +31,10 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-md flex-col gap-6">
-    <h1 class="text-2xl font-semibold text-slate-900">{{ $t('pages.resetPassword.title') }}</h1>
+  <div
+    class="mx-auto flex max-w-md flex-col gap-6 rounded-lg border border-border bg-surface p-6 shadow-card sm:p-8"
+  >
+    <h1 class="text-2xl font-semibold text-text">{{ $t('pages.resetPassword.title') }}</h1>
 
     <FormAlert v-if="!userId || !token">{{ $t('pages.resetPassword.missingLink') }}</FormAlert>
 
@@ -66,6 +68,6 @@ async function submit(): Promise<void> {
       />
     </form>
 
-    <RouterLink to="/sign-in" class="text-blue-700 underline">{{ $t('app.signIn') }}</RouterLink>
+    <RouterLink to="/sign-in" class="text-primary underline">{{ $t('app.signIn') }}</RouterLink>
   </div>
 </template>

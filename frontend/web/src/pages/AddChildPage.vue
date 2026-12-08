@@ -44,9 +44,11 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-md flex-col gap-6">
-    <h1 class="text-2xl font-semibold text-slate-900">{{ $t('pages.addChild.title') }}</h1>
-    <p class="text-slate-700">{{ $t('pages.addChild.intro') }}</p>
+  <div
+    class="mx-auto flex max-w-md flex-col gap-6 rounded-lg border border-border bg-surface p-6 shadow-card sm:p-8"
+  >
+    <h1 class="text-2xl font-semibold text-text">{{ $t('pages.addChild.title') }}</h1>
+    <p class="text-muted">{{ $t('pages.addChild.intro') }}</p>
 
     <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
       <FormAlert v-if="form.formError()">{{ form.formError() }}</FormAlert>
@@ -109,8 +111,6 @@ async function submit(): Promise<void> {
       />
     </form>
 
-    <RouterLink to="/dashboard" class="text-blue-700 underline">{{
-      $t('common.backToDashboard')
-    }}</RouterLink>
+    <RouterLink to="/dashboard" class="text-primary underline">{{ $t('common.backToDashboard') }}</RouterLink>
   </div>
 </template>

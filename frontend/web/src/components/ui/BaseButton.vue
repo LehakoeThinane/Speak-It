@@ -18,7 +18,15 @@ const props = withDefaults(
     disabled?: boolean
     block?: boolean
   }>(),
-  { variant: 'primary', size: 'md', type: 'button', loading: false, loadingLabel: undefined, disabled: false, block: false },
+  {
+    variant: 'primary',
+    size: 'md',
+    type: 'button',
+    loading: false,
+    loadingLabel: undefined,
+    disabled: false,
+    block: false,
+  },
 )
 
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
@@ -54,7 +62,13 @@ function onClick(event: MouseEvent): void {
 </script>
 
 <template>
-  <button :type="type" :class="classes" :disabled="disabled" :aria-busy="loading || undefined" @click="onClick">
+  <button
+    :type="type"
+    :class="classes"
+    :disabled="disabled"
+    :aria-busy="loading || undefined"
+    @click="onClick"
+  >
     <span
       v-if="loading"
       class="size-4 animate-spin rounded-full border-2 border-current border-e-transparent"

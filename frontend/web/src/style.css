@@ -20,6 +20,11 @@ html.text-large {
   outline-offset: 2px;
 }
 
+/* On the dark header the teal ring would be too faint (WCAG 1.4.11); use the header's text colour. */
+.bg-header :focus-visible {
+  outline-color: var(--es-on-header);
+}
+
 /* The four-colour track stripe: the brand motif (docs/ui-design-brief.md). */
 .brand-stripe {
   height: 4px;
