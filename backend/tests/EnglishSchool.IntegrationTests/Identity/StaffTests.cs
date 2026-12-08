@@ -47,7 +47,7 @@ public sealed class StaffTests(ApiFactory factory) : IAsyncLifetime
             .StatusCode.ShouldBe(HttpStatusCode.Unauthorized); // no password until they accept
 
         await AcceptFromEmailAsync(tutor, tutorEmail);
-        await SignInAsync(tutor, tutorEmail);
+        await TestStaff.SignInAndEnableTwoFactorAsync(tutor, tutorEmail);
 
         var staff = await admin.Http.GetFromJsonAsync<JsonElement>("/api/v1/staff", Ct);
         var row = staff.EnumerateArray().Single(s => s.GetProperty("email").GetString() == tutorEmail);
@@ -144,7 +144,7 @@ public sealed class StaffTests(ApiFactory factory) : IAsyncLifetime
         await admin.PostAsync("/api/v1/staff", new { email = tutorEmail, roles = TutorOnly });
         var tutor = new ApiClient(factory.CreateClient());
         await AcceptFromEmailAsync(tutor, tutorEmail);
-        await SignInAsync(tutor, tutorEmail);
+        await TestStaff.SignInAndEnableTwoFactorAsync(tutor, tutorEmail); // even with two-factor, tutors aren't admins
         (await tutor.Http.GetAsync("/api/v1/staff", Ct)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }
 
@@ -212,12 +212,7 @@ public sealed class StaffTests(ApiFactory factory) : IAsyncLifetime
 
     private async Task<(ApiClient Client, string Email)> SignedInAdminAsync()
     {
-        var email = TestUsers.NewEmail();
-        var token = await StaffSeeding.SeedAdminAsync(factory.Services, email, Ct) ?? throw new InvalidOperationException();
-        var client = new ApiClient(factory.CreateClient());
-        (await client.PostAsync("/api/v1/auth/accept-invitation", new { userId = token.UserId, token = token.Token, password = TestUsers.Password }))
-            .StatusCode.ShouldBe(HttpStatusCode.NoContent);
-        await SignInAsync(client, email);
+        var (client, email, _) = await TestStaff.SignedInAdminAsync(factory);
         return (client, email);
     }
 
@@ -232,7 +227,7 @@ public sealed class StaffTests(ApiFactory factory) : IAsyncLifetime
     private static async Task SignInAsync(ApiClient client, string email)
     {
         (await client.PostAsync("/api/v1/auth/sign-in", new { email, password = TestUsers.Password, rememberMe = false }))
-            .StatusCode.ShouldBe(HttpStatusCode.NoContent);
+            .StatusCode.ShouldBe(HttpStatusCode.OK);
         client.ForgetAntiforgeryToken();
     }
 

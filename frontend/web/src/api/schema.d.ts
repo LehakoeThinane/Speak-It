@@ -221,6 +221,74 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/auth/sign-in/two-factor': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Finish signing in with an authenticator or recovery code */
+    post: operations['SignInTwoFactor']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/auth/two-factor': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Your two-factor status, and the set-up key while it is off */
+    get: operations['GetTwoFactor']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/auth/two-factor/enable': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Turn on two-factor sign-in */
+    post: operations['EnableTwoFactor']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/auth/two-factor/recovery-codes': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Replace your recovery codes */
+    post: operations['RenewRecoveryCodes']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/learners': {
     parameters: {
       query?: never
@@ -370,6 +438,11 @@ export interface components {
        */
       adultAge: number | string
     }
+    /** @description Turn two-factor on by proving the authenticator app works. */
+    EnableTwoFactorCommand: {
+      /** @description The current 6-digit code from the app. */
+      code: string
+    }
     /** @description Ask for a password-reset link. */
     ForgotPasswordCommand: {
       /** @description The sign-in email. */
@@ -471,6 +544,13 @@ export interface components {
       email: null | string
       /** @description Sign-in name (the email for email users). */
       userName: string
+      /** @description Whether the user has two-factor sign-in on. */
+      twoFactorEnabled: boolean
+      /**
+       * @description Whether this session was signed in with two-factor. Staff need it for every staff feature; a staff member
+       *     without it should be sent to two-factor set-up.
+       */
+      twoFactorSession: boolean
     }
     ProblemDetails: {
       type?: null | string
@@ -479,6 +559,10 @@ export interface components {
       status?: null | number | string
       detail?: null | string
       instance?: null | string
+    }
+    /** @description New single-use recovery codes. Shown once: the user must save them. */
+    RecoveryCodesResponse: {
+      recoveryCodes: string[]
     }
     /** @description Sign up as an adult learning for yourself. */
     RegisterAdultCommand: {
@@ -554,6 +638,14 @@ export interface components {
       /** @description Keep the session across browser restarts (14 days, sliding). */
       rememberMe: boolean
     }
+    /** @description The outcome of the password step. */
+    SignInResponse: {
+      /**
+       * @description True if the user must now enter an authenticator or recovery code at `/auth/sign-in/two-factor`;
+       *     false if they are signed in.
+       */
+      twoFactorRequired: boolean
+    }
     /** @description A staff member as admins see them. */
     StaffMemberResponse: {
       /**
@@ -569,6 +661,29 @@ export interface components {
       status: string
       /** @description Whether they have set up an authenticator app. */
       twoFactorEnabled: boolean
+    }
+    /** @description The second sign-in step. Send exactly one of Code and RecoveryCode. */
+    TwoFactorSignInCommand: {
+      /** @description The 6-digit code from the authenticator app. */
+      code: null | string
+      /** @description One of the single-use recovery codes, if the phone is lost. */
+      recoveryCode: null | string
+      /** @description Keep the session for 14 days on this device. */
+      rememberMe: boolean
+    }
+    /** @description The caller's two-factor state. */
+    TwoFactorStatusResponse: {
+      /** @description Whether two-factor is on. */
+      enabled: boolean
+      /** @description While off: the key to type into an authenticator app, in groups of four. */
+      sharedKey: null | string
+      /** @description While off: the `otpauth://` link to show as a QR code. */
+      authenticatorUri: null | string
+      /**
+       * Format: int32
+       * @description While on: unused recovery codes.
+       */
+      recoveryCodesLeft: number | string
     }
   }
   responses: never
@@ -803,12 +918,14 @@ export interface operations {
       }
     }
     responses: {
-      /** @description No Content */
-      204: {
+      /** @description OK */
+      200: {
         headers: {
           [name: string]: unknown
         }
-        content?: never
+        content: {
+          'application/json': components['schemas']['SignInResponse']
+        }
       }
       /** @description Bad Request */
       400: {
@@ -1053,6 +1170,173 @@ export interface operations {
       }
       /** @description Too Many Requests */
       429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+    }
+  }
+  SignInTwoFactor: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TwoFactorSignInCommand']
+      }
+    }
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+      /** @description Locked */
+      423: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+    }
+  }
+  GetTwoFactor: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TwoFactorStatusResponse']
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+    }
+  }
+  EnableTwoFactor: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EnableTwoFactorCommand']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RecoveryCodesResponse']
+        }
+      }
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+    }
+  }
+  RenewRecoveryCodes: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['RecoveryCodesResponse']
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+      /** @description Conflict */
+      409: {
         headers: {
           [name: string]: unknown
         }

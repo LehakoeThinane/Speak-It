@@ -25,7 +25,13 @@ internal sealed class GetMeHandler(
         }
 
         var roles = (await userManager.GetRolesAsync(user)).Order(StringComparer.Ordinal).ToList();
-        var meUser = new MeUser(user.Id, user.Kind.ToString(), user.Email, user.UserName ?? string.Empty);
+        var meUser = new MeUser(
+            user.Id,
+            user.Kind.ToString(),
+            user.Email,
+            user.UserName ?? string.Empty,
+            user.TwoFactorEnabled,
+            principal.HasClaim(TwoFactorClaim.Type, TwoFactorClaim.Value));
 
         var account = await db.Accounts.AsNoTracking().SingleOrDefaultAsync(cancellationToken);
         if (account is null)

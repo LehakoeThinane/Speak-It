@@ -12,9 +12,12 @@ vi.mock('@/api', () => ({
   api: { client: { POST: (...args: unknown[]) => post(...args), GET: vi.fn() } },
 }))
 
-function respond(status: number, body?: unknown) {
-  return Promise.resolve({ response: new Response(null, { status }), error: body, data: undefined })
+function respond(status: number, body?: unknown, data?: unknown) {
+  return Promise.resolve({ response: new Response(null, { status }), error: body, data })
 }
+
+/** The password step's answer: 200 with whether a second step is needed. */
+const signedIn = () => respond(200, undefined, { twoFactorRequired: false })
 
 async function mountPage(query: Record<string, string> = {}) {
   const router = createRouter({
@@ -36,8 +39,50 @@ async function mountPage(query: Record<string, string> = {}) {
 describe('Sign-in form', () => {
   beforeEach(() => post.mockReset())
 
+  it('asks for an authenticator code when the account has two-factor, then signs in', async () => {
+    post
+      .mockReturnValueOnce(respond(200, undefined, { twoFactorRequired: true }))
+      .mockReturnValueOnce(respond(204))
+    const { wrapper, router } = await mountPage()
+
+    await wrapper.get('#email').setValue('admin@example.com')
+    await wrapper.get('#password').setValue('correct horse battery')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(router.currentRoute.value.name).toBe('sign-in')
+    await wrapper.get('#code').setValue('123 456')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(post).toHaveBeenLastCalledWith('/api/v1/auth/sign-in/two-factor', {
+      body: { code: '123 456', recoveryCode: null, rememberMe: false },
+    })
+    expect(router.currentRoute.value.fullPath).toBe('/dashboard')
+  })
+
+  it('can switch to a recovery code', async () => {
+    post
+      .mockReturnValueOnce(respond(200, undefined, { twoFactorRequired: true }))
+      .mockReturnValueOnce(respond(204))
+    const { wrapper } = await mountPage()
+    await wrapper.get('#email').setValue('admin@example.com')
+    await wrapper.get('#password').setValue('correct horse battery')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    await wrapper.get('form button[type="button"]').trigger('click')
+    await wrapper.get('#recoveryCode').setValue('ABCDE-12345')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(post).toHaveBeenLastCalledWith('/api/v1/auth/sign-in/two-factor', {
+      body: { code: null, recoveryCode: 'ABCDE-12345', rememberMe: false },
+    })
+  })
+
   it('signs in with email and password, then goes where the user was heading', async () => {
-    post.mockReturnValue(respond(204))
+    post.mockReturnValue(signedIn())
     const { wrapper, router } = await mountPage({ redirect: '/children/new' })
 
     await wrapper.get('#email').setValue('thandi@example.com')
@@ -53,7 +98,7 @@ describe('Sign-in form', () => {
   })
 
   it('ignores a redirect to another site', async () => {
-    post.mockReturnValue(respond(204))
+    post.mockReturnValue(signedIn())
     const { wrapper, router } = await mountPage({ redirect: 'https://evil.example' })
 
     await wrapper.get('#email').setValue('a@example.com')

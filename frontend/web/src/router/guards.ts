@@ -30,6 +30,12 @@ export function decide(to: RouteLocationNormalized, session: MeResponse | null):
     return { name: 'sign-in', query: { redirect: to.fullPath } }
   }
 
+  // Staff must sign in with two-factor before using anything else; until then only set-up is open to them.
+  const staffNeedsTwoFactor = session?.user.kind === 'Staff' && !session.user.twoFactorSession
+  if (staffNeedsTwoFactor && to.meta.requiresAuth && to.name !== 'two-factor-setup') {
+    return { name: 'two-factor-setup' }
+  }
+
   if (to.meta.requiresGuardian && session?.account?.type !== 'Guardian') {
     return { name: 'dashboard' }
   }

@@ -16,6 +16,7 @@ using EnglishSchool.Modules.Identity.Features.ResendConfirmation;
 using EnglishSchool.Modules.Identity.Features.ResetPassword;
 using EnglishSchool.Modules.Identity.Features.SignIn;
 using EnglishSchool.Modules.Identity.Features.SignInChild;
+using EnglishSchool.Modules.Identity.Features.TwoFactor;
 using EnglishSchool.Modules.Identity.Features.SignOut;
 using EnglishSchool.Modules.Identity.Domain;
 using EnglishSchool.Modules.Identity.Infrastructure;
@@ -84,10 +85,15 @@ public static class IdentityModuleExtensions
         services.AddScoped<AcceptStaffInvitationHandler>();
         services.AddScoped<ListStaffHandler>();
 
-        // Identity owns roles, so it defines the shared staff policies (two-factor is added in Stage 2 step 2).
+        // Identity owns roles and two-factor, so it defines the shared staff policies: the right role AND a session
+        // that was signed in with two-factor. A staff session without it can only reach two-factor set-up.
         services.AddAuthorizationBuilder()
-            .AddPolicy(AuthPolicies.Admin, p => p.RequireAuthenticatedUser().RequireRole(Roles.Admin))
-            .AddPolicy(AuthPolicies.Staff, p => p.RequireAuthenticatedUser().RequireRole(Roles.Admin, Roles.Tutor));
+            .AddPolicy(AuthPolicies.Admin, p => p.RequireAuthenticatedUser().RequireRole(Roles.Admin)
+                .RequireClaim(TwoFactorClaim.Type, TwoFactorClaim.Value))
+            .AddPolicy(AuthPolicies.Staff, p => p.RequireAuthenticatedUser().RequireRole(Roles.Admin, Roles.Tutor)
+                .RequireClaim(TwoFactorClaim.Type, TwoFactorClaim.Value));
+        services.AddScoped<TwoFactorSignInHandler>();
+        services.AddScoped<TwoFactorSetupHandler>();
         services.AddHostedService<DevelopmentSeeder>(); // after the Host's migrator; no-op unless enabled
         services.AddValidatorsFromAssemblyContaining<IdentityModule>(includeInternalTypes: true);
 
@@ -108,6 +114,8 @@ public static class IdentityModuleExtensions
         auth.MapForgotPassword();
         auth.MapResetPassword();
         auth.MapAcceptStaffInvitation();
+        auth.MapTwoFactorSignIn();
+        auth.MapTwoFactorSetup();
         api.MapGetMe();
 
         var learners = api.MapGroup("/learners").WithTags("Learners");

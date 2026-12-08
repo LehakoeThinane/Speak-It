@@ -26,6 +26,12 @@ internal sealed partial class DevelopmentSeeder(
     public const string TutorEmail = "tutor@englishschool.local";
     public const string AdultEmail = "adult@englishschool.local";
     public const string GuardianEmail = "guardian@englishschool.local";
+
+    /// <summary>
+    /// Development only: the seeded admin and tutor share this authenticator key (two-factor is required for staff).
+    /// Add it to any authenticator app as a "time-based" key. Never used outside Development and Testing.
+    /// </summary>
+    public const string StaffAuthenticatorKey = "DEVSTAFFTWOFACTORKEYDEVSTAFFTWOF";
     public static readonly (string Username, string Name, int BirthYear, string Pin)[] Children =
     [
         ("lerato", "Lerato", 2015, "482915"),
@@ -58,8 +64,15 @@ internal sealed partial class DevelopmentSeeder(
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
-        await CreateAsync(users, EmailUser(AdminEmail, UserKind.Staff, now), Password, Roles.Admin);
-        await CreateAsync(users, EmailUser(TutorEmail, UserKind.Staff, now), Password, Roles.Tutor);
+        var keys = (IUserAuthenticatorKeyStore<ApplicationUser>)scope.ServiceProvider.GetRequiredService<IUserStore<ApplicationUser>>();
+        foreach (var (email, role) in new[] { (AdminEmail, Roles.Admin), (TutorEmail, Roles.Tutor) })
+        {
+            var staff = EmailUser(email, UserKind.Staff, now);
+            staff.TwoFactorEnabled = true;
+            await CreateAsync(users, staff, Password, role);
+            await keys.SetAuthenticatorKeyAsync(staff, StaffAuthenticatorKey, cancellationToken);
+            await users.UpdateAsync(staff);
+        }
 
         var adult = EmailUser(AdultEmail, UserKind.Holder, now);
         await CreateAsync(users, adult, Password, Roles.AccountHolder, Roles.Learner);

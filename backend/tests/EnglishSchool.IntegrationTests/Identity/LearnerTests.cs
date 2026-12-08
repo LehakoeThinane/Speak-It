@@ -216,7 +216,7 @@ public sealed class LearnerTests(ApiFactory factory) : IAsyncLifetime
         {
             var client = new ApiClient(seeded.CreateClient());
             (await client.PostAsync("/api/v1/auth/sign-in", new { email, password = DevelopmentSeeder.Password, rememberMe = false }))
-                .StatusCode.ShouldBe(HttpStatusCode.NoContent, email);
+                .StatusCode.ShouldBe(HttpStatusCode.OK, email);
         }
 
         foreach (var (username, _, _, pin) in DevelopmentSeeder.Children)
@@ -248,7 +248,7 @@ public sealed class LearnerTests(ApiFactory factory) : IAsyncLifetime
     private static async Task SignInAsync(ApiClient api, string email)
     {
         (await api.PostAsync("/api/v1/auth/sign-in", new { email, password = TestUsers.Password, rememberMe = false }))
-            .StatusCode.ShouldBe(HttpStatusCode.NoContent);
+            .StatusCode.ShouldBe(HttpStatusCode.OK);
         api.ForgetAntiforgeryToken(); // tokens are bound to the user
     }
 
