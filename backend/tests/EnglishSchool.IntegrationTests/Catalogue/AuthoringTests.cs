@@ -297,13 +297,41 @@ public sealed class AuthoringTests(ApiFactory factory) : IAsyncLifetime
         var courseId = (await GetVersionAsync(admin, draft)).GetProperty("courseId").GetGuid();
         var track = await TrackAsync(admin, "kids");
 
-        var response = await admin.PutAsync($"{Courses}/{courseId}", new { trackId = track, level = "A2", title = "Kids English", summary = "Fun" });
+        var get = await admin.Http.GetAsync($"{Courses}/{courseId}", Ct);
+        var before = await get.Content.ReadFromJsonAsync<JsonElement>(Ct);
+        get.Headers.ETag!.Tag.ShouldBe($"\"{before.RowVersion()}\"");
+        var details = new { trackId = track, level = "A2", title = "Kids English", summary = "Fun" };
 
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var response = await admin.SendAsync(HttpMethod.Put, $"{Courses}/{courseId}", details, before.RowVersion());
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync(Ct));
         var course = await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
         course.GetProperty("level").GetString().ShouldBe("A2");
         course.GetProperty("trackId").GetGuid().ShouldBe(track);
         course.GetProperty("title").GetString().ShouldBe("Kids English");
+        course.RowVersion().ShouldNotBe(before.RowVersion());
+    }
+
+    [Fact]
+    public async Task Course_details_need_the_current_etag()
+    {
+        var (admin, _, _) = await TestStaff.SignedInAdminAsync(factory);
+        var draft = await CreateCourseAsync(admin);
+        var courseId = (await GetVersionAsync(admin, draft)).GetProperty("courseId").GetGuid();
+        var before = await admin.Http.GetFromJsonAsync<JsonElement>($"{Courses}/{courseId}", Ct);
+        var details = new { trackId = before.GetProperty("trackId").GetGuid(), level = "B1", title = "First", summary = "" };
+
+        var missing = await admin.SendAsync(HttpMethod.Put, $"{Courses}/{courseId}", details);
+        missing.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await ApiClient.ProblemAsync(missing)).GetProperty("code").GetString().ShouldBe("catalogue.if_match_required");
+
+        (await admin.SendAsync(HttpMethod.Put, $"{Courses}/{courseId}", details, before.RowVersion()))
+            .StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        // A second admin still holding the old ETag can't overwrite the first one's change.
+        var stale = await admin.SendAsync(HttpMethod.Put, $"{Courses}/{courseId}", details, before.RowVersion());
+        stale.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        (await ApiClient.ProblemAsync(stale)).GetProperty("code").GetString().ShouldBe("catalogue.course_changed");
     }
 
     [Fact]

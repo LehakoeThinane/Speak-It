@@ -33,20 +33,22 @@ internal static class CourseEndpoints
             .Produces<CreateCourseResponse>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status409Conflict);
 
-        catalogue.MapGet("/courses/{courseId:guid}", async (Guid courseId, CourseHandler handler, CancellationToken ct) =>
-                (await handler.GetAsync(courseId, ct)).Match(TypedResults.Ok))
+        catalogue.MapGet("/courses/{courseId:guid}", async (Guid courseId, CourseHandler handler, HttpContext http, CancellationToken ct) =>
+                (await handler.GetAsync(courseId, ct)).Match(detail => Ok(http, detail)))
             .WithName("GetCourse")
             .WithSummary("A course and its versions")
             .Produces<CourseDetail>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        catalogue.MapPut("/courses/{courseId:guid}", async (Guid courseId, UpdateCourseRequest request, CourseHandler handler, CancellationToken ct) =>
-                (await handler.UpdateAsync(courseId, request, ct)).Match(TypedResults.Ok))
+        catalogue.MapPut("/courses/{courseId:guid}", async (Guid courseId, UpdateCourseRequest request, CourseHandler handler, HttpContext http, CancellationToken ct) =>
+                (await handler.UpdateAsync(courseId, Versions.VersionEndpoints.ParseIfMatch(http.Request), request, ct))
+                    .Match(detail => Ok(http, detail)))
             .WithValidation<UpdateCourseRequest>()
             .WithName("UpdateCourse")
-            .WithSummary("Change a course's track, level, title or summary")
+            .WithSummary("Change a course's track, level, title or summary; send its ETag in If-Match")
             .Produces<CourseDetail>()
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
         catalogue.MapPost("/courses/{courseId:guid}/versions", async (Guid courseId, CourseHandler handler, HttpContext http, CancellationToken ct) =>
                 (await handler.NewVersionAsync(courseId, ct)).Match(detail =>
@@ -65,5 +67,11 @@ internal static class CourseEndpoints
             .WithValidation<MarkdownPreviewRequest>()
             .WithName("PreviewMarkdown")
             .WithSummary("Render reading Markdown exactly as learners will see it");
+    }
+
+    private static Microsoft.AspNetCore.Http.HttpResults.Ok<CourseDetail> Ok(HttpContext http, CourseDetail detail)
+    {
+        http.Response.Headers.ETag = $"\"{detail.RowVersion}\"";
+        return TypedResults.Ok(detail);
     }
 }

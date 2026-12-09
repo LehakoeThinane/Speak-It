@@ -186,3 +186,37 @@ public sealed class OptionsAndTusTests
         metadata.ShouldNotContainKey("broken");
     }
 }
+
+public sealed class MediaEnvironmentCheckTests
+{
+    private sealed class Env(string name) : Microsoft.Extensions.Hosting.IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = name;
+        public string ApplicationName { get; set; } = "test";
+        public string ContentRootPath { get; set; } = "/";
+        public Microsoft.Extensions.FileProviders.IFileProvider ContentRootFileProvider { get; set; } =
+            new Microsoft.Extensions.FileProviders.NullFileProvider();
+    }
+
+    [Theory]
+    [InlineData("Development")]
+    [InlineData("Testing")]
+    public void The_local_host_is_allowed_for_development_and_tests(string environment) =>
+        new MediaEnvironmentCheck(new Env(environment)).Validate(null, new MediaOptions()).Succeeded.ShouldBeTrue();
+
+    [Theory]
+    [InlineData("Production")]
+    [InlineData("Staging")]
+    public void The_local_host_is_refused_anywhere_real(string environment)
+    {
+        var result = new MediaEnvironmentCheck(new Env(environment)).Validate(null, new MediaOptions());
+
+        result.Failed.ShouldBeTrue();
+        result.FailureMessage.ShouldContain("Media:Provider is Local");
+    }
+
+    [Fact]
+    public void Bunny_is_allowed_everywhere() =>
+        new MediaEnvironmentCheck(new Env("Production")).Validate(null, new MediaOptions { Provider = "Bunny" })
+            .Succeeded.ShouldBeTrue();
+}

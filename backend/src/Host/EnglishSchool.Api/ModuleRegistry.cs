@@ -1,4 +1,5 @@
 using EnglishSchool.Modules.Catalogue;
+using EnglishSchool.Modules.Enrolment;
 using EnglishSchool.Modules.Identity;
 using EnglishSchool.Modules.Media;
 using EnglishSchool.Modules.Notifications;
@@ -14,6 +15,7 @@ internal static class ModuleRegistry
         new IdentityModule(),
         new CatalogueModule(),
         new MediaModule(),
+        new EnrolmentModule(),
         new NotificationsModule(),
     ];
 }

@@ -193,6 +193,40 @@ public sealed class MediaTests(ApiFactory factory) : IAsyncLifetime
 
     // ---- helpers ----
 
+    [Fact]
+    public async Task The_sweep_processes_notices_whose_job_never_ran_and_leaves_recent_ones()
+    {
+        var staleVideo = await InsertVideoAsync(LocalVideoHost.ProviderName, "stale-video");
+        var freshVideo = await InsertVideoAsync(LocalVideoHost.ProviderName, "fresh-video");
+        var now = DateTimeOffset.UtcNow;
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MediaModuleDbContext>();
+            db.WebhookEvents.Add(WebhookEvent.Receive(
+                LocalVideoHost.ProviderName, "stale-video:ready", LocalVideoHost.ReadyPayload("stale-video"), now.AddHours(-1)));
+            db.WebhookEvents.Add(WebhookEvent.Receive(
+                LocalVideoHost.ProviderName, "fresh-video:ready", LocalVideoHost.ReadyPayload("fresh-video"), now));
+            await db.SaveChangesAsync(Ct);
+        }
+
+        int swept;
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            swept = await scope.ServiceProvider.GetRequiredService<WebhookSweep>().RunAsync(Ct);
+        }
+
+        swept.ShouldBe(1);
+        await using var check = factory.Services.CreateAsyncScope();
+        var media = check.ServiceProvider.GetRequiredService<MediaModuleDbContext>();
+        (await media.Videos.SingleAsync(v => v.Id == staleVideo, Ct)).Status.ShouldBe(VideoStatus.Ready);
+        (await media.Videos.SingleAsync(v => v.Id == freshVideo, Ct)).Status.ShouldBe(VideoStatus.Uploading);
+        (await media.WebhookEvents.SingleAsync(e => e.Reference == "fresh-video:ready", Ct)).ProcessedAt.ShouldBeNull();
+
+        // Running it again finds nothing: processed notices are never picked up twice.
+        await using var again = factory.Services.CreateAsyncScope();
+        (await again.ServiceProvider.GetRequiredService<WebhookSweep>().RunAsync(Ct)).ShouldBe(0);
+    }
+
     private WebApplicationFactory<Program> BunnyHost(FakeBunny fake) =>
         factory.WithWebHostBuilder(b =>
         {

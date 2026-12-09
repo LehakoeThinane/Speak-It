@@ -39,6 +39,12 @@ namespace EnglishSchool.Modules.Catalogue.Infrastructure.Migrations
                         .HasColumnType("character varying(2)")
                         .HasColumnName("level");
 
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(100)

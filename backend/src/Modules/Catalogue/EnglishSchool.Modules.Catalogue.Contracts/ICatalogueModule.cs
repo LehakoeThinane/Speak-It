@@ -11,12 +11,19 @@ public interface ICatalogueModule
 
     /// <summary>One item of a published (or retired) version, or null if there is none.</summary>
     Task<PublishedItem?> GetItemAsync(Guid itemId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The version new learners should get: the newest <b>Published</b> (not retired) version of the course, or null
+    /// if the course doesn't exist or has none.
+    /// </summary>
+    Task<Guid?> GetCurrentVersionIdAsync(Guid courseId, CancellationToken cancellationToken);
 }
 
 /// <summary><see cref="Status"/> is "Published" or "Retired".</summary>
 public sealed record PublishedOutline(
     Guid CourseVersionId,
     Guid CourseId,
+    string CourseTitle,
     int VersionNumber,
     string Status,
     DateTimeOffset PublishedAt,

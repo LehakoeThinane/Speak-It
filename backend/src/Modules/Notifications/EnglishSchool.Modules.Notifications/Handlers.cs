@@ -1,4 +1,6 @@
 using System.Globalization;
+using EnglishSchool.Modules.Catalogue.Contracts;
+using EnglishSchool.Modules.Enrolment.Contracts;
 using EnglishSchool.Modules.Identity.Contracts;
 using EnglishSchool.SharedKernel.Events;
 using Microsoft.Extensions.Options;
@@ -103,4 +105,56 @@ internal sealed class ConfirmationEmails(IIdentityModule identity, IEmailSender 
 
         await sender.SendAsync(Templates.ConfirmEmail(token.Email, link), cancellationToken);
     }
+}
+
+/// <summary>Trial emails go to the account holder who started the trial (D1/D2).</summary>
+internal sealed class TrialEmails(
+    IIdentityModule identity, ICatalogueModule catalogue, IEmailSender sender, IOptions<EmailOptions> options)
+{
+    public async Task SendAsync(
+        Guid holderUserId,
+        Guid courseVersionId,
+        Func<string, string, string, EmailMessage> template,
+        CancellationToken cancellationToken)
+    {
+        var email = await identity.GetEmailAddressAsync(holderUserId, cancellationToken);
+        if (email is null)
+        {
+            return;
+        }
+
+        var outline = await catalogue.GetPublishedOutlineAsync(courseVersionId, cancellationToken);
+        var course = outline?.CourseTitle ?? "your course";
+        var link = $"{options.Value.AppBaseUrl.TrimEnd('/')}/learn";
+        await sender.SendAsync(template(email, course, link), cancellationToken);
+    }
+
+    public static string Date(DateTimeOffset value) =>
+        value.UtcDateTime.ToString("d MMMM yyyy, HH:mm", CultureInfo.InvariantCulture);
+}
+
+internal sealed class SendTrialStarted(TrialEmails emails) : IIntegrationEventHandler<TrialStarted>
+{
+    public Task HandleAsync(TrialStarted e, CancellationToken cancellationToken) =>
+        emails.SendAsync(
+            e.StartedByUserId,
+            e.CourseVersionId,
+            (to, course, link) => Templates.TrialStarted(to, course, TrialEmails.Date(e.TrialEndsAt), link),
+            cancellationToken);
+}
+
+internal sealed class SendTrialEndingSoon(TrialEmails emails) : IIntegrationEventHandler<TrialEndingSoon>
+{
+    public Task HandleAsync(TrialEndingSoon e, CancellationToken cancellationToken) =>
+        emails.SendAsync(
+            e.StartedByUserId,
+            e.CourseVersionId,
+            (to, course, link) => Templates.TrialEndingSoon(to, course, TrialEmails.Date(e.TrialEndsAt), link),
+            cancellationToken);
+}
+
+internal sealed class SendTrialEnded(TrialEmails emails) : IIntegrationEventHandler<TrialEnded>
+{
+    public Task HandleAsync(TrialEnded e, CancellationToken cancellationToken) =>
+        emails.SendAsync(e.StartedByUserId, e.CourseVersionId, Templates.TrialEnded, cancellationToken);
 }

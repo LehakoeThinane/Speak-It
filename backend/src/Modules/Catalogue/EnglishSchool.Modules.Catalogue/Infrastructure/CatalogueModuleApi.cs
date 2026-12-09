@@ -15,8 +15,22 @@ internal sealed class CatalogueModuleApi(CatalogueModuleDbContext db) : ICatalog
             .SingleOrDefaultAsync(v => v.Id == courseVersionId
                 && (v.Status == VersionStatus.Published || v.Status == VersionStatus.Retired), cancellationToken);
 
-        return version is null ? null : ToOutline(version);
+        if (version is null)
+        {
+            return null;
+        }
+
+        var title = await db.Courses.AsNoTracking().Where(c => c.Id == version.CourseId).Select(c => c.Title)
+            .SingleAsync(cancellationToken);
+        return ToOutline(version, title);
     }
+
+    public Task<Guid?> GetCurrentVersionIdAsync(Guid courseId, CancellationToken cancellationToken) =>
+        db.CourseVersions.AsNoTracking()
+            .Where(v => v.CourseId == courseId && v.Status == VersionStatus.Published)
+            .OrderByDescending(v => v.Number)
+            .Select(v => (Guid?)v.Id)
+            .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<PublishedItem?> GetItemAsync(Guid itemId, CancellationToken cancellationToken)
     {
@@ -38,7 +52,7 @@ internal sealed class CatalogueModuleApi(CatalogueModuleDbContext db) : ICatalog
         return outline?.Modules.SelectMany(m => m.Items).Single(i => i.Id == itemId);
     }
 
-    private static PublishedOutline ToOutline(CourseVersion version)
+    private static PublishedOutline ToOutline(CourseVersion version, string courseTitle)
     {
         // Position counts through the whole course, so "AfterPrevious" has one meaning across modules.
         var position = 0;
@@ -52,7 +66,7 @@ internal sealed class CatalogueModuleApi(CatalogueModuleDbContext db) : ICatalog
                 i.BodyHtml)).ToList())).ToList();
 
         return new PublishedOutline(
-            version.Id, version.CourseId, version.Number, version.Status.ToString(),
+            version.Id, version.CourseId, courseTitle, version.Number, version.Status.ToString(),
             version.PublishedAt ?? throw new InvalidOperationException("A published version has a publish time."),
             modules);
     }

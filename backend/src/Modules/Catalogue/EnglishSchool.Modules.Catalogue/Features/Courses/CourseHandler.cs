@@ -83,12 +83,23 @@ internal sealed class CourseHandler(
         return new CreateCourseResponse(course.ToDetail([draft]), draft.Id);
     }
 
-    public async Task<Result<CourseDetail>> UpdateAsync(Guid courseId, UpdateCourseRequest request, CancellationToken ct)
+    /// <summary>Changes the course's details if <paramref name="ifMatch"/> is still its row version.</summary>
+    public async Task<Result<CourseDetail>> UpdateAsync(Guid courseId, uint? ifMatch, UpdateCourseRequest request, CancellationToken ct)
     {
+        if (ifMatch is null)
+        {
+            return CatalogueErrors.IfMatchRequired;
+        }
+
         var course = await db.Courses.SingleOrDefaultAsync(c => c.Id == courseId, ct);
         if (course is null)
         {
             return CatalogueErrors.CourseNotFound;
+        }
+
+        if (course.RowVersion != ifMatch)
+        {
+            return CatalogueErrors.CourseChanged;
         }
 
         if (!await db.Tracks.AnyAsync(t => t.Id == request.TrackId, ct))
@@ -99,7 +110,14 @@ internal sealed class CourseHandler(
         var now = timeProvider.GetUtcNow();
         course.Update(request.TrackId, Enum.Parse<CefrLevel>(request.Level), request.Title, request.Summary ?? "", now);
         db.AuditLog.Add(AuditEntry.Create(UserId, "catalogue.course_updated", "course", course.Id, null, now));
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct); // xmin is checked again here, so a save in between is caught too
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return CatalogueErrors.CourseChanged;
+        }
 
         var versions = await db.CourseVersions.AsNoTracking().Where(v => v.CourseId == courseId).ToListAsync(ct);
         return course.ToDetail(versions);

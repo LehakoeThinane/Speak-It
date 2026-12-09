@@ -23,7 +23,19 @@ public interface IIdentityModule
 
     /// <summary>The user's email address, or null if they have none (children) or do not exist.</summary>
     Task<string?> GetEmailAddressAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// An account's holder and learners, or null if there is no such account. Pass an account ID you already trust
+    /// (the caller's own, from <c>ICurrentAccount</c>): this does not check who is asking.
+    /// </summary>
+    Task<AccountMembers?> GetAccountMembersAsync(Guid accountId, CancellationToken cancellationToken);
 }
+
+/// <summary>Who is in an account: the paying holder and its learners (IDs only).</summary>
+public sealed record AccountMembers(Guid AccountId, Guid HolderUserId, IReadOnlyList<AccountLearner> Learners);
+
+/// <summary>A learner and their own Identity user (for an adult, the holder's user).</summary>
+public sealed record AccountLearner(Guid LearnerId, Guid UserId);
 
 /// <summary>A one-time token (email confirmation or password reset), already URL-safe, for <see cref="Email"/>.</summary>
 public sealed record EmailConfirmationToken(Guid UserId, string Email, string Token);

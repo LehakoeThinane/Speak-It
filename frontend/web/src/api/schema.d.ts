@@ -419,7 +419,7 @@ export interface paths {
     }
     /** A course and its versions */
     get: operations['GetCourse']
-    /** Change a course's track, level, title or summary */
+    /** Change a course's track, level, title or summary; send its ETag in If-Match */
     put: operations['UpdateCourse']
     post?: never
     delete?: never
@@ -793,6 +793,8 @@ export interface components {
       createdAt: string
       /** Format: date-time */
       updatedAt: string
+      /** Format: uint32 */
+      rowVersion: number | string
       versions: components['schemas']['CourseVersionSummary'][]
     }
     /** @description A row in the admin course list: the version being worked on and the newest published one. */
@@ -2383,6 +2385,15 @@ export interface operations {
       }
       /** @description Not Found */
       404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['ProblemDetails']
+        }
+      }
+      /** @description Conflict */
+      409: {
         headers: {
           [name: string]: unknown
         }
