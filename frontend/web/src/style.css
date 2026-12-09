@@ -97,6 +97,22 @@ html.text-large {
     padding: 0.1em 0.3em;
     font-size: 0.9em;
   }
+  .prose table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  .prose th,
+  .prose td {
+    border: 1px solid var(--es-border);
+    padding: 0.4em 0.75em;
+    text-align: start;
+    /* Each cell takes the direction of its own text, so Arabic reads right to left inside an English page. */
+    unicode-bidi: plaintext;
+  }
+  .prose th {
+    background: var(--es-surface-muted);
+    font-weight: 600;
+  }
   .prose hr {
     border-color: var(--es-border);
   }

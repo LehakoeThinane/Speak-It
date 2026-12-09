@@ -12,10 +12,12 @@ const TRACK_FILL: Record<string, string> = {
 
 type Translate = ReturnType<typeof useI18n>['t']
 
-/** "About 45 minutes" or "About 2 h 30 min". */
+/** "About 45 minutes", "About 1 hour" or "About 2 h 30 min". */
 export function studyTime(t: Translate, minutes: number): string {
   if (minutes < 60) return t('pages.catalogue.aboutMinutes', minutes)
-  return t('pages.catalogue.aboutHours', { hours: Math.floor(minutes / 60), minutes: minutes % 60 })
+  const hours = Math.floor(minutes / 60)
+  if (minutes % 60 === 0) return t('pages.catalogue.aboutWholeHours', hours)
+  return t('pages.catalogue.aboutHours', { hours, minutes: minutes % 60 })
 }
 
 export const trackFill = (code: string): string => TRACK_FILL[code] ?? 'bg-primary'

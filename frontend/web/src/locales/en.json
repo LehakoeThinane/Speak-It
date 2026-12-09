@@ -428,7 +428,8 @@
       "weeks": "{count} week | {count} weeks",
       "lessons": "{count} lesson | {count} lessons",
       "aboutMinutes": "About {count} minute | About {count} minutes",
-      "aboutHours": "About {hours} h {minutes} min"
+      "aboutHours": "About {hours} h {minutes} min",
+      "aboutWholeHours": "About {count} hour | About {count} hours"
     },
     "course": {
       "title": "Course",
