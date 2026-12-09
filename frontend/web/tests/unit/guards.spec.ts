@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { RouteLocationNormalized, RouteMeta } from 'vue-router'
 
 import type { MeResponse } from '@/api'
-import { decide, safeRedirect } from '@/router/guards'
+import { decide, isAdmin, safeRedirect } from '@/router/guards'
 
 function route(meta: RouteMeta, fullPath = '/somewhere'): RouteLocationNormalized {
   return { meta, fullPath } as RouteLocationNormalized
@@ -23,6 +23,33 @@ function session(accountType: 'Adult' | 'Guardian' | null, twoFactorSession = tr
     roles: [],
   }
 }
+
+function staff(roles: string[], twoFactorSession = true): MeResponse {
+  return { ...session(null, twoFactorSession), roles }
+}
+
+describe('admin pages', () => {
+  it('counts only admins with a two-factor session as admins', () => {
+    expect(isAdmin(staff(['Admin']))).toBe(true)
+    expect(isAdmin(staff(['Admin', 'Tutor']))).toBe(true)
+    expect(isAdmin(staff(['Admin'], false))).toBe(false)
+    expect(isAdmin(staff(['Tutor']))).toBe(false)
+    expect(isAdmin(null)).toBe(false)
+  })
+
+  it('sends tutors and learners from admin pages to their dashboard', () => {
+    const admin = route({ requiresAuth: true, requiresAdmin: true })
+    expect(decide(admin, staff(['Admin']))).toBe(true)
+    expect(decide(admin, staff(['Tutor']))).toEqual({ name: 'dashboard' })
+    expect(decide(admin, session('Adult'))).toEqual({ name: 'dashboard' })
+  })
+
+  it('sends admins without a two-factor session to set-up first', () => {
+    expect(decide(route({ requiresAuth: true, requiresAdmin: true }), staff(['Admin'], false))).toEqual({
+      name: 'two-factor-setup',
+    })
+  })
+})
 
 describe('route guards', () => {
   it('sends staff without a two-factor session to two-factor set-up', () => {

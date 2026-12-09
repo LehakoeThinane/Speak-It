@@ -6,7 +6,8 @@
     "mainNavigation": "Main navigation",
     "signOut": "Sign out",
     "signIn": "Sign in",
-    "register": "Create an account"
+    "register": "Create an account",
+    "adminCourses": "Courses"
   },
   "designSystem": {
     "title": "Design system",
@@ -89,7 +90,9 @@
   },
   "common": {
     "loading": "Loading…",
-    "backToDashboard": "Back to your dashboard"
+    "backToDashboard": "Back to your dashboard",
+    "saving": "Saving…",
+    "cancel": "Cancel"
   },
   "fields": {
     "email": "Email address",
@@ -178,7 +181,9 @@
       "addChild": "Add a child",
       "childDetails": "Username {username} · born {year}",
       "setPin": "Set a new PIN for {name}",
-      "staff": "Staff tools will appear here in a later version."
+      "staff": "Build and publish courses here. More staff tools will come later.",
+      "staffHeading": "Staff tools",
+      "manageCourses": "Manage courses"
     },
     "addChild": {
       "title": "Add a child",
@@ -224,6 +229,137 @@
       "saved": "I have saved my recovery codes",
       "continue": "Continue",
       "alreadyOn": "Two-step sign-in is already on for your account."
+    },
+    "admin": {
+      "versionNumber": "Version {number}",
+      "none": "None",
+      "notPublished": "Not published",
+      "status": {
+        "Draft": "Draft",
+        "InReview": "In review",
+        "Published": "Published",
+        "Retired": "Retired"
+      },
+      "tracks": {
+        "kids": "Kids",
+        "teens": "Teens",
+        "adults": "Adults",
+        "unknown": "Unknown track"
+      },
+      "itemTypes": {
+        "Video": "Video",
+        "Reading": "Reading",
+        "Download": "Download",
+        "Quiz": "Quiz",
+        "Assignment": "Assignment",
+        "Speaking": "Speaking"
+      },
+      "courses": {
+        "title": "Courses",
+        "new": "New course",
+        "create": "Create course",
+        "caption": "All courses, newest changes first",
+        "emptyTitle": "No courses yet",
+        "emptyBody": "Create your first course to start building lessons.",
+        "columns": {
+          "title": "Title",
+          "track": "Track",
+          "level": "Level",
+          "open": "Open version",
+          "live": "Live version",
+          "updated": "Last changed"
+        }
+      },
+      "course": {
+        "title": "Course",
+        "track": "Track",
+        "chooseTrack": "Choose a track",
+        "level": "Level (CEFR)",
+        "courseTitle": "Course title",
+        "slug": "Web address name",
+        "slugHint": "Lowercase letters, numbers and dashes. It can't be changed later.",
+        "summary": "Summary",
+        "details": "Details",
+        "slugFixed": "Web address name: {slug} (fixed)",
+        "save": "Save details",
+        "saved": "Course details saved.",
+        "versions": "Versions",
+        "publishedOn": "Published {date}",
+        "updatedOn": "Changed {date}",
+        "newVersion": "Start a new version",
+        "newVersionBlockedOpen": "Finish or publish the open version first.",
+        "newVersionBlockedUnpublished": "Publish the first version before starting another.",
+        "newVersionHint": "Copies the live version into a new draft. Learners keep the live version until the new one is published."
+      },
+      "unlock": {
+        "legend": "When can learners open it?",
+        "Always": "From the start",
+        "AlwaysHint": "Open as soon as they enrol.",
+        "AfterPrevious": "After the item before",
+        "AfterPreviousHint": "Opens when they finish the item before it.",
+        "AfterDays": "Some days after enrolling",
+        "AfterDaysHint": "Opens a set number of days after they enrol.",
+        "days": "Days after enrolling (1–365)",
+        "previewIgnores": "Free preview items are always open, so this rule only applies after enrolment."
+      },
+      "item": {
+        "typeIs": "Type: {type}",
+        "title": "Title",
+        "minutes": "Minutes it takes",
+        "dueDays": "Suggested due (days after enrolling)",
+        "dueDaysHint": "Leave empty for no suggested date.",
+        "freePreview": "Free preview (anyone can open it)",
+        "graded": "Graded",
+        "mediaId": "Media ID",
+        "mediaIdHint": "Video upload comes in the next step. For now, paste the ID of an uploaded video or file.",
+        "body": "Reading text",
+        "bodyHint": "Write in Markdown: # heading, **bold**, - list, [link](https://…).",
+        "write": "Write",
+        "preview": "Preview",
+        "previewEmpty": "Nothing to preview yet.",
+        "save": "Save item",
+        "add": "Add item"
+      },
+      "builder": {
+        "title": "Course builder",
+        "heading": "{title}, version {number}",
+        "readOnly": "This version is not a draft, so it can't be changed. Start a new version from the course page to make changes.",
+        "checklist": "Ready for review?",
+        "ready": "Everything is ready. You can send it for review.",
+        "problemCount": "{count} thing to fix before review. | {count} things to fix before review.",
+        "emptyTitle": "No modules yet",
+        "emptyBody": "Add a module for each week, then add lessons to it.",
+        "moduleHeading": "Week {week}: {title}",
+        "moduleUp": "Move module {title} up",
+        "moduleDown": "Move module {title} down",
+        "editModule": "Edit module",
+        "saveModule": "Save module",
+        "remove": "Remove",
+        "itemsOf": "Items in {title}",
+        "minutes": "{count} minute | {count} minutes",
+        "freePreview": "Free preview",
+        "graded": "Graded",
+        "itemOk": "Ready",
+        "itemNeedsWork": "Needs work",
+        "itemUp": "Move {title} up",
+        "itemDown": "Move {title} down",
+        "edit": "Edit",
+        "view": "View",
+        "dropHere": "Drop here to move to the end",
+        "newItemType": "New item type",
+        "addItem": "Add item",
+        "addModule": "Add module",
+        "moduleTitle": "Module title",
+        "week": "Week",
+        "weekHint": "Leave empty for week {week}.",
+        "moduleAdded": "Module added.",
+        "itemAdded": "Item added.",
+        "saved": "Saved.",
+        "removed": "Removed.",
+        "confirmTitle": "Remove it?",
+        "confirmModule": "Remove module \"{title}\" and all its items? You can't undo this.",
+        "confirmItem": "Remove \"{title}\"? You can't undo this."
+      }
     }
   },
   "errors": {
@@ -290,6 +426,51 @@
       "two_factor_already_enabled": "Two-step sign-in is already on.",
       "two_factor_not_enabled": "Two-step sign-in is not on yet.",
       "two_factor_session_required": "Please sign in again with your code to do this."
+    },
+    "catalogue": {
+      "course_not_found": "We couldn't find that course.",
+      "version_not_found": "We couldn't find that version.",
+      "module_not_found": "We couldn't find that module. It may have been removed.",
+      "item_not_found": "We couldn't find that item. It may have been removed.",
+      "if_match_required": "Please refresh the page and try again.",
+      "version_changed": "Someone else changed this version. We've loaded their changes; please make yours again.",
+      "version_not_editable": "Only drafts can be changed.",
+      "version_not_draft": "Only drafts can do that.",
+      "version_not_in_review": "This version is not in review.",
+      "version_not_published": "This version is not published.",
+      "open_version_exists": "This course already has an open version.",
+      "no_published_version": "There is no published version to copy.",
+      "version_incomplete": "Fix the problems in the checklist first.",
+      "second_reviewer_required": "Someone else has to publish your own work.",
+      "return_comment_required": "Say what needs changing.",
+      "comment_too_long": "Keep the comment shorter.",
+      "slug_taken": "Another course already uses that web address name.",
+      "slug_invalid": "Use lowercase letters, numbers and single dashes.",
+      "track_unknown": "Choose a track.",
+      "level_invalid": "Choose a level.",
+      "title_required": "Enter a title.",
+      "title_too_long": "Use 200 characters or fewer.",
+      "summary_too_long": "Keep the summary shorter.",
+      "body_too_long": "This reading is too long.",
+      "week_invalid": "Enter a week from 1 to 104.",
+      "minutes_invalid": "Enter minutes from 1 to 600.",
+      "due_offset_invalid": "Enter days from 0 to 365, or leave it empty.",
+      "index_invalid": "That position doesn't exist.",
+      "order_mismatch": "The list changed. Please refresh and try again.",
+      "item_type_invalid": "Choose an item type.",
+      "field_not_for_type": "That setting doesn't apply to this type of item.",
+      "unlock_rule_invalid": "Choose when it opens. Days must be from 1 to 365.",
+      "unlock_no_previous": "The first item can't wait for an item before it.",
+      "no_modules": "Add at least one module.",
+      "module_empty": "This module has no items.",
+      "video_missing": "Add a video.",
+      "video_not_ready": "The video is still processing, or it failed.",
+      "reading_empty": "Write the reading text."
+    },
+    "media": {
+      "title_required": "Enter a title.",
+      "title_too_long": "Use 200 characters or fewer.",
+      "video_not_found": "We couldn't find that video."
     }
   }
 }

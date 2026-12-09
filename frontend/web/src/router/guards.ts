@@ -12,6 +12,8 @@ declare module 'vue-router' {
     guestOnly?: boolean
     /** Guardian accounts only (adding children, resetting PINs). */
     requiresGuardian?: boolean
+    /** Admins with a two-factor session only (course authoring). */
+    requiresAdmin?: boolean
   }
 }
 
@@ -40,7 +42,16 @@ export function decide(to: RouteLocationNormalized, session: MeResponse | null):
     return { name: 'dashboard' }
   }
 
+  if (to.meta.requiresAdmin && !isAdmin(session)) {
+    return { name: 'dashboard' }
+  }
+
   return true
+}
+
+/** An admin who signed in with two-factor: what the server's admin policy requires. */
+export function isAdmin(session: MeResponse | null): boolean {
+  return !!session && session.roles.includes('Admin') && session.user.twoFactorSession
 }
 
 /** Only same-app paths are allowed as a post-sign-in redirect (no open redirects). */

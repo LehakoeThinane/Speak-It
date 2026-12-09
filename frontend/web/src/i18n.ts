@@ -13,4 +13,11 @@ export const i18n = createI18n<[MessageSchema], 'en'>({
   locale: 'en',
   fallbackLocale: 'en',
   messages: { en },
+  // Dates are shown in the user's own time zone (stored as UTC on the server).
+  datetimeFormats: {
+    en: {
+      short: { year: 'numeric', month: 'short', day: 'numeric' },
+      long: { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' },
+    },
+  },
 })

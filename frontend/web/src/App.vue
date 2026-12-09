@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { useQueryClient } from '@tanstack/vue-query'
+import { computed } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 
 import { api } from '@/api'
 import { invalidateSession, useSession } from '@/api/session'
 import ToastRegion from '@/components/ui/ToastRegion.vue'
+import { isAdmin } from '@/router/guards'
 import { usePreferencesStore } from '@/stores/preferences'
 
 const preferences = usePreferencesStore()
 const session = useSession()
 const queryClient = useQueryClient()
 const router = useRouter()
+const admin = computed(() => isAdmin(session.data.value ?? null))
 
 async function signOut(): Promise<void> {
   await api.client.POST('/api/v1/auth/sign-out')
@@ -48,6 +51,14 @@ async function signOut(): Promise<void> {
         >
           {{ $t('preferences.largerText') }}
         </button>
+
+        <RouterLink
+          v-if="admin"
+          :to="{ name: 'admin-courses' }"
+          class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium underline hover:bg-white/10"
+        >
+          {{ $t('app.adminCourses') }}
+        </RouterLink>
 
         <button
           v-if="session.data.value"
