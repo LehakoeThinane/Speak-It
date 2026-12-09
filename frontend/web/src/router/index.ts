@@ -93,6 +93,13 @@ export function createAppRouter(queryClient: QueryClient): Router {
         meta: { titleKey: 'pages.admin.builder.title', requiresAuth: true, requiresAdmin: true },
         props: true,
       },
+      {
+        path: '/admin/versions/:versionId/preview',
+        name: 'admin-preview',
+        component: () => import('@/pages/admin/LearnerPreviewPage.vue'),
+        meta: { titleKey: 'pages.admin.preview.title', requiresAuth: true, requiresAdmin: true },
+        props: true,
+      },
       ...(import.meta.env.DEV || import.meta.env.VITE_DESIGN_SYSTEM === 'true'
         ? [
             {

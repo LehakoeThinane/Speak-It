@@ -311,7 +311,7 @@
         "freePreview": "Free preview (anyone can open it)",
         "graded": "Graded",
         "mediaId": "Media ID",
-        "mediaIdHint": "Video upload comes in the next step. For now, paste the ID of an uploaded video or file.",
+        "mediaIdHint": "Uploads for downloads come in a later stage. For now, paste the ID of an uploaded file.",
         "body": "Reading text",
         "bodyHint": "Write in Markdown: # heading, **bold**, - list, [link](https://…).",
         "write": "Write",
@@ -324,7 +324,6 @@
         "title": "Course builder",
         "heading": "{title}, version {number}",
         "readOnly": "This version is not a draft, so it can't be changed. Start a new version from the course page to make changes.",
-        "checklist": "Ready for review?",
         "ready": "Everything is ready. You can send it for review.",
         "problemCount": "{count} thing to fix before review. | {count} things to fix before review.",
         "emptyTitle": "No modules yet",
@@ -358,7 +357,57 @@
         "removed": "Removed.",
         "confirmTitle": "Remove it?",
         "confirmModule": "Remove module \"{title}\" and all its items? You can't undo this.",
-        "confirmItem": "Remove \"{title}\"? You can't undo this."
+        "confirmItem": "Remove \"{title}\"? You can't undo this.",
+        "previewLink": "Preview as a learner"
+      },
+      "upload": {
+        "label": "Video",
+        "none": "No video yet.",
+        "choose": "Choose a video file",
+        "replace": "Replace the video",
+        "progress": "Upload progress",
+        "cancel": "Cancel upload",
+        "failed": "The upload failed. Check your connection and try again; it will carry on where it stopped.",
+        "processingHint": "The video host is processing it. This page updates by itself.",
+        "status": {
+          "Uploading": "Uploading",
+          "Encoding": "Processing",
+          "Ready": "Ready",
+          "Failed": "Failed"
+        }
+      },
+      "review": {
+        "heading": "Review and publish",
+        "submit": "Send for review",
+        "publish": "Publish",
+        "sendBack": "Send back to draft",
+        "retire": "Retire this version",
+        "comment": "What needs changing?",
+        "commentHint": "The author sees this when the version is back in draft.",
+        "returnedWith": "Sent back with this comment:",
+        "inReview": "Sent for review {date}. Check it, then publish it or send it back.",
+        "published": "Published {date}. Learners see this version.",
+        "retired": "This version is retired. Learners who already have it keep it.",
+        "retireConfirm": "New learners won't get this version any more. Learners who already have it keep it. Continue?",
+        "done": {
+          "submit": "Sent for review.",
+          "publish": "Published.",
+          "return": "Sent back to draft.",
+          "retire": "Retired."
+        }
+      },
+      "preview": {
+        "title": "Learner preview",
+        "banner": "This is how learners will see this version.",
+        "empty": "This version has no modules yet.",
+        "freePreview": "Free preview",
+        "opensNow": "Open from the start",
+        "opensAfterPrevious": "Opens after the item before",
+        "opensOnDay": "Opens {days} day after enrolling | Opens {days} days after enrolling",
+        "due": "Suggested by day {days}",
+        "comingLater": "This type of lesson will be shown here in a later stage.",
+        "noVideo": "No video yet.",
+        "playbackLater": "Learners will watch the video here."
       }
     }
   },

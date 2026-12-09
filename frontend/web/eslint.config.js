@@ -37,7 +37,7 @@ export default defineConfigWithVueTs(
           ignores: [
             '/^errors\\./',
             '/^pages\\..+\\.title$/',
-            '/^pages\\.admin\\.(status|tracks|itemTypes|unlock)\\./',
+            '/^pages\\.admin\\.(status|tracks|itemTypes|unlock|upload\\.status|review\\.done)\\./',
           ],
         },
       ],

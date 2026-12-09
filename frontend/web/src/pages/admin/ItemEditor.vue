@@ -25,6 +25,7 @@ import BaseTabs from '@/components/ui/BaseTabs.vue'
 import BaseTextarea from '@/components/ui/BaseTextarea.vue'
 
 import UnlockRulePicker from './UnlockRulePicker.vue'
+import VideoUploader from './VideoUploader.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -191,8 +192,15 @@ async function submit(): Promise<void> {
       :disabled="disabled"
     />
 
+    <VideoUploader
+      v-if="type === 'Video'"
+      :id="`${id}-video`"
+      v-model="form.mediaId"
+      :title="form.title"
+      :disabled="disabled"
+    />
     <FormField
-      v-if="hasMedia(type)"
+      v-else-if="hasMedia(type)"
       :id="`${id}-media`"
       v-model="form.mediaId"
       :label="t('pages.admin.item.mediaId')"
