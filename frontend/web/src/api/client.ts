@@ -6,7 +6,7 @@ import type { paths } from './schema'
 const EXPECTED_401 = [/\/api\/v1\/auth\//, /\/api\/v1\/me$/]
 
 /** Calls after which the antiforgery token is stale: tokens are bound to the signed-in user. */
-const SESSION_CHANGING = [/\/api\/v1\/auth\/sign-in(\/child)?$/, /\/api\/v1\/auth\/sign-out$/]
+const SESSION_CHANGING = [/\/api\/v1\/auth\/sign-in(\/child|\/two-factor)?$/, /\/api\/v1\/auth\/sign-out$/]
 
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
