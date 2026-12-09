@@ -27,6 +27,24 @@ public sealed class ApiClient(HttpClient http)
         return await http.SendAsync(request);
     }
 
+    /// <summary>Any write, with an optional body and <c>If-Match</c> value (sent as a quoted ETag).</summary>
+    public async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, object? body = null, uint? ifMatch = null)
+    {
+        using var request = new HttpRequestMessage(method, path);
+        if (body is not null)
+        {
+            request.Content = JsonContent.Create(body);
+        }
+
+        if (ifMatch is not null)
+        {
+            request.Headers.TryAddWithoutValidation("If-Match", $"\"{ifMatch}\"");
+        }
+
+        request.Headers.Add("X-XSRF-TOKEN", await AntiforgeryTokenAsync());
+        return await http.SendAsync(request);
+    }
+
     /// <summary>A write without the antiforgery header, to prove it's rejected.</summary>
     public Task<HttpResponseMessage> PostWithoutAntiforgeryAsync(string path, object body) =>
         http.PostAsJsonAsync(path, body);

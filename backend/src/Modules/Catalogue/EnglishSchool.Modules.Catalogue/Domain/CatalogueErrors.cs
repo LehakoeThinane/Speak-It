@@ -40,6 +40,32 @@ public static class CatalogueErrors
         "Say what needs to change.",
         new Dictionary<string, string[]> { ["comment"] = ["catalogue.return_comment_required"] });
 
+    public static readonly Error CourseNotFound = Error.NotFound("catalogue.course_not_found", "No such course.");
+
+    public static readonly Error VersionNotFound = Error.NotFound("catalogue.version_not_found", "No such version.");
+
+    public static readonly Error TrackUnknown = Error.Validation(
+        "catalogue.track_unknown",
+        "Unknown track.",
+        new Dictionary<string, string[]> { ["trackId"] = ["catalogue.track_unknown"] });
+
+    public static readonly Error SlugTaken = Error.Conflict("catalogue.slug_taken", "Another course already uses this slug.")
+        with { Fields = new Dictionary<string, string[]> { ["slug"] = ["catalogue.slug_taken"] } };
+
+    public static readonly Error OpenVersionExists = Error.Conflict(
+        "catalogue.open_version_exists", "This course already has a version in draft or in review.");
+
+    public static readonly Error NoPublishedVersion = Error.Conflict(
+        "catalogue.no_published_version", "A new version starts from a published one; this course has none yet.");
+
+    public static readonly Error IfMatchRequired = Error.Validation(
+        "catalogue.if_match_required",
+        "Send the version's ETag in If-Match.",
+        new Dictionary<string, string[]> { ["ifMatch"] = ["catalogue.if_match_required"] });
+
+    public static readonly Error VersionChanged = Error.Conflict(
+        "catalogue.version_changed", "Someone else changed this version. Reload it and try again.");
+
     public static readonly Error ModuleNotFound = Error.NotFound(
         "catalogue.module_not_found", "No such module in this version.");
 
