@@ -15,6 +15,10 @@
     <Project Path="src/Modules/Identity/EnglishSchool.Modules.Identity.Contracts/EnglishSchool.Modules.Identity.Contracts.csproj" />
     <Project Path="src/Modules/Identity/EnglishSchool.Modules.Identity/EnglishSchool.Modules.Identity.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Enrolment/">
+    <Project Path="src/Modules/Enrolment/EnglishSchool.Modules.Enrolment.Contracts/EnglishSchool.Modules.Enrolment.Contracts.csproj" />
+    <Project Path="src/Modules/Enrolment/EnglishSchool.Modules.Enrolment/EnglishSchool.Modules.Enrolment.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Media/">
     <Project Path="src/Modules/Media/EnglishSchool.Modules.Media.Contracts/EnglishSchool.Modules.Media.Contracts.csproj" />
     <Project Path="src/Modules/Media/EnglishSchool.Modules.Media/EnglishSchool.Modules.Media.csproj" />
@@ -28,6 +32,7 @@
     <Project Path="tests/EnglishSchool.IntegrationTests/EnglishSchool.IntegrationTests.csproj" />
     <Project Path="tests/EnglishSchool.Modules.Catalogue.UnitTests/EnglishSchool.Modules.Catalogue.UnitTests.csproj" />
     <Project Path="tests/EnglishSchool.Modules.Identity.UnitTests/EnglishSchool.Modules.Identity.UnitTests.csproj" />
+    <Project Path="tests/EnglishSchool.Modules.Enrolment.UnitTests/EnglishSchool.Modules.Enrolment.UnitTests.csproj" />
     <Project Path="tests/EnglishSchool.Modules.Media.UnitTests/EnglishSchool.Modules.Media.UnitTests.csproj" />
     <Project Path="tests/EnglishSchool.SharedKernel.UnitTests/EnglishSchool.SharedKernel.UnitTests.csproj" />
   </Folder>

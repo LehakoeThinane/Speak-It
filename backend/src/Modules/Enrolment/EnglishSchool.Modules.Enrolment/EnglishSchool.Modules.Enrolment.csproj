@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Enrolment module: enrolments pinned to course versions, free trials, access windows and unlock rules.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="Hangfire.Core" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EnglishSchool.Modules.Enrolment.Contracts\EnglishSchool.Modules.Enrolment.Contracts.csproj" />
+    <ProjectReference Include="..\..\Catalogue\EnglishSchool.Modules.Catalogue.Contracts\EnglishSchool.Modules.Catalogue.Contracts.csproj" />
+    <ProjectReference Include="..\..\Identity\EnglishSchool.Modules.Identity.Contracts\EnglishSchool.Modules.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\EnglishSchool.SharedKernel\EnglishSchool.SharedKernel.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EnglishSchool.Modules.Enrolment.UnitTests" />
+    <InternalsVisibleTo Include="EnglishSchool.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

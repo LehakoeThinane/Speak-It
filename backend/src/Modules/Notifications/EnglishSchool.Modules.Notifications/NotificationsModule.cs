@@ -1,3 +1,4 @@
+using EnglishSchool.Modules.Enrolment.Contracts;
 using EnglishSchool.Modules.Identity.Contracts;
 using EnglishSchool.SharedKernel.Modules;
 using EnglishSchool.SharedKernel.Outbox;
@@ -42,6 +43,10 @@ public static class NotificationsModuleExtensions
         services.AddIntegrationEventHandler<ExistingAccountSignUpAttempted, SendAlreadyRegisteredNotice>();
         services.AddIntegrationEventHandler<PasswordResetRequested, SendPasswordResetLink>();
         services.AddIntegrationEventHandler<StaffInvited, SendStaffInvitation>();
+        services.AddScoped<TrialEmails>();
+        services.AddIntegrationEventHandler<TrialStarted, SendTrialStarted>();
+        services.AddIntegrationEventHandler<TrialEndingSoon, SendTrialEndingSoon>();
+        services.AddIntegrationEventHandler<TrialEnded, SendTrialEnded>();
 
         return services;
     }

@@ -1,11 +1,12 @@
 using EnglishSchool.Modules.Identity.Contracts;
 using EnglishSchool.Modules.Identity.Domain;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace EnglishSchool.Modules.Identity.Infrastructure;
 
 /// <summary>Implements Identity's public contract for other modules.</summary>
-internal sealed class IdentityModuleApi(UserManager<ApplicationUser> userManager) : IIdentityModule
+internal sealed class IdentityModuleApi(UserManager<ApplicationUser> userManager, IdentityModuleDbContext db) : IIdentityModule
 {
     public async Task<EmailConfirmationToken?> CreateEmailConfirmationTokenAsync(Guid userId, CancellationToken cancellationToken)
     {
@@ -47,5 +48,26 @@ internal sealed class IdentityModuleApi(UserManager<ApplicationUser> userManager
     {
         var user = await userManager.FindByIdAsync(userId.ToString());
         return user?.Email;
+    }
+
+    public async Task<AccountMembers?> GetAccountMembersAsync(Guid accountId, CancellationToken cancellationToken)
+    {
+        // The caller passes a trusted account ID (see the contract), and background jobs have no current account,
+        // so the account filter is lifted here and the lookup is by that ID only.
+        var account = await db.Accounts.IgnoreQueryFilters().AsNoTracking()
+            .Where(a => a.Id == accountId)
+            .Select(a => new { a.Id, a.HolderUserId })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (account is null)
+        {
+            return null;
+        }
+
+        var learners = await db.Learners.IgnoreQueryFilters().AsNoTracking()
+            .Where(l => l.AccountId == accountId)
+            .OrderBy(l => l.CreatedAt)
+            .Select(l => new AccountLearner(l.Id, l.UserId))
+            .ToListAsync(cancellationToken);
+        return new AccountMembers(account.Id, account.HolderUserId, learners);
     }
 }

@@ -86,6 +86,54 @@ internal static class Templates
             <p>The link works for 24 hours. If you did not ask for this, you can ignore this email; your password has not changed.</p>
             """));
 
+    public static EmailMessage TrialStarted(string to, string course, string endsOn, string link) => new(
+        to,
+        $"Your free trial of {course} has started",
+        $"""
+        Your free trial of "{course}" has started. It ends on {endsOn} (UTC).
+
+        Start learning: {link}
+
+        You don't need to do anything when it ends. Access simply stops; nothing is charged.
+        """,
+        Html(
+            "Your free trial has started",
+            $"""
+            <p>Your free trial of <strong>{WebUtility.HtmlEncode(course)}</strong> has started. It ends on {WebUtility.HtmlEncode(endsOn)} (UTC).</p>
+            <p><a href="{WebUtility.HtmlEncode(link)}">Start learning</a></p>
+            <p>You don't need to do anything when it ends. Access simply stops; nothing is charged.</p>
+            """));
+
+    public static EmailMessage TrialEndingSoon(string to, string course, string endsOn, string link) => new(
+        to,
+        $"Your free trial of {course} ends soon",
+        $"""
+        Your free trial of "{course}" ends on {endsOn} (UTC).
+
+        Keep learning while it lasts: {link}
+        """,
+        Html(
+            "Your free trial ends soon",
+            $"""
+            <p>Your free trial of <strong>{WebUtility.HtmlEncode(course)}</strong> ends on {WebUtility.HtmlEncode(endsOn)} (UTC).</p>
+            <p><a href="{WebUtility.HtmlEncode(link)}">Keep learning</a></p>
+            """));
+
+    public static EmailMessage TrialEnded(string to, string course, string link) => new(
+        to,
+        $"Your free trial of {course} has ended",
+        $"""
+        Your free trial of "{course}" has ended. Progress and notes are kept.
+
+        See your courses: {link}
+        """,
+        Html(
+            "Your free trial has ended",
+            $"""
+            <p>Your free trial of <strong>{WebUtility.HtmlEncode(course)}</strong> has ended. Progress and notes are kept.</p>
+            <p><a href="{WebUtility.HtmlEncode(link)}">See your courses</a></p>
+            """));
+
     private static string Html(string title, string body) => $"""
         <!doctype html>
         <html lang="en"><head><meta charset="utf-8"><title>{WebUtility.HtmlEncode(title)}</title></head>
