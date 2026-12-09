@@ -4,6 +4,8 @@ using System.Text.Json;
 using EnglishSchool.IntegrationTests.Infrastructure;
 using EnglishSchool.Modules.Catalogue.Contracts;
 using EnglishSchool.Modules.Catalogue.Infrastructure;
+using EnglishSchool.Modules.Media.Domain;
+using EnglishSchool.Modules.Media.Infrastructure;
 using EnglishSchool.SharedKernel.Outbox;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -33,7 +35,7 @@ public sealed class AuthoringTests(ApiFactory factory) : IAsyncLifetime
         v = await Ok(admin, HttpMethod.Post, $"{Version(draft)}/modules/{moduleId}/items",
             Item("Reading") with { Type = "Reading", BodyMarkdown = "# Hello\n\n<script>alert(1)</script> **there**" }, v);
         v = await Ok(admin, HttpMethod.Post, $"{Version(draft)}/modules/{moduleId}/items",
-            Item("Video") with { Type = "Video", MediaId = Guid.CreateVersion7(), UnlockRule = new("AfterPrevious", null), BodyMarkdown = null }, v);
+            Item("Video") with { Type = "Video", MediaId = await ReadyVideoAsync(), UnlockRule = new("AfterPrevious", null), BodyMarkdown = null }, v);
         v.GetProperty("problems").EnumerateObject().ShouldBeEmpty();
 
         v = await Ok(admin, HttpMethod.Post, $"{Version(draft)}/submit", null, v);
@@ -191,6 +193,33 @@ public sealed class AuthoringTests(ApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_video_that_is_not_ready_blocks_review_until_it_is()
+    {
+        var (admin, _, _) = await TestStaff.SignedInAdminAsync(factory);
+        var draft = await CreateCourseAsync(admin);
+        var v = await Ok(admin, HttpMethod.Post, $"{Version(draft)}/modules", new { title = "A", week = 1 }, await GetVersionAsync(admin, draft));
+        var moduleId = v.Modules()[0].GetProperty("id").GetGuid();
+        var (videoId, video) = await UploadingVideoAsync();
+        v = await Ok(admin, HttpMethod.Post, $"{Version(draft)}/modules/{moduleId}/items",
+            Item("Watch") with { Type = "Video", MediaId = videoId, BodyMarkdown = null }, v);
+        var itemId = v.Modules()[0].GetProperty("items")[0].GetProperty("id").GetGuid().ToString();
+        v.GetProperty("problems").GetProperty(itemId)[0].GetString().ShouldBe("catalogue.video_not_ready");
+
+        await Problem(admin, HttpMethod.Post, $"{Version(draft)}/submit", null, v, HttpStatusCode.BadRequest, "catalogue.version_incomplete");
+
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MediaModuleDbContext>();
+            db.Attach(video);
+            video.MarkReady(60, DateTimeOffset.UtcNow);
+            await db.SaveChangesAsync(Ct);
+        }
+
+        (await GetVersionAsync(admin, draft)).GetProperty("problems").EnumerateObject().ShouldBeEmpty();
+        await Ok(admin, HttpMethod.Post, $"{Version(draft)}/submit", null, v);
+    }
+
+    [Fact]
     public async Task Return_sends_it_back_with_a_comment_and_it_can_be_edited_again()
     {
         var (admin, _, _) = await TestStaff.SignedInAdminAsync(factory);
@@ -335,6 +364,28 @@ public sealed class AuthoringTests(ApiFactory factory) : IAsyncLifetime
     }
 
     // ---- helpers ----
+
+    private async Task<(Guid Id, Video Video)> UploadingVideoAsync()
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<MediaModuleDbContext>();
+        var id = Guid.CreateVersion7();
+        var video = Video.Create(id, "local", id.ToString(), "Lesson", Guid.CreateVersion7(), DateTimeOffset.UtcNow);
+        db.Videos.Add(video);
+        await db.SaveChangesAsync(Ct);
+        return (id, video);
+    }
+
+    private async Task<Guid> ReadyVideoAsync()
+    {
+        var (id, video) = await UploadingVideoAsync();
+        await using var scope = factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<MediaModuleDbContext>();
+        db.Attach(video);
+        video.MarkReady(60, DateTimeOffset.UtcNow);
+        await db.SaveChangesAsync(Ct);
+        return id;
+    }
 
     private sealed record UnlockRuleBody(string Kind, int? Days);
 

@@ -1,6 +1,8 @@
 using EnglishSchool.Modules.Catalogue.Domain;
 using EnglishSchool.Modules.Catalogue.Features.Shared;
+using EnglishSchool.Modules.Catalogue.Features.Versions;
 using EnglishSchool.Modules.Catalogue.Infrastructure;
+using EnglishSchool.Modules.Media.Contracts;
 using EnglishSchool.SharedKernel.Audit;
 using EnglishSchool.SharedKernel.Persistence;
 using EnglishSchool.SharedKernel.Results;
@@ -10,7 +12,8 @@ using Npgsql;
 namespace EnglishSchool.Modules.Catalogue.Features.Courses;
 
 /// <summary>Courses and starting new versions. Each change is audited in the same save.</summary>
-internal sealed class CourseHandler(CatalogueModuleDbContext db, ICurrentAccount caller, TimeProvider timeProvider)
+internal sealed class CourseHandler(
+    CatalogueModuleDbContext db, IMediaModule media, ICurrentAccount caller, TimeProvider timeProvider)
 {
     private Guid UserId => caller.UserId ?? throw new InvalidOperationException("Authoring needs a signed-in user.");
 
@@ -148,7 +151,7 @@ internal sealed class CourseHandler(CatalogueModuleDbContext db, ICurrentAccount
             return CatalogueErrors.OpenVersionExists; // another admin started one at the same moment
         }
 
-        return draft.Value.ToDetail();
+        return draft.Value.ToDetail(await VersionWriter.ReadyVideosAsync(media, draft.Value, ct));
     }
 
     private static bool IsUniqueViolation(DbUpdateException e) =>

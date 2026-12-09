@@ -88,6 +88,7 @@ public static class CatalogueErrors
     public const string NoModules = "catalogue.no_modules";
     public const string ModuleEmpty = "catalogue.module_empty";
     public const string VideoMissing = "catalogue.video_missing";
+    public const string VideoNotReady = "catalogue.video_not_ready";
     public const string ReadingEmpty = "catalogue.reading_empty";
     public const string NoPreviousItem = "catalogue.unlock_no_previous";
 }

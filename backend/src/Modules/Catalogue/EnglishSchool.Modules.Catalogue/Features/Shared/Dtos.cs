@@ -64,12 +64,12 @@ internal static class Mapping
         i.Id, i.Type.ToString(), i.Title, i.IsGraded, i.IsFreePreview, i.EstimatedMinutes, i.DueOffsetDays,
         i.UnlockRule.ToDto(), i.MediaId, i.BodyMarkdown, i.BodyHtml);
 
-    public static CourseVersionDetail ToDetail(this CourseVersion v) => new(
+    public static CourseVersionDetail ToDetail(this CourseVersion v, IReadOnlySet<Guid> readyVideos) => new(
         v.Id, v.CourseId, v.Number, v.Status.ToString(), v.RowVersion, v.CreatedByUserId, v.CreatedAt, v.UpdatedAt,
         v.SubmittedByUserId, v.SubmittedAt, v.ReviewedByUserId, v.ReviewedAt, v.ReviewComment, v.PublishedAt,
         v.RetiredAt,
         v.Modules.Select(m => new CourseModuleDto(m.Id, m.Week, m.Title, m.Items.Select(ToDto).ToList())).ToList(),
-        v.Status == VersionStatus.Draft ? v.FindProblems() : new Dictionary<string, string[]>());
+        v.Status == VersionStatus.Draft ? v.FindProblems(readyVideos) : new Dictionary<string, string[]>());
 
     public static CourseVersionSummary ToSummary(this CourseVersion v) =>
         new(v.Id, v.Number, v.Status.ToString(), v.UpdatedAt, v.PublishedAt);

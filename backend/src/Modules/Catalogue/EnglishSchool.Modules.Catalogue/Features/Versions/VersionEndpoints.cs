@@ -1,6 +1,7 @@
 using EnglishSchool.Modules.Catalogue.Domain;
 using EnglishSchool.Modules.Catalogue.Features.Shared;
 using EnglishSchool.Modules.Catalogue.Infrastructure;
+using EnglishSchool.Modules.Media.Contracts;
 using EnglishSchool.SharedKernel.Endpoints;
 using EnglishSchool.SharedKernel.Results;
 using EnglishSchool.SharedKernel.Validation;
@@ -21,9 +22,9 @@ internal static class VersionEndpoints
     {
         var versions = catalogue.MapGroup("/versions/{versionId:guid}");
 
-        versions.MapGet("/", async (Guid versionId, CatalogueModuleDbContext db, HttpContext http, CancellationToken ct) =>
+        versions.MapGet("/", async (Guid versionId, CatalogueModuleDbContext db, IMediaModule media, HttpContext http, CancellationToken ct) =>
                 await VersionWriter.LoadAsync(db, versionId, ct) is { } version
-                    ? (IResult)Ok(http, version.ToDetail())
+                    ? (IResult)Ok(http, version.ToDetail(await VersionWriter.ReadyVideosAsync(media, version, ct)))
                     : CatalogueErrors.VersionNotFound.ToProblem())
             .WithName("GetCourseVersion")
             .WithSummary("A version with its whole outline")
@@ -34,24 +35,24 @@ internal static class VersionEndpoints
 
         versions.MapPost("/modules", (Guid versionId, ModuleRequest request, VersionWriter writer, HttpContext http, CancellationToken ct) =>
                 Change(writer, http, versionId, "catalogue.module_added",
-                    (v, now, _) => v.AddModule(request.Title, request.Week, now), null, ct))
+                    (v, now, _, _) => v.AddModule(request.Title, request.Week, now), null, ct))
             .WithValidation<ModuleRequest>()
             .Describe("AddModule", "Add a module at the end");
 
         versions.MapPut("/modules/{moduleId:guid}", (Guid versionId, Guid moduleId, ModuleRequest request, VersionWriter writer, HttpContext http, CancellationToken ct) =>
                 Change(writer, http, versionId, "catalogue.module_updated",
-                    (v, now, _) => v.UpdateModule(moduleId, request.Title, request.Week, now), new { moduleId }, ct))
+                    (v, now, _, _) => v.UpdateModule(moduleId, request.Title, request.Week, now), new { moduleId }, ct))
             .WithValidation<ModuleRequest>()
             .Describe("UpdateModule", "Rename a module or change its week");
 
         versions.MapDelete("/modules/{moduleId:guid}", (Guid versionId, Guid moduleId, VersionWriter writer, HttpContext http, CancellationToken ct) =>
                 Change(writer, http, versionId, "catalogue.module_removed",
-                    (v, now, _) => v.RemoveModule(moduleId, now), new { moduleId }, ct))
+                    (v, now, _, _) => v.RemoveModule(moduleId, now), new { moduleId }, ct))
             .Describe("RemoveModule", "Remove a module and its items");
 
         versions.MapPut("/modules/order", (Guid versionId, OrderRequest request, VersionWriter writer, HttpContext http, CancellationToken ct) =>
                 Change(writer, http, versionId, "catalogue.modules_reordered",
-                    (v, now, _) => v.ReorderModules(request.Ids, now), null, ct))
+                    (v, now, _, _) => v.ReorderModules(request.Ids, now), null, ct))
             .WithValidation<OrderRequest>()
             .Describe("ReorderModules", "Set the order of all modules");
 
@@ -59,31 +60,31 @@ internal static class VersionEndpoints
 
         versions.MapPost("/modules/{moduleId:guid}/items", (Guid versionId, Guid moduleId, AddItemRequest request, VersionWriter writer, HttpContext http, CancellationToken ct) =>
                 Change(writer, http, versionId, "catalogue.item_added",
-                    (v, now, _) => v.AddItem(moduleId, Enum.Parse<LessonItemType>(request.Type), request.ToDetails(), now),
+                    (v, now, _, _) => v.AddItem(moduleId, Enum.Parse<LessonItemType>(request.Type), request.ToDetails(), now),
                     new { moduleId, request.Type }, ct))
             .WithValidation<AddItemRequest>()
             .Describe("AddItem", "Add an item at the end of a module");
 
         versions.MapPut("/items/{itemId:guid}", (Guid versionId, Guid itemId, UpdateItemRequest request, VersionWriter writer, HttpContext http, CancellationToken ct) =>
                 Change(writer, http, versionId, "catalogue.item_updated",
-                    (v, now, _) => v.UpdateItem(itemId, request.ToDetails(), now), new { itemId }, ct))
+                    (v, now, _, _) => v.UpdateItem(itemId, request.ToDetails(), now), new { itemId }, ct))
             .WithValidation<UpdateItemRequest>()
             .Describe("UpdateItem", "Change an item");
 
         versions.MapDelete("/items/{itemId:guid}", (Guid versionId, Guid itemId, VersionWriter writer, HttpContext http, CancellationToken ct) =>
                 Change(writer, http, versionId, "catalogue.item_removed",
-                    (v, now, _) => v.RemoveItem(itemId, now), new { itemId }, ct))
+                    (v, now, _, _) => v.RemoveItem(itemId, now), new { itemId }, ct))
             .Describe("RemoveItem", "Remove an item");
 
         versions.MapPut("/modules/{moduleId:guid}/items/order", (Guid versionId, Guid moduleId, OrderRequest request, VersionWriter writer, HttpContext http, CancellationToken ct) =>
                 Change(writer, http, versionId, "catalogue.items_reordered",
-                    (v, now, _) => v.ReorderItems(moduleId, request.Ids, now), new { moduleId }, ct))
+                    (v, now, _, _) => v.ReorderItems(moduleId, request.Ids, now), new { moduleId }, ct))
             .WithValidation<OrderRequest>()
             .Describe("ReorderItems", "Set the order of all items in a module");
 
         versions.MapPost("/items/{itemId:guid}/move", (Guid versionId, Guid itemId, MoveItemRequest request, VersionWriter writer, HttpContext http, CancellationToken ct) =>
                 Change(writer, http, versionId, "catalogue.item_moved",
-                    (v, now, _) => v.MoveItem(itemId, request.ToModuleId, request.Index, now),
+                    (v, now, _, _) => v.MoveItem(itemId, request.ToModuleId, request.Index, now),
                     new { itemId, request.ToModuleId, request.Index }, ct))
             .WithValidation<MoveItemRequest>()
             .Describe("MoveItem", "Move an item to a module and position");
@@ -92,24 +93,24 @@ internal static class VersionEndpoints
 
         versions.MapPost("/submit", (Guid versionId, VersionWriter writer, HttpContext http, CancellationToken ct) =>
                 Change(writer, http, versionId, "catalogue.version_submitted",
-                    (v, now, user) => v.Submit(user, now), null, ct))
+                    (v, now, user, ready) => v.Submit(user, now, ready), null, ct))
             .Describe("SubmitCourseVersion", "Send a draft for review");
 
         versions.MapPost("/return", (Guid versionId, ReturnRequest request, VersionWriter writer, HttpContext http, CancellationToken ct) =>
                 Change(writer, http, versionId, "catalogue.version_returned",
-                    (v, now, user) => v.Return(user, request.Comment, now), null, ct))
+                    (v, now, user, _) => v.Return(user, request.Comment, now), null, ct))
             .WithValidation<ReturnRequest>()
             .Describe("ReturnCourseVersion", "Send a version in review back to draft");
 
         versions.MapPost("/publish", (Guid versionId, VersionWriter writer, MarkdownRenderer markdown, IOptions<CatalogueModuleOptions> options, HttpContext http, CancellationToken ct) =>
                 Change(writer, http, versionId, "catalogue.version_published",
-                    (v, now, user) => v.Publish(user, options.Value.RequireSecondReviewer, markdown.Render, now),
+                    (v, now, user, _) => v.Publish(user, options.Value.RequireSecondReviewer, markdown.Render, now),
                     new { options.Value.RequireSecondReviewer }, ct))
             .Describe("PublishCourseVersion", "Publish a version in review; it becomes immutable");
 
         versions.MapPost("/retire", (Guid versionId, VersionWriter writer, HttpContext http, CancellationToken ct) =>
                 Change(writer, http, versionId, "catalogue.version_retired",
-                    (v, now, _) => v.Retire(now), null, ct))
+                    (v, now, _, _) => v.Retire(now), null, ct))
             .Describe("RetireCourseVersion", "Take a published version off sale");
     }
 
@@ -118,7 +119,7 @@ internal static class VersionEndpoints
         HttpContext http,
         Guid versionId,
         string action,
-        Func<CourseVersion, DateTimeOffset, Guid, Result> change,
+        Func<CourseVersion, DateTimeOffset, Guid, IReadOnlySet<Guid>, Result> change,
         object? details,
         CancellationToken ct) =>
         (await writer.ChangeAsync(versionId, ParseIfMatch(http.Request), action, change, details, ct))
