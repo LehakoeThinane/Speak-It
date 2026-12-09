@@ -13,8 +13,8 @@ internal sealed record DemoCourse(
 
 /// <summary>
 /// Demo courses for local development and client demos (Development only; see <see cref="DemoCourseSeeder"/>).
-/// The adult courses are written for learners who start with no English, such as a business owner in Egypt:
-/// every new word is translated, and the examples come from running a small import/export business.
+/// "English from Zero" is written for adults who start with no English: every new word is translated.
+/// "Business English: First Steps" covers everyday work situations.
 /// Videos are left out because they need an uploaded file; quizzes, speaking and assignments are placeholders
 /// until Stage 5.
 /// </summary>
@@ -106,14 +106,14 @@ internal static class DemoCourses
                     new(LessonItemType.Reading, "My name is… I am from…", 15, """
                         ## Talking about yourself
 
-                        > My name is **Aliah**. I am from **Egypt**. I live in **Cairo**. I have a small business.
+                        > My name is **Ana**. I am from **Brazil**. I live in **São Paulo**. I work in a shop.
 
                         | English | العربية | Français |
                         | --- | --- | --- |
                         | My name is… | اسمي… | Je m'appelle… |
                         | I am from… | أنا من… | Je viens de… |
                         | I live in… | أسكن في… | J'habite à… |
-                        | I have a business | عندي شركة | J'ai une entreprise |
+                        | I work in… | أعمل في… | Je travaille dans… |
 
                         Now write four sentences about **you**.
                         """, OpensAfterDays: 7),
@@ -124,128 +124,104 @@ internal static class DemoCourses
         new(
             "adults",
             CefrLevel.A2,
-            "english-for-import-export",
-            "English for Import and Export",
-            "For business owners who buy and sell abroad. Talk to suppliers, ask for prices, place orders and follow your shipments, with key words translated into Arabic.",
+            "business-english-first-steps",
+            "Business English: First Steps",
+            "English for work: introduce yourself and your company, make phone calls, write clear emails and talk about prices and dates.",
             [
-                new(1, "Introducing your business",
+                new(1, "Introductions at work",
                 [
-                    new(LessonItemType.Reading, "Meet Aliah from Nile Trading", 10, """
-                        ## Meet Aliah
+                    new(LessonItemType.Reading, "Nice to meet you", 10, """
+                        ## Meeting a new colleague
 
-                        Aliah runs **Nile Trading**, a small import and export company in Cairo. Today she calls a new
-                        supplier in Turkey for the first time.
-
-                        > **Aliah:** Good morning. My name is Aliah Hassan. I'm calling from Nile Trading in Egypt.
+                        > **Sam:** Hello, I'm Sam Okafor. I work in sales.
                         >
-                        > **Mehmet:** Good morning, Ms Hassan. How can I help you?
+                        > **Maria:** Nice to meet you, Sam. I'm Maria Costa, the office manager.
                         >
-                        > **Aliah:** We import cotton towels. I'd like some information about your products.
+                        > **Sam:** Nice to meet you too. How long have you worked here?
+                        >
+                        > **Maria:** About three years.
 
                         ### Key words
 
-                        | English | العربية |
-                        | --- | --- |
-                        | company | شركة |
-                        | supplier | مورّد |
-                        | product | منتج |
-                        | to import | يستورد |
-                        | to export | يصدّر |
+                        - **colleague**: a person you work with
+                        - **department**: a part of a company, for example sales or finance
+                        - **manager**: the person who leads a team
                         """, FreePreview: true),
-                    new(LessonItemType.Reading, "Useful phrases for the first call", 10, """
-                        ## Starting a business call
+                    new(LessonItemType.Reading, "Talking about your job", 10, """
+                        ## What do you do?
 
-                        - **Good morning. My name is… I'm calling from…**
-                        - **We import / export…**
-                        - **I'd like some information about…**
-                        - **Could you send me your catalogue, please?**
-                        - **Thank you for your time.**
+                        - **I work for** a small company / a bank / a school.
+                        - **I'm responsible for** customers / orders / the website.
+                        - **My company makes / sells** furniture / software / clothes.
 
-                        "I'd like" means "I would like". It is polite, so it is good for business.
+                        Use the present simple for your job and your normal work.
                         """),
-                    new(LessonItemType.Speaking, "Introduce your company", 10),
+                    new(LessonItemType.Speaking, "Introduce yourself and your job", 10),
                 ]),
-                new(2, "Prices and quantities",
+                new(2, "On the phone",
                 [
-                    new(LessonItemType.Reading, "Asking for a price", 15, """
-                        ## How much is it?
+                    new(LessonItemType.Reading, "Making a business call", 15, """
+                        ## Calling a company
 
-                        > **Aliah:** How much is one towel?
+                        > **Receptionist:** Good morning, Brightway Supplies. How can I help you?
                         >
-                        > **Mehmet:** It's four dollars per unit.
+                        > **Caller:** Good morning. Could I speak to Mr Daniels, please?
                         >
-                        > **Aliah:** And if we order two thousand units?
+                        > **Receptionist:** I'm sorry, he's in a meeting. Can I take a message?
                         >
-                        > **Mehmet:** Then the price is three dollars fifty per unit.
+                        > **Caller:** Yes, please. Could you ask him to call me back this afternoon?
 
-                        | English | العربية |
-                        | --- | --- |
-                        | price | سعر |
-                        | quantity | كمية |
-                        | per unit | للوحدة |
-                        | discount | خصم |
-                        | minimum order | الحد الأدنى للطلب |
+                        ### Useful phrases
+
+                        - **Could I speak to…, please?**
+                        - **Can I take a message?**
+                        - **Could you spell that, please?**
+                        - **I'll call back later.**
                         """),
-                    new(LessonItemType.Reading, "Big numbers in business", 10, """
-                        ## Hundreds and thousands
+                    new(LessonItemType.Reading, "Numbers, prices and dates", 10, """
+                        ## Saying numbers clearly
 
-                        - 100: **one hundred**
-                        - 250: **two hundred and fifty**
-                        - 1,000: **one thousand**
-                        - 2,500: **two thousand five hundred**
-                        - 10,000: **ten thousand**
+                        - $250: **two hundred and fifty dollars**
+                        - 1,500 units: **one thousand five hundred units**
+                        - 3 March: **the third of March**
+                        - 14:30: **half past two in the afternoon**
 
-                        **Tip:** in English, a comma separates thousands (2,500) and a point shows decimals ($3.50).
+                        **Tip:** a comma separates thousands (1,500) and a point shows decimals ($3.50).
                         """),
-                    new(LessonItemType.Quiz, "Check: prices and numbers", 5),
+                    new(LessonItemType.Quiz, "Check: phone phrases and numbers", 5),
                 ]),
-                new(3, "Writing to suppliers",
+                new(3, "Emails",
                 [
-                    new(LessonItemType.Reading, "A simple order email", 15, """
-                        ## Placing an order by email
+                    new(LessonItemType.Reading, "A short, clear email", 15, """
+                        ## Writing a work email
 
-                        > **Subject:** Order: 2,000 cotton towels
+                        > **Subject:** Meeting on Thursday
                         >
-                        > Dear Mr Yilmaz,
+                        > Dear Ms Costa,
                         >
-                        > Thank you for your quotation. We would like to order **2,000 white cotton towels** at
-                        > **$3.50 per unit**.
+                        > Thank you for your message. I can meet on **Thursday at 10:00**.
                         >
-                        > Please send us the invoice and the delivery date.
+                        > Please let me know if this time suits you.
                         >
                         > Kind regards,
                         >
-                        > Aliah Hassan, Nile Trading
+                        > Sam Okafor
 
-                        | English | العربية |
-                        | --- | --- |
-                        | quotation | عرض سعر |
-                        | order | طلب |
-                        | invoice | فاتورة |
-                        | delivery date | تاريخ التسليم |
+                        Start with **Dear…**, say why you are writing, and finish with **Kind regards**.
                         """, OpensAfterDays: 7),
-                    new(LessonItemType.Assignment, "Write your first order email", 20, OpensAfterDays: 7),
+                    new(LessonItemType.Assignment, "Write an email to arrange a meeting", 20, OpensAfterDays: 7),
                 ]),
-                new(4, "Shipping and delivery",
+                new(4, "Meetings",
                 [
-                    new(LessonItemType.Reading, "When will it arrive?", 15, """
-                        ## Following a shipment
+                    new(LessonItemType.Reading, "Taking part in a meeting", 15, """
+                        ## Speaking up in meetings
 
-                        > **Aliah:** When will the shipment leave Istanbul?
-                        >
-                        > **Mehmet:** It leaves on Monday. It should arrive in Alexandria in about ten days.
-                        >
-                        > **Aliah:** Could you send me the tracking number, please?
-
-                        | English | العربية |
-                        | --- | --- |
-                        | shipment | شحنة |
-                        | to arrive | يصل |
-                        | port | ميناء |
-                        | customs | الجمارك |
-                        | tracking number | رقم التتبع |
+                        - **I think…** / **In my opinion…**
+                        - **I agree.** / **I'm not sure I agree.**
+                        - **Could you repeat that, please?**
+                        - **Let's move on to the next point.**
                         """, OpensAfterDays: 14),
-                    new(LessonItemType.Quiz, "Check: shipping words", 5, OpensAfterDays: 14),
+                    new(LessonItemType.Quiz, "Check: meeting phrases", 5, OpensAfterDays: 14),
                 ]),
             ]),
 

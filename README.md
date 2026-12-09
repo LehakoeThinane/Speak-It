@@ -140,8 +140,8 @@ To try course authoring, sign in as the admin and choose **Courses** in the head
 local fake host (files on disk, "ready" after 3 seconds), so no Bunny account is needed.
 
 The same setting also publishes four demo courses (`Infrastructure/Demo/DemoCourses.cs` in the Catalogue module):
-**English from Zero** (complete beginners, with key words in Arabic and French), **English for Import and Export**
-(business English for a small trading company), **Kids English: Hello, World!** and **Everyday English for Teens**.
+**English from Zero** (complete beginners, with key words in Arabic and French), **Business English: First Steps**,
+**Kids English: Hello, World!** and **Everyday English for Teens**.
 Each one is skipped if its slug already exists, so restarts change nothing.
 
 To start again from a clean database (this deletes all local data): `docker compose down`, then
