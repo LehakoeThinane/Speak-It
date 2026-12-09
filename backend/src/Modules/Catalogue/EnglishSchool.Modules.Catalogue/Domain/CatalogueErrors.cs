@@ -60,8 +60,11 @@ public static class CatalogueErrors
 
     public static readonly Error IfMatchRequired = Error.Validation(
         "catalogue.if_match_required",
-        "Send the version's ETag in If-Match.",
+        "Send the ETag you last received in If-Match.",
         new Dictionary<string, string[]> { ["ifMatch"] = ["catalogue.if_match_required"] });
+
+    public static readonly Error CourseChanged = Error.Conflict(
+        "catalogue.course_changed", "Someone else changed this course. Reload it and try again.");
 
     public static readonly Error VersionChanged = Error.Conflict(
         "catalogue.version_changed", "Someone else changed this version. Reload it and try again.");

@@ -32,6 +32,9 @@ public sealed partial class Course : AggregateRoot
 
     public DateTimeOffset UpdatedAt { get; private set; }
 
+    /// <summary>Concurrency token (PostgreSQL <c>xmin</c>), sent as the course's ETag.</summary>
+    public uint RowVersion { get; private set; }
+
     public static bool IsValidSlug(string? slug) =>
         slug is { Length: > 0 and <= SlugMaxLength } && SlugPattern().IsMatch(slug);
 

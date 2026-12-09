@@ -43,6 +43,7 @@ public static class MediaModuleExtensions
         var section = configuration.GetSection(MediaOptions.Section);
 
         services.AddOptions<MediaOptions>().Bind(section).ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton<IValidateOptions<MediaOptions>, MediaEnvironmentCheck>();
 
         services.AddDbContext<MediaModuleDbContext>((sp, options) =>
             options.UseMediaDatabase(connectionString).UseOutbox(sp));
@@ -64,6 +65,8 @@ public static class MediaModuleExtensions
         services.AddSingleton<IWebhookReader, LocalWebhookReader>();
         services.AddScoped<WebhookInbox>();
         services.AddScoped<WebhookProcessor>();
+        services.AddScoped<WebhookSweep>();
+        services.AddHostedService<MediaRecurringJobs>();
         services.AddScoped<IMediaModule, MediaModuleApi>();
         services.AddValidatorsFromAssemblyContaining<MediaModule>(includeInternalTypes: true);
         return services;

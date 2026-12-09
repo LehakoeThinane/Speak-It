@@ -54,6 +54,7 @@ public sealed record CourseDetail(
     string Summary,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,
+    uint RowVersion,
     IReadOnlyList<CourseVersionSummary> Versions);
 
 internal static class Mapping
@@ -75,6 +76,6 @@ internal static class Mapping
         new(v.Id, v.Number, v.Status.ToString(), v.UpdatedAt, v.PublishedAt);
 
     public static CourseDetail ToDetail(this Course c, IEnumerable<CourseVersion> versions) => new(
-        c.Id, c.TrackId, c.Level.ToString(), c.Slug, c.Title, c.Summary, c.CreatedAt, c.UpdatedAt,
+        c.Id, c.TrackId, c.Level.ToString(), c.Slug, c.Title, c.Summary, c.CreatedAt, c.UpdatedAt, c.RowVersion,
         versions.OrderByDescending(v => v.Number).Select(ToSummary).ToList());
 }

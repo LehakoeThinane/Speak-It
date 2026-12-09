@@ -39,6 +39,7 @@ internal sealed class CourseConfiguration : IEntityTypeConfiguration<Course>
         b.Property(c => c.Title).HasMaxLength(Course.TitleMaxLength);
         b.Property(c => c.Summary).HasMaxLength(Course.SummaryMaxLength);
         b.HasIndex(c => c.Slug).IsUnique();
+        b.Property(c => c.RowVersion).IsRowVersion(); // maps to PostgreSQL's xmin system column
         b.HasOne<Track>().WithMany().HasForeignKey(c => c.TrackId).OnDelete(DeleteBehavior.Restrict);
         b.Ignore(c => c.DomainEvents);
     }

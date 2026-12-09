@@ -6,7 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
 
 import { api } from '@/api'
-import { catalogueKeys, useCourse } from '@/api/catalogue'
+import { catalogueKeys, ifMatch, useCourse } from '@/api/catalogue'
 import { readProblem } from '@/api/problems'
 import FormAlert from '@/components/FormAlert.vue'
 import BaseBreadcrumbs from '@/components/ui/BaseBreadcrumbs.vue'
@@ -41,7 +41,9 @@ const hasOpenVersion = computed(() =>
 )
 const hasPublished = computed(() => (course.data.value?.versions ?? []).some((v) => v.status === 'Published'))
 
+/** Saves with the course's ETag; if another admin saved first, reloads theirs so the form shows it. */
 async function save(values: CourseFormValues) {
+  const current = course.data.value
   const result = await api.client.PUT('/api/v1/catalogue/courses/{courseId}', {
     params: { path: { courseId: props.courseId } },
     body: {
@@ -50,7 +52,11 @@ async function save(values: CourseFormValues) {
       title: values.title,
       summary: values.summary || null,
     },
+    headers: current ? ifMatch(current) : {},
   })
+  if (result.response.status === 409) {
+    await queryClient.invalidateQueries({ queryKey: catalogueKeys.course(props.courseId) })
+  }
   if (result.data) {
     queryClient.setQueryData(catalogueKeys.course(props.courseId), result.data)
     void queryClient.invalidateQueries({ queryKey: catalogueKeys.courses })

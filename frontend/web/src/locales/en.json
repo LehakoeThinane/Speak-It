@@ -514,7 +514,8 @@
       "module_empty": "This module has no items.",
       "video_missing": "Add a video.",
       "video_not_ready": "The video is still processing, or it failed.",
-      "reading_empty": "Write the reading text."
+      "reading_empty": "Write the reading text.",
+      "course_changed": "Someone else changed this course. We've loaded their changes; please make yours again."
     },
     "media": {
       "title_required": "Enter a title.",
