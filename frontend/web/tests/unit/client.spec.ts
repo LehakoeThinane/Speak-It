@@ -64,6 +64,19 @@ describe('API client wrapper', () => {
     expect(writes.map((r) => r.headers.get('X-XSRF-TOKEN'))).toEqual(['token-1', 'token-2'])
   })
 
+  it('fetches a new token after the two-factor step, which completes staff sign-in', async () => {
+    const fake = fakeApi()
+    const { client } = fake.api()
+
+    await client.POST('/api/v1/auth/sign-in/two-factor', {
+      body: { code: '123456', recoveryCode: null, rememberMe: false },
+    })
+    await client.POST('/api/v1/auth/sign-out')
+
+    const writes = fake.requests.filter((r) => r.method === 'POST')
+    expect(writes.map((r) => r.headers.get('X-XSRF-TOKEN'))).toEqual(['token-1', 'token-2'])
+  })
+
   it('keeps the token when sign-in fails', async () => {
     const fake = fakeApi({ 'POST /api/v1/auth/sign-in': () => new Response(null, { status: 401 }) })
     const { client } = fake.api()

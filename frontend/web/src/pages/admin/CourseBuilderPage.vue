@@ -7,6 +7,7 @@
  */
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 
 import { api } from '@/api'
 import {
@@ -37,6 +38,7 @@ import { useToast } from '@/composables/useToast'
 
 import ItemEditor from './ItemEditor.vue'
 import { itemStep, moveTo, shift } from './order'
+import ReviewPanel from './ReviewPanel.vue'
 import VersionStatusBadge from './VersionStatusBadge.vue'
 
 const props = defineProps<{ versionId: string }>()
@@ -51,7 +53,6 @@ const editable = computed(() => version.value?.status === 'Draft')
 const busy = ref(false)
 
 const problems = computed(() => version.value?.problems ?? {})
-const problemCount = computed(() => Object.values(problems.value).reduce((n, codes) => n + codes.length, 0))
 const problemText = (code: string) => t(`errors.${code}`, t('errors.generic'))
 const id = () => props.versionId
 
@@ -345,20 +346,22 @@ const statusTone = (item: LessonItem) => ((problems.value[item.id]?.length ?? 0)
           }}
         </h1>
         <VersionStatusBadge :status="version.status" />
+        <RouterLink
+          :to="{ name: 'admin-preview', params: { versionId: version.id } }"
+          class="ms-auto inline-flex min-h-11 items-center font-medium text-primary underline-offset-2 hover:underline"
+        >
+          {{ t('pages.admin.builder.previewLink') }}
+        </RouterLink>
       </header>
 
       <FormAlert v-if="!editable" tone="info">{{ t('pages.admin.builder.readOnly') }}</FormAlert>
 
-      <BaseCard v-if="editable" :aria-busy="busy">
-        <h2 class="mb-2 text-lg font-semibold">{{ t('pages.admin.builder.checklist') }}</h2>
-        <p v-if="problemCount === 0" class="text-success">{{ t('pages.admin.builder.ready') }}</p>
-        <template v-else>
-          <p class="mb-2 text-muted">{{ t('pages.admin.builder.problemCount', { count: problemCount }) }}</p>
-          <ul v-if="problems.version" class="list-disc ps-5">
-            <li v-for="code in problems.version" :key="code">{{ problemText(code) }}</li>
-          </ul>
-        </template>
-      </BaseCard>
+      <ReviewPanel :version="version" />
+      <FormAlert v-if="editable && problems.version" tone="info">
+        <ul class="list-disc ps-5">
+          <li v-for="code in problems.version" :key="code">{{ problemText(code) }}</li>
+        </ul>
+      </FormAlert>
 
       <EmptyState
         v-if="version.modules.length === 0"

@@ -8,9 +8,11 @@ subscriptions priced per country.
 
 > `EnglishSchool` is a placeholder product name.
 >
-> **Status:** Stage 1a (foundation) is complete. People can sign up as an adult or as a parent, add children, confirm
-> their email, sign in (children with a username and PIN), reset passwords and PINs, and see a dashboard. Courses,
-> payments and learning features come in later stages. See [docs/stage-1a-notes.md](docs/stage-1a-notes.md).
+> **Status:** Stages 1a (foundation) and 2 (catalogue) are complete. People can sign up as an adult or as a parent,
+> add children, confirm their email, sign in (children with a username and PIN) and reset passwords and PINs. Staff
+> sign in with two-factor; admins build courses (weeks, lessons, video uploads, readings), preview them as a learner,
+> send them for review and publish immutable versions. Learner course pages, enrolment and payments come in later
+> stages. See [docs/stage-1a-notes.md](docs/stage-1a-notes.md) and [docs/stage-2-notes.md](docs/stage-2-notes.md).
 
 ## Architecture in brief
 
@@ -23,6 +25,13 @@ subscriptions priced per country.
 - **One origin:** the API container also serves the Vue app ([ADR 0005](docs/adr/0005-one-origin-api-serves-spa.md)).
 - **Transactional outbox** for events between modules, delivered by a background service
   ([ADR 0006](docs/adr/0006-transactional-outbox.md)).
+- **Staff two-factor** (authenticator app) is required before any staff action
+  ([ADR 0011](docs/adr/0011-two-factor-required-for-staff.md)), and staff actions go to an **append-only audit log**
+  in each module ([ADR 0012](docs/adr/0012-append-only-audit-log-per-module.md)).
+- **Course versions** go Draft → In review → Published → Retired; published versions never change, and every edit
+  carries an `If-Match` token ([ADR 0013](docs/adr/0013-course-versions-and-review.md)).
+- **Videos** upload straight from the browser to the host (Bunny Stream, or a local fake in development) behind
+  `IVideoHost` ([ADR 0014](docs/adr/0014-video-host-abstraction.md)).
 - **Vue 3 + TypeScript + Vite** front end. Every API call goes through a client generated from the API's OpenAPI
   document, and all text lives in translation files.
 
@@ -92,10 +101,22 @@ pnpm -C frontend/web api:generate          # reads http://localhost:5080/openapi
 | End-to-end (Playwright) | `pnpm -C frontend/web exec playwright install chromium` once, then `pnpm -C frontend/web test:e2e` | `docker compose up --build` running |
 
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the back-end and front-end checks on every pull
-request and every push to `main`. The end-to-end tests join CI in Stage 1b.
+request and every push to `main`. The end-to-end tests (the sign-up journey and the course-authoring journey) join
+CI in Stage 1b. The course-authoring test signs in as the seeded admin and computes the two-factor code itself.
 
 **Recommended branch protection for `main`:** require the **Back end** and **Front end** checks to pass before
 merging.
+
+## The first admin (any environment)
+
+Admins are never created from code or config. Create the first one from the command line:
+
+```sh
+dotnet run --project backend/src/Host/EnglishSchool.Api -- seed-admin you@example.com
+```
+
+It applies migrations, creates the admin and prints an invitation link (the web server doesn't start). Open the link
+to set a password, then set up two-factor with an authenticator app. That admin can then invite other staff.
 
 ## Seeded logins (Development only)
 
@@ -115,6 +136,9 @@ Staff accounts need two-factor sign-in. The seeded admin and tutor share the aut
 `DEVSTAFFTWOFACTORKEYDEVSTAFFTWOF`: add it to any authenticator app (manual entry, TOTP, 6 digits, 30 seconds)
 to get their codes. This key is for local databases only.
 
+To try course authoring, sign in as the admin and choose **Courses** in the header. In development, videos go to the
+local fake host (files on disk, "ready" after 3 seconds), so no Bunny account is needed.
+
 ## Project layout
 
 ```
@@ -123,8 +147,8 @@ docker-compose.yml                PostgreSQL 17, Mailpit, and the API serving th
 docs/
   hld.md                          High-level design
   adr/                            Architecture decision records
-  stage-1a-plan.md                The approved plan for this stage
-  stage-1a-notes.md               What was built, decisions, known gaps, what's next
+  stage-<n>-plan.md               The approved plan for each stage
+  stage-<n>-notes.md              What was built, decisions, known gaps, what's next
 backend/
   EnglishSchool.slnx
   Directory.Build.props           Nullable, warnings as errors, analyzers
@@ -132,20 +156,22 @@ backend/
   src/
     Host/EnglishSchool.Api/       The deployable: wires modules together, middleware, health, OpenAPI, SPA hosting
     BuildingBlocks/
-      EnglishSchool.SharedKernel/ Result/Error, entities, integration events, outbox, validation filter
+      EnglishSchool.SharedKernel/ Result/Error, entities, integration events, outbox, audit log, validation filter
     Modules/
       Identity/                   Accounts, learners, consents, country rules, sign-in
         EnglishSchool.Modules.Identity/            Domain, Features (one folder per use case), Infrastructure
         EnglishSchool.Modules.Identity.Contracts/  Public interface and integration events
+      Catalogue/                  Tracks, courses, versions, modules, lesson items, review workflow
+      Media/                      Video records, video hosts (Bunny, local fake), upload tickets, webhooks
       Notifications/              Stage 1a stub: sends email for Identity events
   tests/
     EnglishSchool.SharedKernel.UnitTests/
-    EnglishSchool.Modules.Identity.UnitTests/
+    EnglishSchool.Modules.<Module>.UnitTests/
     EnglishSchool.ArchitectureTests/   Module boundary and layer rules
     EnglishSchool.IntegrationTests/    Real PostgreSQL (Testcontainers) + WebApplicationFactory
 frontend/web/
   src/api/                        Generated client (schema.d.ts), wrapper, session, Problem Details
-  src/pages/                      One component per route
+  src/pages/                      One component per route (admin pages under src/pages/admin/)
   src/components/                 Accessible form building blocks
   src/locales/en.json             All user-facing text
   tests/unit/                     Vitest
@@ -165,4 +191,8 @@ user-secrets locally and Key Vault in Azure (Stage 1b).
 | `RateLimiting:AuthPermitLimit`, `AuthWindowSeconds` | Per-IP limit on sign-in, registration and PIN endpoints |
 | `ForwardedHeaders:KnownProxies`, `KnownNetworks` | Proxies trusted to report the client IP |
 | `Database:MigrateOnStartup`, `SeedDevelopmentData` | Development conveniences; off by default |
+| `Catalogue:RequireSecondReviewer` | When on, the author of a version can't publish it themselves; off until there is a second admin |
+| `Media:Provider` | `Local` (default: files on disk, for development and tests) or `Bunny` |
+| `Media:Bunny:LibraryId`, `ApiKey`, `WebhookSecret` | Bunny Stream library; secrets, so user-secrets or Key Vault only |
+| `Media:UploadWindowMinutes`, `LocalEncodingSeconds`, `LocalStoragePath` | Upload ticket lifetime; local fake host settings |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Switches on OpenTelemetry export |
