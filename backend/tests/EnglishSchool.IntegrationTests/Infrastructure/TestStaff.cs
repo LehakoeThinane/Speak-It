@@ -2,14 +2,17 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using EnglishSchool.Modules.Identity.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace EnglishSchool.IntegrationTests.Infrastructure;
 
 /// <summary>Staff members the way the product makes them: seeded or invited, password set, two-factor turned on.</summary>
 public static class TestStaff
 {
+    private static readonly string[] TutorRole = ["Tutor"];
+
     /// <summary>A new admin, signed in with two-factor. Returns the client, email and authenticator key.</summary>
-    public static async Task<(ApiClient Client, string Email, string Key)> SignedInAdminAsync(ApiFactory factory)
+    public static async Task<(ApiClient Client, string Email, string Key)> SignedInAdminAsync(WebApplicationFactory<Program> factory)
     {
         var email = TestUsers.NewEmail();
         var token = await StaffSeeding.SeedAdminAsync(factory.Services, email, CancellationToken.None)
@@ -19,6 +22,20 @@ public static class TestStaff
             .StatusCode.ShouldBe(HttpStatusCode.NoContent);
         var key = await SignInAndEnableTwoFactorAsync(client, email);
         return (client, email, key);
+    }
+
+    /// <summary>A tutor invited by <paramref name="admin"/>, accepted from the email and signed in with two-factor.</summary>
+    public static async Task<ApiClient> SignedInTutorAsync(ApiFactory factory, ApiClient admin)
+    {
+        var email = TestUsers.NewEmail();
+        (await admin.PostAsync("/api/v1/staff", new { email, roles = TutorRole })).StatusCode.ShouldBe(HttpStatusCode.Created);
+        var mail = await factory.Emails.WaitForAsync(email, m => m.TextBody.Contains("accept-invitation", StringComparison.Ordinal));
+        var (userId, token) = TestUsers.ParseLink(mail.TextBody, "accept-invitation");
+        var tutor = new ApiClient(factory.CreateClient());
+        (await tutor.PostAsync("/api/v1/auth/accept-invitation", new { userId, token, password = TestUsers.Password }))
+            .StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        await SignInAndEnableTwoFactorAsync(tutor, email);
+        return tutor;
     }
 
     /// <summary>Signs in a staff member who has no two-factor yet, then turns it on (which upgrades the session).</summary>

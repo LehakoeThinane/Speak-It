@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\BuildingBlocks\EnglishSchool.SharedKernel\EnglishSchool.SharedKernel.csproj" />
     <ProjectReference Include="..\..\Modules\Catalogue\EnglishSchool.Modules.Catalogue\EnglishSchool.Modules.Catalogue.csproj" />
+    <ProjectReference Include="..\..\Modules\Media\EnglishSchool.Modules.Media\EnglishSchool.Modules.Media.csproj" />
     <ProjectReference Include="..\..\Modules\Identity\EnglishSchool.Modules.Identity\EnglishSchool.Modules.Identity.csproj" />
     <ProjectReference Include="..\..\Modules\Notifications\EnglishSchool.Modules.Notifications\EnglishSchool.Modules.Notifications.csproj" />
   </ItemGroup>

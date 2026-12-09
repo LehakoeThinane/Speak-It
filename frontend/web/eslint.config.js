@@ -28,8 +28,19 @@ export default defineConfigWithVueTs(
     rules: {
       '@intlify/vue-i18n/no-raw-text': ['error', { ignorePattern: '^[-–—·|/:()\\s]+$' }],
       '@intlify/vue-i18n/no-missing-keys': 'error',
-      // errors.* keys are looked up from API error codes (composables/useForm.ts); page titles from route meta.
-      '@intlify/vue-i18n/no-unused-keys': ['error', { extensions: ['.ts', '.vue'], ignores: ['/^errors\\./', '/^pages\\.[^.]+\\.title$/'] }],
+      // errors.* keys are looked up from API error codes (composables/useForm.ts); page titles from route meta;
+      // admin labels from server enum values (version status, track code, item type, unlock kind).
+      '@intlify/vue-i18n/no-unused-keys': [
+        'error',
+        {
+          extensions: ['.ts', '.vue'],
+          ignores: [
+            '/^errors\\./',
+            '/^pages\\..+\\.title$/',
+            '/^pages\\.admin\\.(status|tracks|itemTypes|unlock)\\./',
+          ],
+        },
+      ],
       '@intlify/vue-i18n/no-v-html': 'error',
     },
   },

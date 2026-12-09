@@ -1,5 +1,6 @@
 using EnglishSchool.Modules.Catalogue;
 using EnglishSchool.Modules.Identity;
+using EnglishSchool.Modules.Media;
 using EnglishSchool.Modules.Notifications;
 using EnglishSchool.SharedKernel.Modules;
 
@@ -12,6 +13,7 @@ internal static class ModuleRegistry
     [
         new IdentityModule(),
         new CatalogueModule(),
+        new MediaModule(),
         new NotificationsModule(),
     ];
 }

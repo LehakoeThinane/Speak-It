@@ -11,6 +11,8 @@
   <ItemGroup>
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="Markdig" />
+    <PackageReference Include="HtmlSanitizer" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -19,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\EnglishSchool.Modules.Catalogue.Contracts\EnglishSchool.Modules.Catalogue.Contracts.csproj" />
+    <ProjectReference Include="..\..\Media\EnglishSchool.Modules.Media.Contracts\EnglishSchool.Modules.Media.Contracts.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\EnglishSchool.SharedKernel\EnglishSchool.SharedKernel.csproj" />
   </ItemGroup>
 

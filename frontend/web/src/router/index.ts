@@ -73,6 +73,26 @@ export function createAppRouter(queryClient: QueryClient): Router {
         meta: { titleKey: 'pages.resetChildPin.title', requiresAuth: true, requiresGuardian: true },
         props: true,
       },
+      {
+        path: '/admin/courses',
+        name: 'admin-courses',
+        component: () => import('@/pages/admin/CoursesPage.vue'),
+        meta: { titleKey: 'pages.admin.courses.title', requiresAuth: true, requiresAdmin: true },
+      },
+      {
+        path: '/admin/courses/:courseId',
+        name: 'admin-course',
+        component: () => import('@/pages/admin/CoursePage.vue'),
+        meta: { titleKey: 'pages.admin.course.title', requiresAuth: true, requiresAdmin: true },
+        props: true,
+      },
+      {
+        path: '/admin/versions/:versionId',
+        name: 'admin-builder',
+        component: () => import('@/pages/admin/CourseBuilderPage.vue'),
+        meta: { titleKey: 'pages.admin.builder.title', requiresAuth: true, requiresAdmin: true },
+        props: true,
+      },
       ...(import.meta.env.DEV || import.meta.env.VITE_DESIGN_SYSTEM === 'true'
         ? [
             {
@@ -93,7 +113,8 @@ export function createAppRouter(queryClient: QueryClient): Router {
   })
 
   router.beforeEach(async (to) => {
-    const needsSession = to.meta.requiresAuth || to.meta.guestOnly || to.meta.requiresGuardian
+    const needsSession =
+      to.meta.requiresAuth || to.meta.guestOnly || to.meta.requiresGuardian || to.meta.requiresAdmin
     return needsSession ? decide(to, await loadSession(queryClient)) : true
   })
 

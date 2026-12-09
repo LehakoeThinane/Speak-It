@@ -80,7 +80,7 @@ public sealed class CataloguePersistenceTests(ApiFactory factory) : IAsyncLifeti
         {
             var db = Db(scope);
             var version = await LoadAsync(db, versionId);
-            version.Submit(Author, Now).IsSuccess.ShouldBeTrue();
+            version.Submit(Author, Now, new HashSet<Guid>()).IsSuccess.ShouldBeTrue();
             version.Publish(Author, requireSecondReviewer: false, md => $"<p>{md}</p>", Now).IsSuccess.ShouldBeTrue();
             await db.SaveChangesAsync(Ct);
         }

@@ -9,6 +9,7 @@ public sealed class CourseVersionTests
     private static readonly Guid Author = Guid.CreateVersion7();
     private static readonly Guid Reviewer = Guid.CreateVersion7();
     private static readonly Func<string, string> Render = md => $"<p>{md}</p>";
+    private static readonly IReadOnlySet<Guid> NoVideos = new HashSet<Guid>();
 
     private static LessonItemDetails Details(string title = "Item") =>
         new(title, IsGraded: false, IsFreePreview: false, EstimatedMinutes: 10, DueOffsetDays: null,
@@ -30,7 +31,7 @@ public sealed class CourseVersionTests
     private static CourseVersion InReview()
     {
         var version = ReadyDraft();
-        version.Submit(Author, Now).IsSuccess.ShouldBeTrue();
+        version.Submit(Author, Now, NoVideos).IsSuccess.ShouldBeTrue();
         return version;
     }
 
@@ -62,7 +63,7 @@ public sealed class CourseVersionTests
     {
         var version = ReadyDraft();
 
-        var result = version.Submit(Author, Now.AddHours(1));
+        var result = version.Submit(Author, Now.AddHours(1), NoVideos);
 
         result.IsSuccess.ShouldBeTrue();
         version.Status.ShouldBe(VersionStatus.InReview);
@@ -100,7 +101,7 @@ public sealed class CourseVersionTests
         var version = InReview();
         version.Return(Reviewer, "Fix it", Now);
 
-        version.Submit(Author, Now).IsSuccess.ShouldBeTrue();
+        version.Submit(Author, Now, NoVideos).IsSuccess.ShouldBeTrue();
 
         version.ReviewComment.ShouldBeNull();
         version.ReviewedByUserId.ShouldBeNull();
@@ -166,12 +167,12 @@ public sealed class CourseVersionTests
         draft.Status.ShouldBe(VersionStatus.Draft);
 
         var review = InReview();
-        review.Submit(Author, Now).Error.ShouldBe(CatalogueErrors.VersionNotDraft);
+        review.Submit(Author, Now, NoVideos).Error.ShouldBe(CatalogueErrors.VersionNotDraft);
         review.Retire(Now).Error.ShouldBe(CatalogueErrors.VersionNotPublished);
         review.Status.ShouldBe(VersionStatus.InReview);
 
         var published = Published();
-        published.Submit(Author, Now).Error.ShouldBe(CatalogueErrors.VersionNotDraft);
+        published.Submit(Author, Now, NoVideos).Error.ShouldBe(CatalogueErrors.VersionNotDraft);
         published.Publish(Reviewer, false, Render, Now).Error.ShouldBe(CatalogueErrors.VersionNotInReview);
         published.Return(Reviewer, "x", Now).Error.ShouldBe(CatalogueErrors.VersionNotInReview);
         published.Status.ShouldBe(VersionStatus.Published);
@@ -179,7 +180,7 @@ public sealed class CourseVersionTests
         var retired = Published();
         retired.Retire(Now);
         retired.Retire(Now).Error.ShouldBe(CatalogueErrors.VersionNotPublished);
-        retired.Submit(Author, Now).Error.ShouldBe(CatalogueErrors.VersionNotDraft);
+        retired.Submit(Author, Now, NoVideos).Error.ShouldBe(CatalogueErrors.VersionNotDraft);
         retired.Status.ShouldBe(VersionStatus.Retired);
     }
 
@@ -415,7 +416,7 @@ public sealed class CourseVersionTests
     {
         var version = Draft();
 
-        var error = version.Submit(Author, Now).Error!;
+        var error = version.Submit(Author, Now, NoVideos).Error!;
 
         error.Code.ShouldBe("catalogue.version_incomplete");
         error.Fields!["version"].ShouldBe([CatalogueErrors.NoModules]);
@@ -438,7 +439,7 @@ public sealed class CourseVersionTests
             UnlockRule = UnlockRule.AfterPrevious,
         }, Now).Value;
 
-        var problems = version.Submit(Author, Now).Error!.Fields!;
+        var problems = version.Submit(Author, Now, NoVideos).Error!.Fields!;
 
         problems[empty.Id.ToString()].ShouldBe([CatalogueErrors.ModuleEmpty]);
         problems[video.Id.ToString()].ShouldBe([CatalogueErrors.VideoMissing, CatalogueErrors.NoPreviousItem], ignoreOrder: true);
@@ -457,7 +458,7 @@ public sealed class CourseVersionTests
             version.AddItem(module.Id, type, Details(type.ToString()), Now).IsSuccess.ShouldBeTrue();
         }
 
-        version.Submit(Author, Now).IsSuccess.ShouldBeTrue();
+        version.Submit(Author, Now, NoVideos).IsSuccess.ShouldBeTrue();
     }
 
     // ---- New version ----

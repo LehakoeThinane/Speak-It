@@ -250,15 +250,18 @@ public sealed class CourseVersion : AggregateRoot
 
     // ---- Workflow ----
 
-    /// <summary>Freezes the draft for review, if it is complete enough for learners.</summary>
-    public Result Submit(Guid userId, DateTimeOffset now)
+    /// <summary>
+    /// Freezes the draft for review, if it is complete enough for learners. <paramref name="readyVideos"/> are the
+    /// media IDs that Media reports as Ready; every video item must point at one of them.
+    /// </summary>
+    public Result Submit(Guid userId, DateTimeOffset now, IReadOnlySet<Guid> readyVideos)
     {
         if (Status != VersionStatus.Draft)
         {
             return CatalogueErrors.VersionNotDraft;
         }
 
-        var problems = FindProblems();
+        var problems = FindProblems(readyVideos);
         if (problems.Count > 0)
         {
             return CatalogueErrors.VersionIncomplete(problems);
@@ -343,7 +346,7 @@ public sealed class CourseVersion : AggregateRoot
     }
 
     /// <summary>What stops this version going to review, keyed by "version" or a module/item ID.</summary>
-    public IReadOnlyDictionary<string, string[]> FindProblems()
+    public IReadOnlyDictionary<string, string[]> FindProblems(IReadOnlySet<Guid> readyVideos)
     {
         var problems = new Dictionary<string, string[]>();
         var modules = Modules;
@@ -367,6 +370,10 @@ public sealed class CourseVersion : AggregateRoot
                 if (item.Type == LessonItemType.Video && item.MediaId is null)
                 {
                     codes.Add(CatalogueErrors.VideoMissing);
+                }
+                else if (item.Type == LessonItemType.Video && !readyVideos.Contains(item.MediaId!.Value))
+                {
+                    codes.Add(CatalogueErrors.VideoNotReady);
                 }
 
                 if (item.Type == LessonItemType.Reading && string.IsNullOrWhiteSpace(item.BodyMarkdown))
@@ -408,6 +415,14 @@ public sealed class CourseVersion : AggregateRoot
         Touch(now);
         return Result.Success();
     }
+
+    /// <summary>The media IDs of this version's video items, to ask Media which are ready.</summary>
+    public IReadOnlyCollection<Guid> VideoMediaIds() =>
+        _modules.SelectMany(m => m.Items)
+            .Where(i => i.Type == LessonItemType.Video && i.MediaId is not null)
+            .Select(i => i.MediaId!.Value)
+            .Distinct()
+            .ToList();
 
     private CourseModule? FindModule(Guid moduleId) => _modules.Find(m => m.Id == moduleId);
 
