@@ -9,8 +9,12 @@ public static class TestCatalogue
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    /// <summary>Creates a course with one reading, submits and publishes it.</summary>
-    public static async Task<(Guid CourseId, Guid VersionId)> PublishedCourseAsync(ApiClient admin, string title = "Everyday English")
+    /// <summary>
+    /// Creates a course with one open reading (and, if asked, a second reading that opens after 7 days), submits and
+    /// publishes it.
+    /// </summary>
+    public static async Task<(Guid CourseId, Guid VersionId)> PublishedCourseAsync(
+        ApiClient admin, string title = "Everyday English", bool withLockedItem = false)
     {
         var (courseId, draft) = await DraftCourseAsync(admin, title);
         var v = await GetAsync(admin, draft);
@@ -22,6 +26,16 @@ public static class TestCatalogue
             dueOffsetDays = (int?)null, unlockRule = new { kind = "Always", days = (int?)null }, mediaId = (Guid?)null,
             bodyMarkdown = "Some text",
         }, v);
+        if (withLockedItem)
+        {
+            v = await OkAsync(admin, HttpMethod.Post, $"{Version(draft)}/modules/{moduleId}/items", new
+            {
+                type = "Reading", title = "Later", isGraded = false, isFreePreview = false, estimatedMinutes = 5,
+                dueOffsetDays = (int?)10, unlockRule = new { kind = "AfterDays", days = (int?)7 }, mediaId = (Guid?)null,
+                bodyMarkdown = "Later text",
+            }, v);
+        }
+
         v = await OkAsync(admin, HttpMethod.Post, $"{Version(draft)}/submit", null, v);
         await OkAsync(admin, HttpMethod.Post, $"{Version(draft)}/publish", null, v);
         return (courseId, draft);
