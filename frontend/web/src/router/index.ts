@@ -74,6 +74,32 @@ export function createAppRouter(queryClient: QueryClient): Router {
         props: true,
       },
       {
+        path: '/courses',
+        name: 'catalogue',
+        component: () => import('@/pages/learn/CataloguePage.vue'),
+        meta: { titleKey: 'pages.catalogue.title', requiresAuth: true },
+      },
+      {
+        path: '/courses/:courseId',
+        name: 'course',
+        component: () => import('@/pages/learn/CourseDetailPage.vue'),
+        meta: { titleKey: 'pages.course.title', requiresAuth: true },
+        props: true,
+      },
+      {
+        path: '/learn',
+        name: 'my-learning',
+        component: () => import('@/pages/learn/MyLearningPage.vue'),
+        meta: { titleKey: 'pages.myLearning.title', requiresAuth: true },
+      },
+      {
+        path: '/learn/:enrolmentId/:itemId?',
+        name: 'lesson',
+        component: () => import('@/pages/learn/LessonPage.vue'),
+        meta: { titleKey: 'pages.lesson.title', requiresAuth: true },
+        props: true,
+      },
+      {
         path: '/admin/courses',
         name: 'admin-courses',
         component: () => import('@/pages/admin/CoursesPage.vue'),

@@ -1,0 +1,36 @@
+import { computed } from 'vue'
+import type { useI18n } from 'vue-i18n'
+
+import { useSession } from '@/api/session'
+
+/** Track colour classes, written out in full so Tailwind keeps them. */
+const TRACK_FILL: Record<string, string> = {
+  kids: 'bg-track-kids',
+  teens: 'bg-track-teens',
+  adults: 'bg-track-adults',
+}
+
+type Translate = ReturnType<typeof useI18n>['t']
+
+/** "About 45 minutes" or "About 2 h 30 min". */
+export function studyTime(t: Translate, minutes: number): string {
+  if (minutes < 60) return t('pages.catalogue.aboutMinutes', minutes)
+  return t('pages.catalogue.aboutHours', { hours: Math.floor(minutes / 60), minutes: minutes % 60 })
+}
+
+export const trackFill = (code: string): string => TRACK_FILL[code] ?? 'bg-primary'
+
+/** Who is looking: the account holder (adult or guardian) may start trials; a child can only learn. */
+export function useLearnerRole() {
+  const session = useSession()
+  const me = computed(() => session.data.value ?? null)
+  const isHolder = computed(() => me.value?.user.kind === 'Holder')
+  const isGuardian = computed(() => me.value?.account?.type === 'Guardian')
+  const learners = computed(() => me.value?.learners ?? [])
+
+  function learnerName(learnerId: string): string {
+    return learners.value.find((l) => l.id === learnerId)?.displayName ?? ''
+  }
+
+  return { me, isHolder, isGuardian, learners, learnerName }
+}

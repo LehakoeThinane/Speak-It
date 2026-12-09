@@ -14,6 +14,8 @@ const session = useSession()
 const queryClient = useQueryClient()
 const router = useRouter()
 const admin = computed(() => isAdmin(session.data.value ?? null))
+/** Learners and account holders get the learning links; staff have their own tools. */
+const learner = computed(() => !!session.data.value && session.data.value.user.kind !== 'Staff')
 
 async function signOut(): Promise<void> {
   await api.client.POST('/api/v1/auth/sign-out')
@@ -52,6 +54,20 @@ async function signOut(): Promise<void> {
           {{ $t('preferences.largerText') }}
         </button>
 
+        <template v-if="learner">
+          <RouterLink
+            :to="{ name: 'catalogue' }"
+            class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium underline hover:bg-white/10"
+          >
+            {{ $t('app.courses') }}
+          </RouterLink>
+          <RouterLink
+            :to="{ name: 'my-learning' }"
+            class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium underline hover:bg-white/10"
+          >
+            {{ $t('app.myLearning') }}
+          </RouterLink>
+        </template>
         <RouterLink
           v-if="admin"
           :to="{ name: 'admin-courses' }"

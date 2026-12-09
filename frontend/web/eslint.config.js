@@ -38,6 +38,7 @@ export default defineConfigWithVueTs(
             '/^errors\\./',
             '/^pages\\..+\\.title$/',
             '/^pages\\.admin\\.(status|tracks|itemTypes|unlock|upload\\.status|review\\.done)\\./',
+            '/^pages\\.lesson\\.lockReasons\\./',
           ],
         },
       ],

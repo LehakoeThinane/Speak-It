@@ -7,7 +7,9 @@
     "signOut": "Sign out",
     "signIn": "Sign in",
     "register": "Create an account",
-    "adminCourses": "Courses"
+    "adminCourses": "Courses",
+    "courses": "Courses",
+    "myLearning": "My learning"
   },
   "designSystem": {
     "title": "Design system",
@@ -175,7 +177,7 @@
       "title": "Your dashboard",
       "welcome": "Welcome, {name}",
       "yourCourses": "Your courses",
-      "noCourses": "You haven't started a course yet. Courses are coming soon.",
+      "noCourses": "You haven't started a course yet. Find one you like and try it free for 14 days.",
       "children": "Your children",
       "noChildren": "You haven't added a child yet.",
       "addChild": "Add a child",
@@ -183,7 +185,10 @@
       "setPin": "Set a new PIN for {name}",
       "staff": "Build and publish courses here. More staff tools will come later.",
       "staffHeading": "Staff tools",
-      "manageCourses": "Manage courses"
+      "manageCourses": "Manage courses",
+      "browseCourses": "Browse courses",
+      "childrenCourses": "Your children's courses",
+      "seeAll": "See all learning"
     },
     "addChild": {
       "title": "Add a child",
@@ -409,6 +414,80 @@
         "noVideo": "No video yet.",
         "playbackLater": "Learners will watch the video here."
       }
+    },
+    "catalogue": {
+      "title": "Courses",
+      "heading": "Find a course",
+      "intro": "Practical English for everyday life, from your first words to confident conversations. Try any course free for 14 days.",
+      "filter": "Filter by track",
+      "allTracks": "All",
+      "listLabel": "Courses",
+      "emptyTitle": "No courses yet",
+      "emptyBody": "New courses are on the way. Please check back soon.",
+      "level": "Level {level}",
+      "weeks": "{count} week | {count} weeks",
+      "lessons": "{count} lesson | {count} lessons",
+      "aboutMinutes": "About {count} minute | About {count} minutes",
+      "aboutHours": "About {hours} h {minutes} min"
+    },
+    "course": {
+      "title": "Course",
+      "outline": "What's in the course",
+      "freePreview": "Free preview",
+      "startTrial": "Start 14-day free trial",
+      "startTrialFor": "Start free trial",
+      "trialNote": "No card needed. Each account gets one free trial.",
+      "chooseLearner": "Who is this trial for?",
+      "chooseLearnerLegend": "Choose a child",
+      "continue": "Continue learning",
+      "continueFor": "Continue as {name}",
+      "addChildFirst": "Add a child to your account first, then start their free trial.",
+      "askGuardian": "Ask your parent or guardian to start this course for you.",
+      "started": "Your free trial has started. Enjoy the course!"
+    },
+    "myLearning": {
+      "title": "My learning",
+      "heading": "My learning",
+      "intro": "Pick up where you left off.",
+      "introGuardian": "Your children's courses, all in one place.",
+      "browse": "Browse courses",
+      "emptyTitle": "Nothing here yet",
+      "emptyBody": "Start a free trial on any course and it will appear here.",
+      "forLearner": "For {name}",
+      "freeTrial": "Free trial",
+      "ended": "Trial ended",
+      "daysLeft": "Last day of your free trial | {count} day left in your free trial | {count} days left in your free trial",
+      "endedNote": "Your progress is kept.",
+      "progress": "{done} of {total} lessons done",
+      "start": "Start learning",
+      "continue": "Continue",
+      "review": "View course"
+    },
+    "lesson": {
+      "title": "Lesson",
+      "outline": "Course outline",
+      "weekShort": "Week {week}",
+      "weekHeading": "Week {week}: {title}",
+      "suggestedBy": "Suggested to finish by {date}",
+      "locked": "This lesson isn't open yet",
+      "lockReasons": {
+        "NotYet": "It opens on {date}.",
+        "PreviousNotCompleted": "Finish the lesson before it first.",
+        "AccessEnded": "Your free trial has ended.",
+        "NotEnrolled": "Start the course to open this lesson.",
+        "None": ""
+      },
+      "lockedShort": "Locked",
+      "doneShort": "Done",
+      "done": "Lesson done",
+      "markDone": "Mark as done",
+      "markDoneNext": "Mark as done and continue",
+      "previous": "Previous lesson",
+      "next": "Next lesson",
+      "videoSoon": "The video player is being connected and will be ready in the next update.",
+      "activitySoon": "{type} activities arrive in a later update. You can mark this one as done for now.",
+      "accessEnded": "Your free trial has ended. You can still see the outline, and your progress is kept.",
+      "demoNote": "Progress is saved on this device for now."
     }
   },
   "errors": {
@@ -521,6 +600,18 @@
       "title_required": "Enter a title.",
       "title_too_long": "Use 200 characters or fewer.",
       "video_not_found": "We couldn't find that video."
+    },
+    "enrolment": {
+      "holder_only": "Only the account holder can start a free trial.",
+      "learner_not_found": "We couldn't find that learner on your account.",
+      "course_not_available": "This course isn't open yet.",
+      "already_enrolled": "This learner is already on this course.",
+      "trial_used": "Your account has already used its free trial.",
+      "not_found": "We couldn't find that course in your learning.",
+      "item_not_found": "That lesson isn't part of this course.",
+      "item_locked": "This lesson isn't open yet.",
+      "learner_required": "Choose who the trial is for.",
+      "course_required": "Choose a course."
     }
   }
 }
