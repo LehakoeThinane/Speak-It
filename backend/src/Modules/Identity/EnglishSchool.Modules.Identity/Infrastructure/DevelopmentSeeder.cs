@@ -52,8 +52,20 @@ internal sealed partial class DevelopmentSeeder(
 
         await using var scope = scopeFactory.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var keys = (IUserAuthenticatorKeyStore<ApplicationUser>)scope.ServiceProvider.GetRequiredService<IUserStore<ApplicationUser>>();
         if (await users.FindByEmailAsync(AdminEmail) is not null)
         {
+            // Databases seeded before staff two-factor existed: bring the two seeded staff up to date.
+            foreach (var email in new[] { AdminEmail, TutorEmail })
+            {
+                if (await users.FindByEmailAsync(email) is { TwoFactorEnabled: false } existing)
+                {
+                    await keys.SetAuthenticatorKeyAsync(existing, StaffAuthenticatorKey, cancellationToken);
+                    existing.TwoFactorEnabled = true;
+                    await users.UpdateAsync(existing);
+                }
+            }
+
             return;
         }
 
@@ -64,7 +76,6 @@ internal sealed partial class DevelopmentSeeder(
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
-        var keys = (IUserAuthenticatorKeyStore<ApplicationUser>)scope.ServiceProvider.GetRequiredService<IUserStore<ApplicationUser>>();
         foreach (var (email, role) in new[] { (AdminEmail, Roles.Admin), (TutorEmail, Roles.Tutor) })
         {
             var staff = EmailUser(email, UserKind.Staff, now);
