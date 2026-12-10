@@ -22,7 +22,7 @@ public sealed class EmailOptions
     public string FromAddress { get; set; } = "no-reply@englishschool.local";
 
     [Required]
-    public string FromName { get; set; } = "EnglishSchool";
+    public string FromName { get; set; } = "Speak-It";
 
     /// <summary>Base URL of the web app, used to build links in emails (no trailing slash).</summary>
     [Required]

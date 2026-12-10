@@ -88,6 +88,10 @@ describe('BaseAvatar', () => {
     expect(plain.text()).toBe('TG')
     expect(plain.attributes('aria-hidden')).toBe('true')
 
+    // Punctuation and symbol-only words are skipped; letters in any script count.
+    expect(mount(BaseAvatar, { props: { name: 'Thandi (demo adult)' } }).text()).toBe('TD')
+    expect(mount(BaseAvatar, { props: { name: '- علي حسن' } }).text()).toBe('عح')
+
     const labelled = mount(BaseAvatar, { props: { name: 'Lerato', labelled: true } })
     expect(labelled.attributes('role')).toBe('img')
     expect(labelled.attributes('aria-label')).toBe('Lerato')

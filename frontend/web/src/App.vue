@@ -23,7 +23,7 @@ const session = useSession()
     <main
       id="main"
       tabindex="-1"
-      class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8"
+      class="mx-auto w-full max-w-[110rem] flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
       :class="session.data.value && 'pb-28 md:pb-8'"
     >
       <RouterView />

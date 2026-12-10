@@ -96,7 +96,7 @@ const name = computed(() => {
           {{ recent.length > 0 ? $t('pages.dashboard.seeAll') : $t('pages.dashboard.browseCourses') }}
         </RouterLink>
       </div>
-      <ul v-if="recent.length > 0" class="grid gap-4 sm:grid-cols-2">
+      <ul v-if="recent.length > 0" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <li v-for="enrolment in recent" :key="enrolment.id">
           <EnrolmentCard
             :enrolment="enrolment"

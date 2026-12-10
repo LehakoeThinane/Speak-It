@@ -49,8 +49,11 @@ const displayName = () => (me.value ? displayNameOf(me.value) : '')
 
 <template>
   <header class="glass-strong sticky top-0 z-30 border-b border-border/60 pt-[env(safe-area-inset-top)]">
-    <nav :aria-label="t('app.mainNavigation')" class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2">
-      <RouterLink to="/" class="flex min-h-11 items-center gap-2 text-lg font-bold tracking-tight text-text">
+    <nav :aria-label="t('app.mainNavigation')" class="mx-auto flex max-w-[110rem] items-center gap-4 px-4 py-2 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-8">
+      <RouterLink
+        to="/"
+        class="flex min-h-11 items-center gap-2 justify-self-start text-lg font-bold tracking-tight text-text"
+      >
         <span
           class="grid size-9 place-items-center rounded-lg bg-primary text-on-primary shadow-glow-primary"
           aria-hidden="true"
@@ -61,7 +64,7 @@ const displayName = () => (me.value ? displayNameOf(me.value) : '')
         <span :class="!me && 'max-sm:sr-only'">{{ t('app.name') }}</span>
       </RouterLink>
 
-      <ul v-if="items.length" class="ms-4 hidden items-center gap-1 md:flex">
+      <ul v-if="items.length" class="hidden items-center justify-center gap-1 md:flex">
         <li v-for="item in items" :key="item.key">
           <RouterLink
             :to="item.to"
@@ -74,7 +77,7 @@ const displayName = () => (me.value ? displayNameOf(me.value) : '')
         </li>
       </ul>
 
-      <div class="ms-auto flex items-center gap-2">
+      <div class="ms-auto flex items-center gap-2 md:col-start-3 md:justify-self-end">
         <div v-if="me" ref="menuRoot" class="relative hidden md:block">
           <button
             ref="menuButton"

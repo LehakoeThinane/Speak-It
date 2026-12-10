@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "EnglishSchool",
-    "titleWithPage": "{page} · EnglishSchool",
+    "name": "Speak-It",
+    "titleWithPage": "{page} · Speak-It",
     "skipToContent": "Skip to main content",
     "mainNavigation": "Main navigation",
     "signOut": "Sign out",

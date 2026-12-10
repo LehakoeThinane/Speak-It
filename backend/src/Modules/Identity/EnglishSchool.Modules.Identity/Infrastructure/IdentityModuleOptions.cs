@@ -18,5 +18,5 @@ public sealed class IdentityModuleOptions
     /// <summary>Shown as the account's issuer in authenticator apps (the product name lives in config, not code).</summary>
     [Required]
     [MaxLength(50)]
-    public string AuthenticatorIssuer { get; set; } = "EnglishSchool";
+    public string AuthenticatorIssuer { get; set; } = "Speak-It";
 }
