@@ -150,7 +150,12 @@ async function finish(): Promise<void> {
       }}</BaseButton>
 
       <p v-if="isStaff" class="text-sm text-muted">{{ $t('pages.twoFactorSetup.staffKeep') }}</p>
-      <form v-else class="flex flex-col gap-4 border-t border-border pt-5" novalidate @submit.prevent="disable">
+      <form
+        v-else
+        class="flex flex-col gap-4 border-t border-border pt-5"
+        novalidate
+        @submit.prevent="disable"
+      >
         <h2 class="text-lg font-semibold">{{ $t('pages.twoFactorSetup.offTitle') }}</h2>
         <p class="text-muted">{{ $t('pages.twoFactorSetup.offBody') }}</p>
         <FormField
@@ -171,7 +176,9 @@ async function finish(): Promise<void> {
           >{{ $t('pages.twoFactorSetup.offSubmit') }}</BaseButton
         >
       </form>
-      <BaseButton v-if="isStaff" class="self-start" @click="finish">{{ $t('pages.twoFactorSetup.continue') }}</BaseButton>
+      <BaseButton v-if="isStaff" class="self-start" @click="finish">{{
+        $t('pages.twoFactorSetup.continue')
+      }}</BaseButton>
     </BaseCard>
 
     <BaseCard v-else class="flex flex-col gap-5">

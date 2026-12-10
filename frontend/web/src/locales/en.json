@@ -551,7 +551,6 @@
       "videoSoon": "The video player is being connected and will be ready in the next update.",
       "activitySoon": "{type} activities arrive in a later update. You can mark this one as done for now.",
       "accessEnded": "Your free trial has ended. You can still see the outline, and your progress is kept.",
-      "demoNote": "Progress is saved on this device for now.",
       "position": "Lesson {n} of {total}",
       "celebrate": {
         "lesson": "Well done! Lesson complete.",
@@ -563,7 +562,8 @@
         "findNext": "Find your next course"
       },
       "previousShort": "Back",
-      "markDoneNextShort": "Done, next"
+      "markDoneNextShort": "Done, next",
+      "saveFailed": "We couldn't save that. Check your connection and try again."
     }
   },
   "errors": {

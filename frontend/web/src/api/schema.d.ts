@@ -821,6 +821,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learning/enrolments/{enrolmentId}/items/{itemId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a lesson item as done (repeats change nothing) */
+        post: operations["CompleteLessonItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1043,7 +1060,7 @@ export interface components {
         };
         /**
          * @description An enrolment as its account sees it. string EnrolmentDto.Status is "Trial" or "Ended"; bool EnrolmentDto.HasAccess is
-         *     worked out at the time of the request.
+         *     worked out at the time of the request. int EnrolmentDto.LessonsDone of int EnrolmentDto.LessonCount come from Learning.
          */
         EnrolmentDto: {
             /** Format: uuid */
@@ -1065,6 +1082,10 @@ export interface components {
             /** Format: date-time */
             endedAt: null | string;
             hasAccess: boolean;
+            /** Format: int32 */
+            lessonsDone: number | string;
+            /** Format: int32 */
+            lessonCount: number | string;
         };
         /** @description The learner's course outline with what they may open now (D4). Lesson content is fetched per item. */
         EnrolmentOutline: {
@@ -1247,7 +1268,10 @@ export interface components {
         OrderRequest: {
             ids: string[];
         };
-        /** @description string OutlineEntry.Access is Open, Preview or Locked; string OutlineEntry.LockReason says why. */
+        /**
+         * @description string OutlineEntry.Access is Open, Preview or Locked; string OutlineEntry.LockReason says why. bool OutlineEntry.Completed
+         *             is the learner's progress (Learning).
+         */
         OutlineEntry: {
             /** Format: uuid */
             id: string;
@@ -1262,6 +1286,7 @@ export interface components {
             opensAt: null | string;
             /** Format: date-time */
             dueAt: null | string;
+            completed: boolean;
         };
         OutlineModule: {
             /** Format: uuid */
@@ -4115,6 +4140,54 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CompleteLessonItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrolmentId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

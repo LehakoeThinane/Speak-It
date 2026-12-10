@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * Learning a course: the outline beside the current lesson. Enrolment decides what is open (D4); locked lessons
- * say why and when they open. Readings are server-rendered and sanitised. Video playback (step 4) and real progress
- * (step 3) are placeholders for now: "Mark as done" is remembered in this browser only.
+ * say why and when they open. Readings are server-rendered and sanitised. Progress is saved on the server; completing
+ * a lesson can unlock the next one. Video playback (step 4) is still a placeholder.
  */
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -17,7 +17,7 @@ import BaseDialog from '@/components/ui/BaseDialog.vue'
 import ErrorState from '@/components/ui/ErrorState.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import SkeletonBlock from '@/components/ui/SkeletonBlock.vue'
-import { useDemoProgress } from '@/composables/useDemoProgress'
+import { useProgress } from '@/composables/useProgress'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 
 import CompletionCelebration from './CompletionCelebration.vue'
@@ -28,7 +28,7 @@ const props = defineProps<{ enrolmentId: string; itemId?: string }>()
 const { t, locale } = useI18n()
 const router = useRouter()
 const query = useEnrolmentOutline(() => props.enrolmentId)
-const progress = useDemoProgress(() => props.enrolmentId)
+const progress = useProgress(() => props.enrolmentId)
 
 const outline = computed(() => query.data.value)
 const enrolment = computed(() => outline.value?.enrolment)
@@ -81,10 +81,21 @@ const wide = useMediaQuery('(min-width: 64rem)')
 
 const celebrate = ref<'lesson' | 'course' | null>(null)
 
+const saving = ref(false)
+const saveFailed = ref(false)
+
 async function markDone(): Promise<void> {
-  if (!current.value) return
-  progress.markDone(current.value.id)
-  celebrate.value = done.value === items.value.length ? 'course' : 'lesson'
+  if (!current.value || saving.value) return
+  saving.value = true
+  saveFailed.value = false
+  const finishesCourse = done.value + 1 >= items.value.length
+  const ok = await progress.markDone(current.value.id)
+  saving.value = false
+  if (!ok) {
+    saveFailed.value = true
+    return
+  }
+  celebrate.value = finishesCourse ? 'course' : 'lesson'
   if (next.value) {
     await router.push({ name: 'lesson', params: { enrolmentId: props.enrolmentId, itemId: next.value.id } })
   }
@@ -259,7 +270,11 @@ async function markDone(): Promise<void> {
               >
                 {{ t('pages.lesson.done') }}
               </p>
-              <BaseButton v-else-if="current.access !== 'Locked' && enrolment.hasAccess" @click="markDone">
+              <BaseButton
+                v-else-if="current.access !== 'Locked' && enrolment.hasAccess"
+                :loading="saving"
+                @click="markDone"
+              >
                 {{
                   next
                     ? wide
@@ -277,7 +292,7 @@ async function markDone(): Promise<void> {
               </RouterLink>
             </footer>
           </Teleport>
-          <p class="text-xs text-muted">{{ t('pages.lesson.demoNote') }}</p>
+          <FormAlert v-if="saveFailed" role="alert">{{ t('pages.lesson.saveFailed') }}</FormAlert>
         </article>
       </div>
     </template>

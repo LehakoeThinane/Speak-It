@@ -143,6 +143,17 @@ adult/adult and learner/learner.
      - repeated requests;
      - the timer ending access.
 3. **Learning module:** progress upsert, resume position, completion rules (D6), notes (D9), `ItemCompleted`.
+   - **3a done 2026-12-10:** `learning.item_progress`, `POST /api/v1/learning/enrolments/{id}/items/{itemId}/complete`
+     (idempotent; 403 on a locked item; 404 for anyone but the learner and their account holder), `ItemCompleted` in
+     the outbox. Enrolment now evaluates "after the previous item" with real completions
+     (`ILearningModule.GetCompletedItemsAsync`) and returns `completed` per outline item and `lessonsDone` /
+     `lessonCount` per enrolment; Learning asks `IEnrolmentModule.GetItemAccessAsync` before saving. The web app's
+     on-device progress is gone.
+   - **Decision (3a):** the account holder may record progress for their child as well as the child, because a
+     parent often works through a lesson with a young child on the parent's device. Anyone else gets 404.
+   - Progress is unique per learner and item, so it survives re-enrolling on the same course version.
+   - **3b next:** notes (D9 confirmed 2026-12-10: guardians can read, not edit, their children's notes). The video
+     resume position waits for the player (step 4).
    Integration tests for:
    - "can't save progress on a locked item";
    - completion never going backwards;

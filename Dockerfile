@@ -28,6 +28,8 @@ COPY backend/src/Modules/Media/EnglishSchool.Modules.Media/EnglishSchool.Modules
 COPY backend/src/Modules/Media/EnglishSchool.Modules.Media.Contracts/EnglishSchool.Modules.Media.Contracts.csproj backend/src/Modules/Media/EnglishSchool.Modules.Media.Contracts/
 COPY backend/src/Modules/Enrolment/EnglishSchool.Modules.Enrolment/EnglishSchool.Modules.Enrolment.csproj backend/src/Modules/Enrolment/EnglishSchool.Modules.Enrolment/
 COPY backend/src/Modules/Enrolment/EnglishSchool.Modules.Enrolment.Contracts/EnglishSchool.Modules.Enrolment.Contracts.csproj backend/src/Modules/Enrolment/EnglishSchool.Modules.Enrolment.Contracts/
+COPY backend/src/Modules/Learning/EnglishSchool.Modules.Learning/EnglishSchool.Modules.Learning.csproj backend/src/Modules/Learning/EnglishSchool.Modules.Learning/
+COPY backend/src/Modules/Learning/EnglishSchool.Modules.Learning.Contracts/EnglishSchool.Modules.Learning.Contracts.csproj backend/src/Modules/Learning/EnglishSchool.Modules.Learning.Contracts/
 COPY backend/src/Modules/Notifications/EnglishSchool.Modules.Notifications/EnglishSchool.Modules.Notifications.csproj backend/src/Modules/Notifications/EnglishSchool.Modules.Notifications/
 COPY backend/src/Modules/Notifications/EnglishSchool.Modules.Notifications.Contracts/EnglishSchool.Modules.Notifications.Contracts.csproj backend/src/Modules/Notifications/EnglishSchool.Modules.Notifications.Contracts/
 COPY backend/src/Host/EnglishSchool.Api/EnglishSchool.Api.csproj backend/src/Host/EnglishSchool.Api/

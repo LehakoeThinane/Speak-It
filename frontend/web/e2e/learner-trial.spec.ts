@@ -65,7 +65,8 @@ async function publishCourse(request: APIRequestContext, title: string): Promise
 /**
  * The Stage 3 learner journey (pulled forward for the demo): a guardian registers, adds a child, finds a course,
  * starts the free trial for the child, opens the first lesson, marks it done, meets a locked lesson, and sees the
- * course on "My learning".
+ * course on "My learning". Then the child signs in on a fresh browser and sees the same progress, which proves it
+ * is saved on the server, not in the browser.
  */
 test('a guardian starts a free trial for their child and the child course is ready to learn', async ({
   browser,
@@ -104,7 +105,8 @@ test('a guardian starts a free trial for their child and the child course is rea
   await page.getByRole('link', { name: 'Add a child' }).first().click()
   await page.getByLabel("Child's first name").fill('Lerato')
   await page.getByLabel('Year of birth').fill(String(new Date().getFullYear() - 8))
-  await page.getByLabel('Username').fill(`lerato${Date.now()}`.slice(0, 20))
+  const username = `lerato${Date.now()}`.slice(0, 20)
+  await page.getByLabel('Username').fill(username)
   await page.getByLabel('PIN', { exact: true }).fill('482915')
   await page.getByLabel('Type the PIN again').fill('482915')
   await page.getByRole('button', { name: 'Add child' }).click()
@@ -154,4 +156,16 @@ test('a guardian starts a free trial for their child and the child course is rea
   await expect(page.getByText('For Lerato')).toBeVisible()
   await expect(page.getByRole('heading', { name: title })).toBeVisible()
   await expect(page.getByRole('progressbar', { name: '1 of 2 lessons done' })).toBeVisible()
+
+  // The child, on another browser with nothing stored, sees the same progress.
+  const child = await (await browser.newContext()).newPage()
+  await child.goto('/sign-in')
+  await child.getByRole('tab', { name: "I'm a child" }).click()
+  await child.getByLabel('Username').fill(username)
+  await child.getByLabel('PIN').fill('482915')
+  await child.getByRole('button', { name: 'Sign in' }).click()
+  await expect(child).toHaveURL(/\/dashboard$/)
+  await child.goto('/learn')
+  await expect(child.getByRole('heading', { name: title })).toBeVisible()
+  await expect(child.getByRole('progressbar', { name: '1 of 2 lessons done' })).toBeVisible()
 })
