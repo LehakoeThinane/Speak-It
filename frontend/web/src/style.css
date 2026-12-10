@@ -9,6 +9,80 @@ html {
   color: var(--es-text);
 }
 
+/*
+ * The page background: three soft colour pools in the brand colours, fixed behind everything (pure CSS, no
+ * images). Glass panels let a little of it show through. Turned off for reduced transparency and forced colours.
+ */
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(40rem 32rem at 8% -6%, rgb(from var(--es-aurora-1) r g b / var(--es-aurora-1-alpha)), transparent 70%),
+    radial-gradient(36rem 30rem at 100% 10%, rgb(from var(--es-aurora-2) r g b / var(--es-aurora-2-alpha)), transparent 70%),
+    radial-gradient(44rem 34rem at 50% 110%, rgb(from var(--es-aurora-3) r g b / var(--es-aurora-3-alpha)), transparent 70%),
+    var(--es-bg);
+  background-attachment: fixed;
+}
+
+@layer components {
+  /*
+   * Frosted glass. The fill is mostly opaque so text keeps WCAG AA contrast whatever is behind it (tokens.spec.ts);
+   * the blur is light because heavy blur is slow on low-end phones.
+   */
+  .glass,
+  .glass-strong {
+    /* Solid first: browsers without relative colour syntax keep this instead of a transparent panel. */
+    background-color: var(--es-surface);
+    background-color: rgb(from var(--es-glass) r g b / var(--es-glass-alpha));
+    border: 1px solid var(--es-glass-line);
+    box-shadow: var(--shadow-glass);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+  }
+  .glass-strong {
+    background-color: var(--es-surface);
+    background-color: rgb(from var(--es-glass) r g b / var(--es-glass-strong-alpha));
+  }
+
+  /* Lifts and glows on hover and keyboard focus: cards and other large targets. */
+  .glow-hover {
+    transition:
+      transform 180ms var(--ease-out),
+      box-shadow 180ms var(--ease-out);
+  }
+  .glow-hover:hover,
+  .glow-hover:focus-within {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-glass), var(--shadow-glow-primary);
+  }
+}
+
+/* No blur support, or the user asked for less transparency: solid panels and a plain background. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong {
+    background-color: var(--es-surface);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body {
+    background: var(--es-bg);
+  }
+  .glass,
+  .glass-strong {
+    background-color: var(--es-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .glass,
+  .glass-strong {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: CanvasText;
+  }
+}
+
 /* Larger-text setting (stores/preferences.ts): every rem-based size scales with the root font size. */
 html.text-large {
   font-size: 125%;

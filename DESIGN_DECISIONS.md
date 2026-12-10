@@ -64,3 +64,24 @@ design brief is `docs/ui-design-brief.md`.
 - **DataTable only renders and reports.** Sorting, filtering and paging run on the server, so the table emits
   sort and selection changes (`aria-sort` on headers, a live "n selected" bar for bulk actions) and the page
   decides what to fetch. Cells can be customised by slot; narrow screens scroll the table sideways.
+
+## 2026-12-10 — UI-G step 1: glass, glow and themes (foundations)
+
+The owner asked for glassmorphism, glowing shadows, better responsiveness and friendlier UX. Decisions (theme: light
+and dark; phones: bottom tab bar; glass on learner pages, solid panels on dense admin screens):
+
+- **Glass is mostly opaque.** Panels are 80% (light) or 62% (dark) fill with a light blur, so text keeps WCAG AA
+  whatever shows through. `tokens.spec.ts` now blends the glass over the worst point of the background (all colour
+  pools overlapping) and checks every text colour; it caught amber and green at 4.4:1 on 72% glass, so the light
+  glass went to 80% rather than darkening the brand colours.
+- **Background:** three soft pools of the brand colours, pure CSS radial gradients (no images, nothing to download).
+- **Glows replace the "two shadow levels" rule** from the brief: `--shadow-glass` for depth, and coloured halos
+  (`--shadow-glow-primary`, `-accent`, `-success`) for hover, focus and calls to action. Dark mode keeps glows
+  (they read better there) instead of swapping shadows for borders.
+- **Fallbacks:** solid panels when the browser can't blur, when the user asks for reduced transparency, or when
+  relative colour syntax is missing; system colours and no blur in forced-colours (high-contrast) mode. Reduced
+  motion already turns animations off.
+- **Light blur (14 px)** because heavy backdrop blur is slow on low-end phones, which many learners use.
+- **Dark mode ships.** The theme follows the device by default, with System / Light / Dark saved per device. A tiny
+  same-origin `theme-init.js` applies it before the page draws, so dark mode never flashes white (an inline script
+  would break the Content-Security-Policy).
