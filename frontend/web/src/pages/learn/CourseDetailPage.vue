@@ -4,7 +4,7 @@
  * here (Stage 3 D1/D2); guardians choose which child it is for. Learners already on the course go straight in.
  */
 import { useQueryClient } from '@tanstack/vue-query'
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
 
@@ -44,6 +44,21 @@ const available = computed(() => learners.value.filter((l) => !current.value.som
 const learnerOptions = computed<RadioOption<string>[]>(() =>
   available.value.map((l) => ({ value: l.id, label: l.displayName })),
 )
+
+/**
+ * On phones the start button scrolls away with the course summary; once it is out of view a copy sits above the tab
+ * bar, so starting is always one tap away. Wider screens show the summary beside the button, so they skip it.
+ */
+const actions = ref<HTMLElement | null>(null)
+const actionsInView = ref(true)
+let observer: IntersectionObserver | undefined
+watch(actions, (el) => {
+  observer?.disconnect()
+  if (!el || typeof IntersectionObserver === 'undefined') return
+  observer = new IntersectionObserver(([entry]) => (actionsInView.value = entry?.isIntersecting ?? true))
+  observer.observe(el)
+})
+onBeforeUnmount(() => observer?.disconnect())
 
 const choosing = ref(false)
 const chosen = ref('')
@@ -93,7 +108,7 @@ async function begin(learnerId: string): Promise<void> {
     <SkeletonBlock v-else-if="!detail || !course" class="h-96" />
 
     <template v-else>
-      <section class="overflow-hidden rounded-lg border border-border bg-surface shadow-card dark:shadow-none">
+      <section class="glass overflow-hidden rounded-3xl">
         <div :class="['h-2', trackFill(course.trackCode)]" aria-hidden="true" />
         <div class="grid gap-6 p-6 md:grid-cols-[1fr_auto] md:items-start">
           <div class="flex flex-col gap-3">
@@ -110,12 +125,12 @@ async function begin(learnerId: string): Promise<void> {
             </ul>
           </div>
 
-          <div class="flex flex-col gap-3 md:w-72">
+          <div ref="actions" class="flex flex-col gap-3 md:w-72">
             <RouterLink
               v-for="enrolment in current"
               :key="enrolment.id"
               :to="{ name: 'lesson', params: { enrolmentId: enrolment.id } }"
-              class="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 font-semibold text-on-primary hover:bg-primary-hover"
+              class="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 font-semibold text-on-primary shadow-glow-primary hover:bg-primary-hover"
             >
               {{
                 isGuardian
@@ -147,7 +162,7 @@ async function begin(learnerId: string): Promise<void> {
 
       <section aria-labelledby="outline-heading" class="flex flex-col gap-4">
         <h2 id="outline-heading" class="text-xl font-semibold">{{ t('pages.course.outline') }}</h2>
-        <BaseCard v-for="module in detail.modules" :key="module.id" as="article">
+        <BaseCard v-for="module in detail.modules" :key="module.id" as="article" glass>
           <h3 class="mb-3 font-semibold">
             {{ t('pages.lesson.weekHeading', { week: Number(module.week), title: module.title }) }}
           </h3>
@@ -164,6 +179,23 @@ async function begin(learnerId: string): Promise<void> {
         </BaseCard>
       </section>
     </template>
+
+    <Transition
+      enter-from-class="translate-y-full opacity-0"
+      leave-to-class="translate-y-full opacity-0"
+      enter-active-class="transition duration-200 motion-reduce:transition-none"
+      leave-active-class="transition duration-150 motion-reduce:transition-none"
+    >
+      <div
+        v-if="course && isHolder && available.length > 0 && !actionsInView"
+        class="glass-strong above-tabbar fixed inset-x-0 z-20 flex items-center gap-3 rounded-t-2xl px-4 py-3 md:hidden"
+      >
+        <p class="min-w-0 flex-1 truncate font-semibold">{{ course.title }}</p>
+        <BaseButton variant="accent" :loading="starting && !choosing" @click="onStart">
+          {{ t('pages.course.startTrialShort') }}
+        </BaseButton>
+      </div>
+    </Transition>
 
     <BaseDialog v-model:open="choosing" :title="t('pages.course.chooseLearner')">
       <form id="choose-learner" class="flex flex-col gap-4" @submit.prevent="begin(chosen)">

@@ -14,7 +14,12 @@ const props = withDefaults(
 )
 
 const percent = computed(() => Math.round((Math.min(Math.max(props.value, 0), props.max) / props.max) * 100))
-const fills = { primary: 'bg-primary', warm: 'bg-warm-fill', success: 'bg-success' } as const
+/** The fill glows a little in its own colour, so progress reads as "lit". */
+const fills = {
+  primary: 'bg-primary shadow-[0_0_10px_var(--es-primary)]',
+  warm: 'bg-warm-fill shadow-[0_0_10px_var(--es-warm-fill)]',
+  success: 'bg-success shadow-glow-success',
+} as const
 </script>
 
 <template>
@@ -34,7 +39,7 @@ const fills = { primary: 'bg-primary', warm: 'bg-warm-fill', success: 'bg-succes
       class="h-2.5 overflow-hidden rounded-full bg-surface-muted ring-1 ring-border ring-inset"
     >
       <div
-        :class="[fills[tone], 'h-full rounded-full transition-[width] duration-150']"
+        :class="[fills[tone], 'h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none']"
         :style="{ width: `${percent}%` }"
       />
     </div>

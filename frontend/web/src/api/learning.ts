@@ -117,8 +117,17 @@ export async function startTrial(
 }
 
 /** Whole days left before a moment, rounded up (0 once it has passed). */
+const DAY_MS = 86_400_000
+/** How far the device clock may be behind the server before the count rounds up a day. */
+const CLOCK_SKEW_MS = 3_600_000
+
+/**
+ * Whole days of access left, rounded up, so the last day still says "1 day left". A device clock that runs a little
+ * behind the server must not turn a fresh 14-day trial into "15 days left", so up to an hour of skew is absorbed.
+ */
 export function daysLeft(until: string | null | undefined, now: Date = new Date()): number {
   if (!until) return 0
   const ms = new Date(until).getTime() - now.getTime()
-  return ms <= 0 ? 0 : Math.ceil(ms / 86_400_000)
+  if (ms <= 0) return 0
+  return Math.max(1, Math.ceil((ms - CLOCK_SKEW_MS) / DAY_MS))
 }

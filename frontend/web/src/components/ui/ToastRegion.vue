@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * Renders the toasts from useToast in a live region placed once in App.vue. Polite for success and info,
- * assertive for errors; errors stay until dismissed.
+ * assertive for errors; errors stay until dismissed. Phones show them under the header, clear of the tab bar and the
+ * lesson action bar at the bottom; wider screens use the bottom end corner.
  */
 import { computed } from 'vue'
 
@@ -18,21 +19,33 @@ const groups = computed(() => [
   { list: polite.value, live: 'polite' as const },
 ])
 
-const tones = { success: 'border-s-success', info: 'border-s-info', error: 'border-s-danger' } as const
+const tones = {
+  success: 'border-s-success shadow-glow-success',
+  info: 'border-s-info',
+  error: 'border-s-danger',
+} as const
 </script>
 
 <template>
   <div
-    class="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-center gap-2 p-4 sm:items-end"
+    class="pointer-events-none fixed inset-x-0 top-[calc(3.75rem+env(safe-area-inset-top))] z-50 flex flex-col items-center gap-2 p-3 sm:top-auto sm:bottom-0 sm:items-end sm:p-4"
   >
     <template v-for="group in groups" :key="group.live">
-      <ul :aria-live="group.live" class="flex w-full max-w-sm flex-col gap-2">
+      <TransitionGroup
+        tag="ul"
+        :aria-live="group.live"
+        class="flex w-full max-w-sm flex-col gap-2"
+        enter-from-class="opacity-0 max-sm:-translate-y-2 sm:translate-y-2"
+        leave-to-class="opacity-0"
+        enter-active-class="transition duration-200 ease-out motion-reduce:transition-none"
+        leave-active-class="transition duration-150 motion-reduce:transition-none"
+      >
         <li
           v-for="toast in group.list"
           :key="toast.id"
           :class="[
             tones[toast.tone],
-            'pointer-events-auto flex items-center gap-3 rounded-md border border-s-4 border-border bg-surface py-2 ps-4 pe-1 text-text shadow-overlay',
+            'glass-strong pointer-events-auto flex items-center gap-3 rounded-xl border-s-4 py-2 ps-4 pe-1 text-text',
           ]"
         >
           <p class="flex-1">{{ toast.message }}</p>
@@ -44,7 +57,7 @@ const tones = { success: 'border-s-success', info: 'border-s-info', error: 'bord
             </svg>
           </IconButton>
         </li>
-      </ul>
+      </TransitionGroup>
     </template>
   </div>
 </template>

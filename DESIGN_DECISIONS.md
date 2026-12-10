@@ -96,3 +96,55 @@ and dark; phones: bottom tab bar; glass on learner pages, solid panels on dense 
 - **Account panel**: name, theme (Auto / Light / Dark radios), larger text switch, sign out. One component for both.
 - **Guardian check**: "is a guardian" means `user.kind === 'Holder'` *and* a guardian account. A child's account is
   their guardian's, so the account type alone showed children the guardian dashboard and their username.
+
+## UI-G step 3 — components (2026-12-10)
+
+- **Cards**: solid by default (admin). `glass` frosts a card for learner pages; `interactive` adds lift and glow.
+- **Buttons**: rounded-lg; primary and accent glow on hover and keyboard focus; a 3% press on tap. No motion
+  under `prefers-reduced-motion`.
+- **Dialogs and drawers**: strong glass with a blurred backdrop; modals pop in, drawers slide from the end edge
+  (mirrored in right-to-left). **Toasts**: strong glass that slides up; success toasts glow green.
+- **Progress**: bars and rings glow in their own colour and animate to the new value.
+- **Tabs**: the active tab's label glows softly. **Badges**: a thin highlight on the top edge. **Inputs**: rounded-lg
+  with a primary border and glow on focus, alongside the focus outline (which stays the accessible indicator).
+
+## UI-G step 4 — friendlier learner pages (2026-12-10)
+
+- **Dashboard**: a "Continue where you left off" glass card (progress ring, next lesson, one big button) for the most
+  recent course with access. Learner panels are glass.
+- **Catalogue**: search over title and summary plus level chips (`aria-pressed`), on top of the track tabs; a
+  screen-reader count of matches and a "Clear filters" empty state. Cards lift and glow.
+- **Course page (phones)**: once the start button scrolls out of view, a bar with the course name and "Start free
+  trial" sits above the tab bar (IntersectionObserver).
+- **Lesson page (phones)**: the outline is a drawer behind a "Course outline · Lesson n of N" button; the
+  previous / mark as done / next actions are a bar above the tab bar. That bar is teleported to `<body>` on phones,
+  because a `backdrop-filter` ancestor becomes the containing block for `position: fixed`.
+- **Celebration**: a glowing tick with sparks after each lesson (fades by itself); finishing the course opens a
+  dialog. Announced to screen readers; no movement with reduced motion.
+- **Toasts** sit under the header on phones so they never cover the bottom bars.
+- **Signed-out header on phones** shows only the logo mark so Sign in and Create an account fit at 360 px.
+- **Trial days left** absorb up to an hour of device clock skew; a clock a second behind the server showed a fresh
+  trial as "15 days left".
+
+## UI-G step 5 — account pages and admin (2026-12-10)
+
+- **Account pages** (sign in, register, confirm email, forgot and reset password, add a child, reset a child's PIN,
+  accept a staff invitation) sit on one strong-glass card with a soft primary glow, centred over the aurora.
+- **Admin and staff screens** keep solid panels (the BaseCard default) for dense tables and forms; their only glass
+  is the shared header and navigation. Two-factor setup is a staff screen, so it stays solid too.
+
+## UI-G step 6 — keyboard, screen-reader and phone checks (2026-12-10)
+
+`e2e/navigation.spec.ts` runs against the real app with the seeded child learner:
+- **Keyboard**: on a fresh load the first Tab reaches the skip link, which moves focus to `main`; the account menu
+  opens with Enter, theme radios and the larger-text switch work with Space and arrows, Escape closes the menu and
+  returns focus to its button; an outside click closes it too.
+- **Screen readers**: aria snapshots pin what is announced for the header navigation and the phone tab bar
+  (landmark names, links, the account button); `aria-current` follows the section; the phone Account drawer is a
+  modal dialog that takes focus and gives it back on Escape.
+- **Phones**: dashboard, catalogue and My learning at 360 px in both themes have no sideways scrolling and every
+  control is at least 44 px tall (stretched card links count as the whole card); screenshots are attached.
+
+Not automated: axe (it would be a new dependency) and a real screen-reader pass (NVDA / VoiceOver), which should
+be done by hand before launch. Moving focus to the main heading after in-app navigation is a suggested follow-up;
+it needs care around drawers that return focus to their opener.
