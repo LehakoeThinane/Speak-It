@@ -79,6 +79,58 @@ namespace EnglishSchool.Modules.Learning.Infrastructure.Migrations
                     b.ToTable("item_progress", "learning");
                 });
 
+            modelBuilder.Entity("EnglishSchool.Modules.Learning.Domain.Note", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("body");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("EnrolmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("enrolment_id");
+
+                    b.Property<Guid>("LearnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("learner_id");
+
+                    b.Property<Guid>("LessonItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lesson_item_id");
+
+                    b.Property<int?>("PositionSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("position_seconds");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_notes");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_notes_account_id");
+
+                    b.HasIndex("LearnerId", "LessonItemId")
+                        .HasDatabaseName("ix_notes_learner_id_lesson_item_id");
+
+                    b.ToTable("notes", "learning");
+                });
+
             modelBuilder.Entity("EnglishSchool.SharedKernel.Outbox.OutboxConsumer", b =>
                 {
                     b.Property<Guid>("MessageId")

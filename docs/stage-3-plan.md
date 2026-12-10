@@ -152,8 +152,11 @@ adult/adult and learner/learner.
    - **Decision (3a):** the account holder may record progress for their child as well as the child, because a
      parent often works through a lesson with a young child on the parent's device. Anyone else gets 404.
    - Progress is unique per learner and item, so it survives re-enrolling on the same course version.
-   - **3b next:** notes (D9 confirmed 2026-12-10: guardians can read, not edit, their children's notes). The video
-     resume position waits for the player (step 4).
+   - **3b done 2026-12-10:** notes (D9 confirmed: guardians read, never edit, their children's notes).
+     `learning.notes` (body tagged `[PersonalData]`, up to 2,000 characters), list/write/edit/delete under
+     `/api/v1/learning/enrolments/{id}/items/{itemId}/notes`. Only the learner writes; the account holder gets
+     `learning.notes_read_only` (403) on writes; anyone else gets 404; locked lessons can't be noted. Shown as plain
+     text under each lesson. The video resume position and timestamped notes wait for the player (step 4).
    Integration tests for:
    - "can't save progress on a locked item";
    - completion never going backwards;

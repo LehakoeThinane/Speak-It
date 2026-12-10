@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Description>Learning module: lesson progress and completion (Stage 3 step 3); notes follow.</Description>
+    <Description>Learning module: lesson progress, completion and notes (Stage 3 step 3).</Description>
   </PropertyGroup>
 
   <ItemGroup>

@@ -4,6 +4,7 @@ using EnglishSchool.Modules.Learning.Infrastructure;
 using EnglishSchool.SharedKernel.Modules;
 using EnglishSchool.SharedKernel.Outbox;
 using EnglishSchool.SharedKernel.Persistence;
+using FluentValidation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -12,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace EnglishSchool.Modules.Learning;
 
-/// <summary>Lesson progress and completion (Stage 3 step 3). Notes and the video resume position follow.</summary>
+/// <summary>Lesson progress, completion and notes (Stage 3 step 3). The video resume position follows with the player.</summary>
 public sealed class LearningModule : IModule
 {
     public string Name => LearningModuleDbContext.Schema;
@@ -27,6 +28,7 @@ public sealed class LearningModule : IModule
             .RequireAuthorization()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
         learning.MapProgressEndpoints();
+        learning.MapNotesEndpoints();
     }
 }
 
@@ -42,6 +44,8 @@ public static class LearningModuleExtensions
         services.AddModuleOutbox<LearningModuleDbContext>();
 
         services.AddScoped<ProgressHandler>();
+        services.AddScoped<NotesHandler>();
+        services.AddValidatorsFromAssemblyContaining<LearningModule>(includeInternalTypes: true);
         services.AddScoped<ILearningModule, LearningModuleApi>();
         return services;
     }

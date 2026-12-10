@@ -21,6 +21,7 @@ import { useProgress } from '@/composables/useProgress'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 
 import CompletionCelebration from './CompletionCelebration.vue'
+import LessonNotes from './LessonNotes.vue'
 import LessonOutline from './LessonOutline.vue'
 
 const props = defineProps<{ enrolmentId: string; itemId?: string }>()
@@ -293,6 +294,11 @@ async function markDone(): Promise<void> {
             </footer>
           </Teleport>
           <FormAlert v-if="saveFailed" role="alert">{{ t('pages.lesson.saveFailed') }}</FormAlert>
+          <LessonNotes
+            v-if="current.access !== 'Locked' && lesson.data.value"
+            :enrolment-id="enrolmentId"
+            :item-id="current.id"
+          />
         </article>
       </div>
     </template>

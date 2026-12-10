@@ -563,7 +563,23 @@
       },
       "previousShort": "Back",
       "markDoneNextShort": "Done, next",
-      "saveFailed": "We couldn't save that. Check your connection and try again."
+      "saveFailed": "We couldn't save that. Check your connection and try again.",
+      "notes": {
+        "heading": "My notes",
+        "hint": "Only you and your parent or guardian can see your notes.",
+        "guardianHint": "Your child's notes on this lesson. You can read them but not change them.",
+        "none": "No notes yet. Write a word or idea you want to remember.",
+        "noneGuardian": "Your child hasn't written any notes on this lesson.",
+        "newLabel": "New note",
+        "add": "Save note",
+        "editLabel": "Edit note",
+        "edit": "Edit",
+        "delete": "Delete",
+        "save": "Save",
+        "cancel": "Cancel",
+        "confirmDelete": "Delete this note?",
+        "loadFailed": "We couldn't load your notes. Try again later."
+      }
     }
   },
   "errors": {
@@ -688,6 +704,14 @@
       "item_locked": "This lesson isn't open yet.",
       "learner_required": "Choose who the trial is for.",
       "course_required": "Choose a course."
+    },
+    "learning": {
+      "item_not_found": "We couldn't find that lesson.",
+      "item_locked": "This lesson isn't open yet.",
+      "note_required": "Write something first.",
+      "note_too_long": "A note can be up to 2,000 characters.",
+      "notes_read_only": "Only the learner can write or change their notes.",
+      "note_not_found": "We couldn't find that note."
     }
   }
 }

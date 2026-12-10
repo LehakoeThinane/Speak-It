@@ -17,6 +17,8 @@ public sealed class LearningModuleDbContext(DbContextOptions<LearningModuleDbCon
 
     public DbSet<ItemProgress> Progress => Set<ItemProgress>();
 
+    public DbSet<Note> Notes => Set<Note>();
+
     private Guid? CurrentAccountId => currentAccount.AccountId;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -38,7 +40,19 @@ public sealed class LearningModuleDbContext(DbContextOptions<LearningModuleDbCon
             b.HasQueryFilter(p => CurrentAccountId != null && p.AccountId == CurrentAccountId);
         });
 
-        modelBuilder.AddOutbox();
+        modelBuilder.Entity<Note>(b =>
+        {
+            b.ToTable("notes");
+            b.HasKey(n => n.Id);
+            b.Property(n => n.Id).ValueGeneratedNever();
+            b.Property(n => n.Body).HasMaxLength(Note.MaxLength);
+            b.HasIndex(n => new { n.LearnerId, n.LessonItemId });
+            b.HasIndex(n => n.AccountId);
+
+            b.HasQueryFilter(n => CurrentAccountId != null && n.AccountId == CurrentAccountId);
+        });
+
+                modelBuilder.AddOutbox();
     }
 }
 

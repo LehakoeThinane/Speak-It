@@ -66,7 +66,7 @@ async function publishCourse(request: APIRequestContext, title: string): Promise
  * The Stage 3 learner journey (pulled forward for the demo): a guardian registers, adds a child, finds a course,
  * starts the free trial for the child, opens the first lesson, marks it done, meets a locked lesson, and sees the
  * course on "My learning". Then the child signs in on a fresh browser and sees the same progress, which proves it
- * is saved on the server, not in the browser.
+ * is saved on the server, not in the browser, and writes a note that the guardian can read but not change.
  */
 test('a guardian starts a free trial for their child and the child course is ready to learn', async ({
   browser,
@@ -126,6 +126,8 @@ test('a guardian starts a free trial for their child and the child course is rea
 
   // The first lesson opens.
   await expect(page.getByRole('heading', { level: 2, name: 'Saying hello' })).toBeVisible()
+  await expect(page).toHaveURL(/\/learn\/[^/]+\/[^/]+$/)
+  const firstLessonPath = new URL(page.url()).pathname
   await expect(page.getByText('when we meet someone')).toBeVisible()
   await expect(page.getByText('14 days left in your free trial')).toBeVisible()
 
@@ -168,4 +170,17 @@ test('a guardian starts a free trial for their child and the child course is rea
   await child.goto('/learn')
   await expect(child.getByRole('heading', { name: title })).toBeVisible()
   await expect(child.getByRole('progressbar', { name: '1 of 2 lessons done' })).toBeVisible()
+
+  // The child writes a note on the first lesson...
+  await child.goto(firstLessonPath)
+  await expect(child.getByRole('heading', { level: 2, name: 'Saying hello' })).toBeVisible()
+  await child.getByLabel('New note').fill('hello = sawubona')
+  await child.getByRole('button', { name: 'Save note' }).click()
+  await expect(child.getByText('hello = sawubona')).toBeVisible()
+
+  // ...and the guardian can read it but has nowhere to write.
+  await page.goto(firstLessonPath)
+  await expect(page.getByText('hello = sawubona')).toBeVisible()
+  await expect(page.getByLabel('New note')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Edit' })).toHaveCount(0)
 })
