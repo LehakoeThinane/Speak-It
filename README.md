@@ -220,6 +220,6 @@ fly deploy
 - It runs as `ASPNETCORE_ENVIRONMENT=Demo`: migrations apply on start and the demo users and courses above are seeded.
 - One machine stays on all the time (trial timers and the outbox run in the app). Don't scale it to two.
 - A redeploy signs everyone out, and uploaded videos are lost on redeploy.
-- Email goes through Resend's SMTP server (settings in `fly.toml`). The API key is a secret:
-  `fly secrets set Email__SmtpPassword=re_...`. While the sender is `onboarding@resend.dev`, Resend only delivers to
-  the Resend account's own address; verify a domain in Resend and change `Email__FromAddress` to reach everyone.
+- Email goes through Brevo's SMTP relay (settings in `fly.toml`), sending as one verified sender address until there is a
+  domain. The SMTP key is a secret: `fly secrets set Email__SmtpPassword=...`. Mail from a Gmail address sent by
+  Brevo may land in spam; move to a verified domain before real use.

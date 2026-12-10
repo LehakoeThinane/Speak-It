@@ -16,13 +16,13 @@ primary_region = "jnb"
   Database__SeedDevelopmentData = "true"
   # Links in emails point here. Change it if a custom domain is added.
   Email__AppBaseUrl = "https://speak-it.fly.dev"
-  # Resend over SMTP (STARTTLS on 587). The API key is the secret Email__SmtpPassword.
-  # onboarding@resend.dev only delivers to the Resend account's own address; use a verified domain for everyone.
-  Email__SmtpHost = "smtp.resend.com"
+  # Brevo over SMTP (STARTTLS on 587), sending as a single verified sender address until there is a domain.
+  # The SMTP key is the secret Email__SmtpPassword; the login below is not secret.
+  Email__SmtpHost = "smtp-relay.brevo.com"
   Email__SmtpPort = "587"
   Email__EnableSsl = "true"
-  Email__SmtpUsername = "resend"
-  Email__FromAddress = "onboarding@resend.dev"
+  Email__SmtpUsername = "c7c76c001@smtp-brevo.com"
+  Email__FromAddress = "tsohlecreatives@gmail.com"
 
 [http_service]
   internal_port = 8080

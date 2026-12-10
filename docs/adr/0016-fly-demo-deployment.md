@@ -28,10 +28,11 @@ container can.
 
 - **Redeploys sign everyone out**: the data-protection keys are not persisted (Stage 1b: keys in the database or
   Key Vault).
-- **Email through Resend** (updated 2026-12-10): the email options gained `SmtpUsername` and `SmtpPassword` (both or
-  neither, checked on start). The demo sends through Resend's SMTP server with STARTTLS on 587; the API key is the Fly
-  secret `Email__SmtpPassword`. Until a domain is verified the sender is `onboarding@resend.dev`, which Resend only
-  delivers to the account owner's address, so other people's sign-ups still cannot be confirmed.
+- **Email through Brevo** (updated 2026-12-10): the email options gained `SmtpUsername` and `SmtpPassword` (both or
+  neither, checked on start). Resend was tried first, but without an owned domain it only delivers to the account
+  owner. The demo therefore sends through Brevo's SMTP relay (STARTTLS on 587) as a single verified sender address,
+  which reaches anyone (free plan: 300 a day). The SMTP key is the Fly secret `Email__SmtpPassword`. Mail from a
+  Gmail address sent by Brevo may go to spam; a verified domain (with Brevo or Resend) is needed before real use.
 - **Rate limiting by IP sees Fly's proxy**: `ForwardedHeaders` trusts no proxies by default, so all visitors share one
   address for the sign-in limit (20 per minute). Fine for a handful of demo users; production configures the proxy.
 - **Not for real learner data**: no backups policy, no POPIA review, demo data and demo passwords are public in the
