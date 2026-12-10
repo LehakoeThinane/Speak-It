@@ -85,3 +85,14 @@ and dark; phones: bottom tab bar; glass on learner pages, solid panels on dense 
 - **Dark mode ships.** The theme follows the device by default, with System / Light / Dark saved per device. A tiny
   same-origin `theme-init.js` applies it before the page draws, so dark mode never flashes white (an inline script
   would break the Content-Security-Policy).
+
+## UI-G step 2 — app shell and responsive navigation (2026-12-10)
+
+- **Header**: sticky `glass-strong` bar. From `md` up it shows the section links (active link glows) and an account
+  menu (avatar + name) that opens a disclosure panel; it closes on Escape (focus returns to the button), outside
+  click or route change. The panel itself is a solid surface: glass over busy cards was hard to read.
+- **Phones**: a fixed glass tab bar (Home, Courses, My learning, Account; staff get Home, Courses, Account) with
+  safe-area padding and tabs at least 56 px tall. Account opens the same panel in a drawer.
+- **Account panel**: name, theme (Auto / Light / Dark radios), larger text switch, sign out. One component for both.
+- **Guardian check**: "is a guardian" means `user.kind === 'Holder'` *and* a guardian account. A child's account is
+  their guardian's, so the account type alone showed children the guardian dashboard and their username.

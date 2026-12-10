@@ -39,6 +39,8 @@ export default defineConfigWithVueTs(
             '/^pages\\..+\\.title$/',
             '/^pages\\.admin\\.(status|tracks|itemTypes|unlock|upload\\.status|review\\.done)\\./',
             '/^pages\\.lesson\\.lockReasons\\./',
+            '/^preferences\\.themes\\./',
+            '/^app\\.(home|courses|myLearning|adminCourses)$/',
           ],
         },
       ],

@@ -10,7 +10,7 @@ import { isAdmin } from '@/router/guards'
 const session = useSession()
 const me = computed(() => session.data.value)
 
-const isGuardian = computed(() => me.value?.account?.type === 'Guardian')
+const isGuardian = computed(() => me.value?.user.kind === 'Holder' && me.value.account?.type === 'Guardian')
 const isStaff = computed(() => me.value?.user.kind === 'Staff')
 const admin = computed(() => isAdmin(me.value ?? null))
 const enrolments = useEnrolments()

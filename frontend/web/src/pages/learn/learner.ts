@@ -27,7 +27,7 @@ export function useLearnerRole() {
   const session = useSession()
   const me = computed(() => session.data.value ?? null)
   const isHolder = computed(() => me.value?.user.kind === 'Holder')
-  const isGuardian = computed(() => me.value?.account?.type === 'Guardian')
+  const isGuardian = computed(() => me.value?.user.kind === 'Holder' && me.value.account?.type === 'Guardian')
   const learners = computed(() => me.value?.learners ?? [])
 
   function learnerName(learnerId: string): string {

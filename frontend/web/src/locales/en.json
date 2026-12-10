@@ -9,7 +9,12 @@
     "register": "Create an account",
     "adminCourses": "Courses",
     "courses": "Courses",
-    "myLearning": "My learning"
+    "myLearning": "My learning",
+    "home": "Home",
+    "account": "Account",
+    "accountMenu": "Open account menu",
+    "tabNavigation": "Sections",
+    "footer": "{name} · Learn English at your own pace"
   },
   "designSystem": {
     "title": "Design system",
@@ -88,7 +93,13 @@
     "ellipsis": "…"
   },
   "preferences": {
-    "largerText": "Larger text"
+    "largerText": "Larger text",
+    "theme": "Theme",
+    "themes": {
+      "system": "Auto",
+      "light": "Light",
+      "dark": "Dark"
+    }
   },
   "common": {
     "loading": "Loading…",
