@@ -49,7 +49,9 @@ test('an adult registers, confirms their email, signs in, sees the dashboard and
   // Dashboard.
   await expect(page).toHaveURL(/\/dashboard$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Playwright Learner' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Your courses' })).toBeVisible()
+  // A new learner has no courses yet, so Home shows how to get started.
+  await expect(page.getByRole('heading', { name: 'Get started in 3 steps' })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('link', { name: 'Browse courses' }).first()).toBeVisible()
 
   // Sign out: back to sign-in, and the dashboard is protected again.
   await page.getByRole('button', { name: /account menu/i }).click()

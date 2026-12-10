@@ -49,3 +49,8 @@ export function useDemoProgress(enrolmentId: MaybeRefOrGetter<string>) {
 
   return { isDone, markDone, count }
 }
+
+/** How many lessons are marked done on an enrolment (reactive). Used for dashboard totals. */
+export function demoDoneCount(enrolmentId: string): number {
+  return store.value[enrolmentId]?.length ?? 0
+}

@@ -195,7 +195,6 @@
       "childDetails": "Username {username} · born {year}",
       "setPin": "Set a new PIN for {name}",
       "staff": "Build and publish courses here. More staff tools will come later.",
-      "staffHeading": "Staff tools",
       "manageCourses": "Manage courses",
       "browseCourses": "Browse courses",
       "childrenCourses": "Your children's courses",
@@ -207,7 +206,33 @@
         "progress": "Course progress",
         "next": "Next: {title}",
         "finished": "You finished every lesson. Well done!"
-      }
+      },
+      "greeting": {
+        "morning": "Good morning",
+        "afternoon": "Good afternoon",
+        "evening": "Good evening"
+      },
+      "stats": {
+        "courses": "courses | course | courses",
+        "lessons": "lessons done | lesson done | lessons done",
+        "trialDays": "trial days left | trial day left | trial days left"
+      },
+      "start": {
+        "heading": "Get started in 3 steps",
+        "choose": "Choose a course you like",
+        "trial": "Start your free 14-day trial",
+        "daily": "Learn a little every day"
+      },
+      "sideLabel": "More for you",
+      "recommended": "Recommended for you",
+      "tipHeading": "Tip of the day",
+      "tips": [
+        "Say new words out loud. Your mouth remembers what your eyes forget.",
+        "Ten minutes every day is better than one hour once a week.",
+        "Write three new words on a note and put it where you will see it.",
+        "Listen to a short English song and try to sing one line.",
+        "Mistakes are how you learn. Try to speak, even if it is not perfect."
+      ]
     },
     "addChild": {
       "title": "Add a child",
