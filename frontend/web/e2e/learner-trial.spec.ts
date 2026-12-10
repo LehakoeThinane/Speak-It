@@ -13,10 +13,17 @@ async function publishCourse(request: APIRequestContext, title: string): Promise
       data: data ?? {},
     })
     expect(response.ok(), `${path}: ${await response.text()}`).toBeTruthy()
-    return (await response.json()) as { rowVersion: number; modules: { id: string }[]; draftVersionId: string }
+    return (await response.json()) as {
+      rowVersion: number
+      modules: { id: string }[]
+      draftVersionId: string
+    }
   }
 
-  const tracks = (await (await request.get('/api/v1/catalogue/tracks')).json()) as { id: string; code: string }[]
+  const tracks = (await (await request.get('/api/v1/catalogue/tracks')).json()) as {
+    id: string
+    code: string
+  }[]
   const created = await send('/api/v1/catalogue/courses', null, {
     trackId: tracks.find((t) => t.code === 'kids')!.id,
     level: 'A1',
@@ -28,13 +35,29 @@ async function publishCourse(request: APIRequestContext, title: string): Promise
   let v = (await (await request.get(version)).json()) as { rowVersion: number; modules: { id: string }[] }
   v = await send(`${version}/modules`, v.rowVersion, { title: 'Hello!', week: 1 })
   const reading = (title: string, body: string, unlockRule: { kind: string; days: number | null }) => ({
-    type: 'Reading', title, isGraded: false, isFreePreview: false, estimatedMinutes: 10, dueOffsetDays: 3,
-    unlockRule, mediaId: null, bodyMarkdown: body,
+    type: 'Reading',
+    title,
+    isGraded: false,
+    isFreePreview: false,
+    estimatedMinutes: 10,
+    dueOffsetDays: 3,
+    unlockRule,
+    mediaId: null,
+    bodyMarkdown: body,
   })
-  v = await send(`${version}/modules/${v.modules[0]!.id}/items`, v.rowVersion,
-    reading('Saying hello', '## Hello\n\nWe say **hello** when we meet someone.', { kind: 'Always', days: null }))
-  v = await send(`${version}/modules/${v.modules[0]!.id}/items`, v.rowVersion,
-    reading('Saying goodbye', 'We say goodbye when we leave.', { kind: 'AfterDays', days: 7 }))
+  v = await send(
+    `${version}/modules/${v.modules[0]!.id}/items`,
+    v.rowVersion,
+    reading('Saying hello', '## Hello\n\nWe say **hello** when we meet someone.', {
+      kind: 'Always',
+      days: null,
+    }),
+  )
+  v = await send(
+    `${version}/modules/${v.modules[0]!.id}/items`,
+    v.rowVersion,
+    reading('Saying goodbye', 'We say goodbye when we leave.', { kind: 'AfterDays', days: 7 }),
+  )
   v = await send(`${version}/submit`, v.rowVersion)
   await send(`${version}/publish`, v.rowVersion)
 }
@@ -44,7 +67,9 @@ async function publishCourse(request: APIRequestContext, title: string): Promise
  * starts the free trial for the child, opens the first lesson, marks it done, meets a locked lesson, and sees the
  * course on "My learning".
  */
-test('a guardian starts a free trial for their child and the child course is ready to learn', async ({ browser }) => {
+test('a guardian starts a free trial for their child and the child course is ready to learn', async ({
+  browser,
+}) => {
   const title = `Kids English ${Date.now()}`
 
   const adminContext = await browser.newContext()
@@ -86,7 +111,10 @@ test('a guardian starts a free trial for their child and the child course is rea
   await expect(page).toHaveURL(/\/dashboard$/)
 
   // Find the course and start the trial for the child.
-  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Courses' }).click()
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Courses' })
+    .click()
   await page.getByRole('link', { name: title }).click()
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   await page.getByRole('button', { name: 'Start 14-day free trial' }).click()
@@ -98,6 +126,22 @@ test('a guardian starts a free trial for their child and the child course is rea
   await expect(page.getByRole('heading', { level: 2, name: 'Saying hello' })).toBeVisible()
   await expect(page.getByText('when we meet someone')).toBeVisible()
   await expect(page.getByText('14 days left in your free trial')).toBeVisible()
+
+  // On a 360 px phone the action bar sits above the tab bar: short labels, one line, nothing crowded.
+  const desktop = page.viewportSize()!
+  await page.setViewportSize({ width: 360, height: 740 })
+  const bar = page.locator('footer.above-tabbar')
+  await expect(bar.getByRole('button', { name: 'Done, next' })).toBeVisible()
+  expect(
+    await bar.evaluate((el) => el.getBoundingClientRect().height),
+    'action bar height',
+  ).toBeLessThanOrEqual(64)
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBeLessThanOrEqual(0)
+  await test.info().attach('lesson-360.png', { body: await page.screenshot(), contentType: 'image/png' })
+  await page.setViewportSize(desktop)
+
   await page.getByRole('button', { name: 'Mark as done and continue' }).click()
 
   // The second lesson is locked for a week.

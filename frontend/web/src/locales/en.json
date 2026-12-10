@@ -561,7 +561,9 @@
         "courseBody": "Every lesson is done. That is real progress. Keep going with another course.",
         "stay": "Stay here",
         "findNext": "Find your next course"
-      }
+      },
+      "previousShort": "Back",
+      "markDoneNextShort": "Done, next"
     }
   },
   "errors": {

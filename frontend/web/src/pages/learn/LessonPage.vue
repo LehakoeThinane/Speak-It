@@ -232,14 +232,24 @@ async function markDone(): Promise<void> {
           <!-- On phones the lesson actions ride in a bar above the tab bar, so they're always within thumb reach. -->
           <Teleport to="body" :disabled="wide">
             <footer
-              class="glass-strong above-tabbar fixed inset-x-0 z-20 flex items-center gap-2 rounded-t-2xl px-3 py-2 lg:static lg:z-auto lg:flex-wrap lg:gap-3 lg:rounded-none lg:border-0 lg:border-t lg:border-border lg:bg-transparent lg:px-0 lg:pt-5 lg:pb-0 lg:shadow-none lg:backdrop-blur-none"
+              class="glass-strong above-tabbar fixed inset-x-0 z-20 flex items-center gap-2 rounded-t-2xl px-3 py-1.5 whitespace-nowrap lg:static lg:z-auto lg:flex-wrap lg:gap-3 lg:rounded-none lg:border-0 lg:border-t lg:border-border lg:bg-transparent lg:px-0 lg:pt-5 lg:pb-0 lg:shadow-none lg:backdrop-blur-none"
             >
               <RouterLink
                 v-if="previous"
                 :to="{ name: 'lesson', params: { enrolmentId, itemId: previous.id } }"
-                class="inline-flex min-h-11 items-center rounded-md px-3 text-primary underline"
+                class="inline-flex min-h-11 items-center rounded-md px-2 text-primary underline lg:px-3"
               >
-                {{ t('pages.lesson.previous') }}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  class="me-1 size-4 rtl:rotate-180"
+                >
+                  <path
+                    d="M12.7 4.3a1 1 0 0 1 0 1.4L8.4 10l4.3 4.3a1 1 0 0 1-1.4 1.4l-5-5a1 1 0 0 1 0-1.4l5-5a1 1 0 0 1 1.4 0Z"
+                  />
+                </svg>
+                {{ wide ? t('pages.lesson.previous') : t('pages.lesson.previousShort') }}
               </RouterLink>
               <span class="me-auto" />
               <p
@@ -250,7 +260,13 @@ async function markDone(): Promise<void> {
                 {{ t('pages.lesson.done') }}
               </p>
               <BaseButton v-else-if="current.access !== 'Locked' && enrolment.hasAccess" @click="markDone">
-                {{ next ? t('pages.lesson.markDoneNext') : t('pages.lesson.markDone') }}
+                {{
+                  next
+                    ? wide
+                      ? t('pages.lesson.markDoneNext')
+                      : t('pages.lesson.markDoneNextShort')
+                    : t('pages.lesson.markDone')
+                }}
               </BaseButton>
               <RouterLink
                 v-if="next && (progress.isDone(current.id) || current.access === 'Locked')"
