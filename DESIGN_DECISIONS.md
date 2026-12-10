@@ -132,3 +132,19 @@ and dark; phones: bottom tab bar; glass on learner pages, solid panels on dense 
   accept a staff invitation) sit on one strong-glass card with a soft primary glow, centred over the aurora.
 - **Admin and staff screens** keep solid panels (the BaseCard default) for dense tables and forms; their only glass
   is the shared header and navigation. Two-factor setup is a staff screen, so it stays solid too.
+
+## UI-G step 6 — keyboard, screen-reader and phone checks (2026-12-10)
+
+`e2e/navigation.spec.ts` runs against the real app with the seeded child learner:
+- **Keyboard**: on a fresh load the first Tab reaches the skip link, which moves focus to `main`; the account menu
+  opens with Enter, theme radios and the larger-text switch work with Space and arrows, Escape closes the menu and
+  returns focus to its button; an outside click closes it too.
+- **Screen readers**: aria snapshots pin what is announced for the header navigation and the phone tab bar
+  (landmark names, links, the account button); `aria-current` follows the section; the phone Account drawer is a
+  modal dialog that takes focus and gives it back on Escape.
+- **Phones**: dashboard, catalogue and My learning at 360 px in both themes have no sideways scrolling and every
+  control is at least 44 px tall (stretched card links count as the whole card); screenshots are attached.
+
+Not automated: axe (it would be a new dependency) and a real screen-reader pass (NVDA / VoiceOver), which should
+be done by hand before launch. Moving focus to the main heading after in-app navigation is a suggested follow-up;
+it needs care around drawers that return focus to their opener.
