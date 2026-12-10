@@ -57,7 +57,8 @@ const displayName = () => (me.value ? displayNameOf(me.value) : '')
         >
           {{ t('app.name').charAt(0) }}
         </span>
-        {{ t('app.name') }}
+        <!-- Signed-out phones need the room for Sign in and Create an account; the name stays for screen readers. -->
+        <span :class="!me && 'max-sm:sr-only'">{{ t('app.name') }}</span>
       </RouterLink>
 
       <ul v-if="items.length" class="ms-4 hidden items-center gap-1 md:flex">
@@ -109,13 +110,13 @@ const displayName = () => (me.value ? displayNameOf(me.value) : '')
         <template v-else-if="!me">
           <RouterLink
             to="/sign-in"
-            class="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-text hover:bg-surface-muted"
+            class="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-medium whitespace-nowrap text-text hover:bg-surface-muted sm:px-4"
           >
             {{ t('app.signIn') }}
           </RouterLink>
           <RouterLink
             to="/register"
-            class="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold text-on-primary shadow-glow-primary transition-transform hover:-translate-y-px motion-reduce:transform-none"
+            class="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold whitespace-nowrap text-on-primary shadow-glow-primary transition-transform hover:-translate-y-px motion-reduce:transform-none"
           >
             {{ t('app.register') }}
           </RouterLink>

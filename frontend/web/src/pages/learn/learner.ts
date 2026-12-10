@@ -36,3 +36,11 @@ export function useLearnerRole() {
 
   return { me, isHolder, isGuardian, learners, learnerName }
 }
+
+/** The lesson to pick up: the first open one not yet done, or null when every open lesson is done. */
+export function nextLesson<T extends { id: string; access: string }>(
+  modules: readonly { items: readonly T[] }[],
+  isDone: (id: string) => boolean,
+): T | null {
+  return modules.flatMap((m) => m.items).find((i) => i.access !== 'Locked' && !isDone(i.id)) ?? null
+}

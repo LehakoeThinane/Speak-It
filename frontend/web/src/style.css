@@ -60,6 +60,17 @@ body {
     }
   }
 
+  /* Bars pinned to the bottom of the screen sit just above the phone tab bar (BottomNav), or at the very bottom
+     from md up, where there is no tab bar. Keep the height in step with BottomNav. */
+  .above-tabbar {
+    bottom: calc(3.9rem + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 48rem) {
+    .above-tabbar {
+      bottom: 0;
+    }
+  }
+
   /* Lifts and glows on hover and keyboard focus: cards and other large targets. */
   .glow-hover {
     transition:

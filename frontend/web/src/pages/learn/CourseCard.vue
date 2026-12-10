@@ -14,7 +14,7 @@ const { t } = useI18n()
 
 <template>
   <article
-    class="group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-card transition-shadow focus-within:ring-2 focus-within:ring-primary hover:shadow-lg dark:shadow-none"
+    class="glass glow-hover group relative flex h-full flex-col overflow-hidden rounded-2xl focus-within:ring-2 focus-within:ring-primary"
   >
     <div :class="['h-2', trackFill(course.trackCode)]" aria-hidden="true" />
     <div class="flex flex-1 flex-col gap-3 p-5">
@@ -22,7 +22,7 @@ const { t } = useI18n()
         <BaseBadge tone="primary">{{ t('pages.catalogue.level', { level: course.level }) }}</BaseBadge>
         <span class="text-muted">{{ t(`pages.admin.tracks.${course.trackCode}`, course.trackCode) }}</span>
       </p>
-      <h3 class="text-lg font-semibold text-text">
+      <h3 class="text-lg font-semibold text-text transition-colors group-hover:text-primary">
         <!-- The whole card is clickable through this link's ::after; the link stays the one tab stop. -->
         <RouterLink
           :to="{ name: 'course', params: { courseId: course.id } }"

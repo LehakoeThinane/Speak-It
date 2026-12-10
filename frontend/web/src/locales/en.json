@@ -199,7 +199,15 @@
       "manageCourses": "Manage courses",
       "browseCourses": "Browse courses",
       "childrenCourses": "Your children's courses",
-      "seeAll": "See all learning"
+      "seeAll": "See all learning",
+      "tagline": "A little English every day adds up.",
+      "continue": {
+        "heading": "Continue where you left off",
+        "finishedHeading": "Course complete",
+        "progress": "Course progress",
+        "next": "Next: {title}",
+        "finished": "You finished every lesson. Well done!"
+      }
     },
     "addChild": {
       "title": "Add a child",
@@ -440,7 +448,15 @@
       "lessons": "{count} lesson | {count} lessons",
       "aboutMinutes": "About {count} minute | About {count} minutes",
       "aboutHours": "About {hours} h {minutes} min",
-      "aboutWholeHours": "About {count} hour | About {count} hours"
+      "aboutWholeHours": "About {count} hour | About {count} hours",
+      "search": "Search courses",
+      "searchPlaceholder": "For example: business, travel, kids",
+      "levelFilter": "Level",
+      "anyLevel": "Any",
+      "resultCount": "No courses match | 1 course matches | {n} courses match",
+      "noMatchTitle": "No courses match",
+      "noMatchBody": "Try a different word or another level.",
+      "clearFilters": "Clear filters"
     },
     "course": {
       "title": "Course",
@@ -455,7 +471,8 @@
       "continueFor": "Continue as {name}",
       "addChildFirst": "Add a child to your account first, then start their free trial.",
       "askGuardian": "Ask your parent or guardian to start this course for you.",
-      "started": "Your free trial has started. Enjoy the course!"
+      "started": "Your free trial has started. Enjoy the course!",
+      "startTrialShort": "Start free trial"
     },
     "myLearning": {
       "title": "My learning",
@@ -499,7 +516,17 @@
       "videoSoon": "The video player is being connected and will be ready in the next update.",
       "activitySoon": "{type} activities arrive in a later update. You can mark this one as done for now.",
       "accessEnded": "Your free trial has ended. You can still see the outline, and your progress is kept.",
-      "demoNote": "Progress is saved on this device for now."
+      "demoNote": "Progress is saved on this device for now.",
+      "position": "Lesson {n} of {total}",
+      "celebrate": {
+        "lesson": "Well done! Lesson complete.",
+        "lessonShort": "Lesson complete!",
+        "course": "Congratulations! You finished the course.",
+        "courseTitle": "You finished the course!",
+        "courseBody": "Every lesson is done. That is real progress. Keep going with another course.",
+        "stay": "Stay here",
+        "findNext": "Find your next course"
+      }
     }
   },
   "errors": {

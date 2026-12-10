@@ -107,3 +107,21 @@ and dark; phones: bottom tab bar; glass on learner pages, solid panels on dense 
 - **Progress**: bars and rings glow in their own colour and animate to the new value.
 - **Tabs**: the active tab's label glows softly. **Badges**: a thin highlight on the top edge. **Inputs**: rounded-lg
   with a primary border and glow on focus, alongside the focus outline (which stays the accessible indicator).
+
+## UI-G step 4 — friendlier learner pages (2026-12-10)
+
+- **Dashboard**: a "Continue where you left off" glass card (progress ring, next lesson, one big button) for the most
+  recent course with access. Learner panels are glass.
+- **Catalogue**: search over title and summary plus level chips (`aria-pressed`), on top of the track tabs; a
+  screen-reader count of matches and a "Clear filters" empty state. Cards lift and glow.
+- **Course page (phones)**: once the start button scrolls out of view, a bar with the course name and "Start free
+  trial" sits above the tab bar (IntersectionObserver).
+- **Lesson page (phones)**: the outline is a drawer behind a "Course outline · Lesson n of N" button; the
+  previous / mark as done / next actions are a bar above the tab bar. That bar is teleported to `<body>` on phones,
+  because a `backdrop-filter` ancestor becomes the containing block for `position: fixed`.
+- **Celebration**: a glowing tick with sparks after each lesson (fades by itself); finishing the course opens a
+  dialog. Announced to screen readers; no movement with reduced motion.
+- **Toasts** sit under the header on phones so they never cover the bottom bars.
+- **Signed-out header on phones** shows only the logo mark so Sign in and Create an account fit at 360 px.
+- **Trial days left** absorb up to an hour of device clock skew; a clock a second behind the server showed a fresh
+  trial as "15 days left".

@@ -22,7 +22,7 @@ const ended = computed(() => !props.enrolment.hasAccess)
 </script>
 
 <template>
-  <article class="flex h-full flex-col gap-4 rounded-lg border border-border bg-surface p-5 shadow-card dark:shadow-none">
+  <article class="glass glow-hover flex h-full flex-col gap-4 rounded-2xl p-5">
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div class="flex flex-col gap-1">
         <p v-if="learnerName" class="text-sm font-medium text-muted">
@@ -51,11 +51,11 @@ const ended = computed(() => !props.enrolment.hasAccess)
 
     <RouterLink
       :to="{ name: 'lesson', params: { enrolmentId: enrolment.id } }"
-      class="mt-auto inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold"
+      class="mt-auto inline-flex min-h-11 items-center justify-center rounded-lg px-4 font-semibold transition-shadow"
       :class="
         ended
           ? 'border border-border text-text hover:bg-surface-muted'
-          : 'bg-primary text-on-primary hover:bg-primary-hover'
+          : 'bg-primary text-on-primary hover:bg-primary-hover hover:shadow-glow-primary'
       "
     >
       {{ ended ? t('pages.myLearning.review') : done > 0 ? t('pages.myLearning.continue') : t('pages.myLearning.start') }}
