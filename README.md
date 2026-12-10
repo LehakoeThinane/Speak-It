@@ -205,3 +205,21 @@ user-secrets locally and Key Vault in Azure (Stage 1b).
 | `Media:Bunny:LibraryId`, `ApiKey`, `WebhookSecret` | Bunny Stream library; secrets, so user-secrets or Key Vault only |
 | `Media:UploadWindowMinutes`, `LocalEncodingSeconds`, `LocalStoragePath` | Upload ticket lifetime; local fake host settings |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Switches on OpenTelemetry export |
+
+## Client demo on Fly.io
+
+A throwaway demo deployment (ADR 0016), not production. It uses the root `Dockerfile` and `fly.toml`.
+
+```sh
+fly launch --no-deploy --copy-config --name speak-it --region jnb   # first time only: creates the app
+fly postgres create --name speak-it-db --region jnb                 # or any managed PostgreSQL (e.g. Supabase)
+fly secrets set ConnectionStrings__Database="Host=...;Port=5432;Database=...;Username=...;Password=...;SSL Mode=Require"
+fly deploy
+```
+
+- It runs as `ASPNETCORE_ENVIRONMENT=Demo`: migrations apply on start and the demo users and courses above are seeded.
+- One machine stays on all the time (trial timers and the outbox run in the app). Don't scale it to two.
+- A redeploy signs everyone out, and uploaded videos are lost on redeploy.
+- Email does not go out yet: the app's SMTP settings have no username or password, so it cannot sign in to a real
+  provider (Resend or Brevo) until that is added. Use the seeded demo accounts; registering a new account would wait
+  for a confirmation email that never arrives.
