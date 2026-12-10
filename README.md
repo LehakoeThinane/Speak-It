@@ -195,7 +195,7 @@ user-secrets locally and Key Vault in Azure (Stage 1b).
 | Setting | Purpose |
 | --- | --- |
 | `ConnectionStrings:Database` | PostgreSQL connection |
-| `Email:*` | SMTP host and port, sender, and `AppBaseUrl` for links in emails |
+| `Email:*` | SMTP host, port, STARTTLS, optional `SmtpUsername` + `SmtpPassword` (set both or neither; the password is a secret), sender, and `AppBaseUrl` for links in emails |
 | `Identity:CurrentPrivacyPolicyVersion` | The policy version people must accept to sign up |
 | `RateLimiting:AuthPermitLimit`, `AuthWindowSeconds` | Per-IP limit on sign-in, registration and PIN endpoints |
 | `ForwardedHeaders:KnownProxies`, `KnownNetworks` | Proxies trusted to report the client IP |
@@ -220,6 +220,6 @@ fly deploy
 - It runs as `ASPNETCORE_ENVIRONMENT=Demo`: migrations apply on start and the demo users and courses above are seeded.
 - One machine stays on all the time (trial timers and the outbox run in the app). Don't scale it to two.
 - A redeploy signs everyone out, and uploaded videos are lost on redeploy.
-- Email does not go out yet: the app's SMTP settings have no username or password, so it cannot sign in to a real
-  provider (Resend or Brevo) until that is added. Use the seeded demo accounts; registering a new account would wait
-  for a confirmation email that never arrives.
+- Email goes through Resend's SMTP server (settings in `fly.toml`). The API key is a secret:
+  `fly secrets set Email__SmtpPassword=re_...`. While the sender is `onboarding@resend.dev`, Resend only delivers to
+  the Resend account's own address; verify a domain in Resend and change `Email__FromAddress` to reach everyone.
