@@ -45,3 +45,53 @@ describe('larger-text preference', () => {
     expect(document.documentElement.classList.contains('text-large')).toBe(true)
   })
 })
+
+describe('theme preference', () => {
+  let systemDark = false
+  let listener: ((event: { matches: boolean }) => void) | undefined
+
+  beforeEach(() => {
+    localStorage.clear()
+    document.documentElement.className = ''
+    systemDark = false
+    listener = undefined
+    vi.restoreAllMocks()
+    vi.stubGlobal('matchMedia', () => ({
+      get matches() {
+        return systemDark
+      },
+      addEventListener: (_: string, fn: (event: { matches: boolean }) => void) => (listener = fn),
+    }))
+    setActivePinia(createPinia())
+  })
+
+  it('follows the device setting by default, including when it changes', async () => {
+    systemDark = true
+    const store = usePreferencesStore()
+
+    expect(store.theme).toBe('system')
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+
+    listener?.({ matches: false })
+    await nextTick()
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
+  })
+
+  it('an explicit choice wins over the device and is remembered', async () => {
+    systemDark = true
+    usePreferencesStore().setTheme('light')
+    await nextTick()
+
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
+    expect(localStorage.getItem('es.preferences.theme')).toBe('light')
+
+    setActivePinia(createPinia())
+    expect(usePreferencesStore().theme).toBe('light')
+  })
+
+  it('ignores an unknown saved value', () => {
+    localStorage.setItem('es.preferences.theme', 'purple')
+
+    expect(usePreferencesStore().theme).toBe('system')
+  })
+})

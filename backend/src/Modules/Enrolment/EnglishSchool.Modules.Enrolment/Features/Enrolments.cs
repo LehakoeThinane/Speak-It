@@ -29,12 +29,41 @@ public sealed record EnrolmentDto(
     Guid LearnerId,
     Guid CourseId,
     Guid CourseVersionId,
+    string CourseTitle,
     string Status,
     DateTimeOffset EnrolledAt,
     DateTimeOffset? TrialEndsAt,
     DateTimeOffset? AccessUntil,
     DateTimeOffset? EndedAt,
     bool HasAccess);
+
+/// <summary>The learner's course outline with what they may open now (D4). Lesson content is fetched per item.</summary>
+public sealed record EnrolmentOutline(EnrolmentDto Enrolment, IReadOnlyList<OutlineModule> Modules);
+
+public sealed record OutlineModule(Guid Id, int Week, string Title, IReadOnlyList<OutlineEntry> Items);
+
+/// <summary><see cref="Access"/> is Open, Preview or Locked; <see cref="LockReason"/> says why.</summary>
+public sealed record OutlineEntry(
+    Guid Id,
+    string Type,
+    string Title,
+    int EstimatedMinutes,
+    bool IsGraded,
+    string Access,
+    string LockReason,
+    DateTimeOffset? OpensAt,
+    DateTimeOffset? DueAt);
+
+/// <summary>One lesson item's content, returned only when the learner may open it.</summary>
+public sealed record LessonContent(
+    Guid Id,
+    Guid EnrolmentId,
+    string Type,
+    string Title,
+    int EstimatedMinutes,
+    string? BodyHtml,
+    Guid? MediaId,
+    DateTimeOffset? DueAt);
 
 internal sealed class StartTrialValidator : AbstractValidator<StartTrialRequest>
 {
@@ -113,7 +142,7 @@ internal sealed class EnrolmentHandler(
                 : EnrolmentErrors.TrialUsed;
         }
 
-        return ToDto(enrolment, now);
+        return await ToDtoAsync(enrolment, now, ct);
     }
 
     /// <summary>
@@ -136,11 +165,104 @@ internal sealed class EnrolmentHandler(
 
         var now = timeProvider.GetUtcNow();
         var list = await query.OrderByDescending(e => e.EnrolledAt).ToListAsync(ct);
-        return list.Select(e => ToDto(e, now)).ToList();
+        var result = new List<EnrolmentDto>(list.Count);
+        foreach (var enrolment in list)
+        {
+            result.Add(await ToDtoAsync(enrolment, now, ct));
+        }
+
+        return result;
     }
 
-    private static EnrolmentDto ToDto(Domain.Enrolment e, DateTimeOffset now) => new(
-        e.Id, e.LearnerId, e.CourseId, e.CourseVersionId, e.Status.ToString(), e.EnrolledAt, e.TrialEndsAt,
+    /// <summary>The pinned version's outline with each item's access state. Progress arrives with Learning (step 3).</summary>
+    public async Task<Result<EnrolmentOutline>> GetOutlineAsync(Guid enrolmentId, CancellationToken ct)
+    {
+        if (await FindVisibleAsync(enrolmentId, ct) is not { } enrolment)
+        {
+            return EnrolmentErrors.EnrolmentNotFound;
+        }
+
+        var outline = await catalogue.GetPublishedOutlineAsync(enrolment.CourseVersionId, ct);
+        if (outline is null)
+        {
+            return EnrolmentErrors.EnrolmentNotFound;
+        }
+
+        var now = timeProvider.GetUtcNow();
+        var states = Evaluate(enrolment, outline, now).ToDictionary(s => s.ItemId);
+        var modules = outline.Modules.Select(m => new OutlineModule(m.Id, m.Week, m.Title, m.Items.Select(i =>
+        {
+            var state = states[i.Id];
+            return new OutlineEntry(i.Id, i.Type, i.Title, i.EstimatedMinutes, i.IsGraded, state.Kind.ToString(),
+                state.Reason.ToString(), state.OpensAt, state.DueAt);
+        }).ToList())).ToList();
+
+        return new EnrolmentOutline(Dto(enrolment, outline.CourseTitle, now), modules);
+    }
+
+    /// <summary>Opens one lesson item, if the unlock rules allow it right now.</summary>
+    public async Task<Result<LessonContent>> GetItemAsync(Guid enrolmentId, Guid itemId, CancellationToken ct)
+    {
+        if (await FindVisibleAsync(enrolmentId, ct) is not { } enrolment)
+        {
+            return EnrolmentErrors.EnrolmentNotFound;
+        }
+
+        var outline = await catalogue.GetPublishedOutlineAsync(enrolment.CourseVersionId, ct);
+        var item = outline?.Modules.SelectMany(m => m.Items).SingleOrDefault(i => i.Id == itemId);
+        if (outline is null || item is null)
+        {
+            return EnrolmentErrors.ItemNotFound;
+        }
+
+        var state = Evaluate(enrolment, outline, timeProvider.GetUtcNow()).Single(s => s.ItemId == itemId);
+        if (!state.CanOpen)
+        {
+            return EnrolmentErrors.ItemLocked;
+        }
+
+        return new LessonContent(item.Id, enrolment.Id, item.Type, item.Title, item.EstimatedMinutes, item.BodyHtml,
+            item.MediaId, state.DueAt);
+    }
+
+    /// <summary>
+    /// An enrolment the caller may see: on their account (query filter), and either they hold the account or it is
+    /// their own. Everything else is "not found".
+    /// </summary>
+    private async Task<Domain.Enrolment?> FindVisibleAsync(Guid enrolmentId, CancellationToken ct)
+    {
+        if (caller.AccountId is not { } accountId || caller.UserId is not { } userId)
+        {
+            return null;
+        }
+
+        var enrolment = await db.Enrolments.AsNoTracking().SingleOrDefaultAsync(e => e.Id == enrolmentId, ct);
+        if (enrolment is null || enrolment.LearnerUserId == userId)
+        {
+            return enrolment;
+        }
+
+        var members = await identity.GetAccountMembersAsync(accountId, ct);
+        return members?.HolderUserId == userId ? enrolment : null;
+    }
+
+    private static IReadOnlyList<ItemAccessState> Evaluate(Domain.Enrolment enrolment, PublishedOutline outline, DateTimeOffset now) =>
+        ItemAccess.Evaluate(
+            enrolment,
+            outline.Modules.SelectMany(m => m.Items)
+                .Select(i => new OutlineItem(i.Id, i.Position, i.IsFreePreview, i.UnlockKind, i.UnlockDays, i.DueOffsetDays))
+                .ToList(),
+            new HashSet<Guid>(), // completed items come from Learning in step 3
+            now);
+
+    private async Task<EnrolmentDto> ToDtoAsync(Domain.Enrolment e, DateTimeOffset now, CancellationToken ct)
+    {
+        var outline = await catalogue.GetPublishedOutlineAsync(e.CourseVersionId, ct);
+        return Dto(e, outline?.CourseTitle ?? string.Empty, now);
+    }
+
+    private static EnrolmentDto Dto(Domain.Enrolment e, string courseTitle, DateTimeOffset now) => new(
+        e.Id, e.LearnerId, e.CourseId, e.CourseVersionId, courseTitle, e.Status.ToString(), e.EnrolledAt, e.TrialEndsAt,
         e.AccessUntil, e.EndedAt, e.HasAccess(now));
 }
 
@@ -152,6 +274,22 @@ internal static class EnrolmentEndpoints
                 TypedResults.Ok(await handler.ListAsync(ct)))
             .WithName("ListEnrolments")
             .WithSummary("Your enrolments (a guardian sees each child's; a child sees their own)");
+
+        enrolments.MapGet("/{enrolmentId:guid}/outline", async (Guid enrolmentId, EnrolmentHandler handler, CancellationToken ct) =>
+                (await handler.GetOutlineAsync(enrolmentId, ct)).Match(outline => TypedResults.Ok(outline)))
+            .WithName("GetEnrolmentOutline")
+            .WithSummary("The enrolled course's outline with what the learner may open now")
+            .Produces<EnrolmentOutline>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        enrolments.MapGet("/{enrolmentId:guid}/items/{itemId:guid}", async (
+                Guid enrolmentId, Guid itemId, EnrolmentHandler handler, CancellationToken ct) =>
+                (await handler.GetItemAsync(enrolmentId, itemId, ct)).Match(item => TypedResults.Ok(item)))
+            .WithName("GetLessonItem")
+            .WithSummary("One lesson item's content, if it is open")
+            .Produces<LessonContent>()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         enrolments.MapPost("/trials", async (StartTrialRequest request, EnrolmentHandler handler, CancellationToken ct) =>
                 (await handler.StartTrialAsync(request, ct)).Match(dto =>

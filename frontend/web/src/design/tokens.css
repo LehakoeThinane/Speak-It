@@ -33,6 +33,24 @@
   --es-track-teens: #be185d;
   --es-track-adults: #0e7490;
   --es-track-extra: #15803d;
+
+  /*
+   * Glass and glow (DESIGN_DECISIONS.md, 2026-12-10). A glass panel is --es-glass at --es-glass-alpha over the page;
+   * the page background has three soft colour pools (--es-aurora-*, each at its own alpha). tokens.spec.ts checks
+   * text contrast on glass at the worst point: where the pools overlap most strongly.
+   */
+  --es-glass: #ffffff;
+  --es-glass-alpha: 0.8;
+  --es-glass-strong-alpha: 0.86;
+  --es-glass-edge: rgb(255 255 255 / 0.65);
+  --es-glass-line: rgb(15 23 42 / 0.08);
+  --es-aurora-1: #0e7490;
+  --es-aurora-1-alpha: 0.16;
+  --es-aurora-2: #be185d;
+  --es-aurora-2-alpha: 0.12;
+  --es-aurora-3: #f59e0b;
+  --es-aurora-3-alpha: 0.16;
+  --es-glow-strength: 40%;
 }
 
 .dark {
@@ -59,6 +77,19 @@
   --es-text: #f1f5f9;
   --es-muted: #94a3b8;
   --es-focus: #67e8f9;
+
+  --es-glass: #1e293b;
+  --es-glass-alpha: 0.62;
+  --es-glass-strong-alpha: 0.8;
+  --es-glass-edge: rgb(148 163 184 / 0.22);
+  --es-glass-line: rgb(148 163 184 / 0.16);
+  --es-aurora-1: #22d3ee;
+  --es-aurora-1-alpha: 0.18;
+  --es-aurora-2: #ec4899;
+  --es-aurora-2-alpha: 0.14;
+  --es-aurora-3: #f59e0b;
+  --es-aurora-3-alpha: 0.1;
+  --es-glow-strength: 55%;
 }
 
 @theme inline {
@@ -94,6 +125,13 @@
   --radius-lg: 16px;
   --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.1);
   --shadow-overlay: 0 10px 30px rgb(15 23 42 / 0.18);
+  /* Glass depth: a soft drop plus a light top edge. Glows are coloured halos for focus, hover and calls to action. */
+  --shadow-glass: 0 8px 32px -12px rgb(15 23 42 / 0.25), inset 0 1px 0 var(--es-glass-edge);
+  --shadow-glow-primary: 0 0 0 1px color-mix(in srgb, var(--es-primary) 30%, transparent),
+    0 10px 30px -8px color-mix(in srgb, var(--es-primary) var(--es-glow-strength), transparent);
+  --shadow-glow-accent: 0 0 0 1px color-mix(in srgb, var(--es-accent) 30%, transparent),
+    0 10px 30px -8px color-mix(in srgb, var(--es-accent) var(--es-glow-strength), transparent);
+  --shadow-glow-success: 0 0 18px -2px color-mix(in srgb, var(--es-success) var(--es-glow-strength), transparent);
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
 

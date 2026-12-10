@@ -20,4 +20,14 @@ public static class EnrolmentErrors
 
     public static readonly Error TrialUsed = Error.Conflict(
         "enrolment.trial_used", "This account has already used its free trial.");
+
+    /// <summary>Same answer for another account's enrolment and one that doesn't exist.</summary>
+    public static readonly Error EnrolmentNotFound = Error.NotFound(
+        "enrolment.not_found", "We couldn't find that enrolment.");
+
+    public static readonly Error ItemNotFound = Error.NotFound(
+        "enrolment.item_not_found", "That lesson isn't part of this course.");
+
+    public static readonly Error ItemLocked = Error.Forbidden(
+        "enrolment.item_locked", "This lesson isn't open yet.");
 }

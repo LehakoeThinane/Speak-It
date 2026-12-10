@@ -52,6 +52,7 @@ test('an adult registers, confirms their email, signs in, sees the dashboard and
   await expect(page.getByRole('heading', { name: 'Your courses' })).toBeVisible()
 
   // Sign out: back to sign-in, and the dashboard is protected again.
+  await page.getByRole('button', { name: /account menu/i }).click()
   await page.getByRole('button', { name: 'Sign out' }).click()
   await expect(page).toHaveURL(/\/sign-in/)
   await page.goto('/dashboard')
@@ -66,5 +67,5 @@ test('a seeded child signs in with username and PIN on the child tab', async ({ 
   await page.getByRole('button', { name: 'Sign in' }).click()
 
   await expect(page).toHaveURL(/\/dashboard$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Lerato' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Lerato', exact: true })).toBeVisible()
 })

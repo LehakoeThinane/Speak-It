@@ -1,7 +1,9 @@
 using EnglishSchool.Modules.Catalogue.Contracts;
+using EnglishSchool.Modules.Catalogue.Features.Browse;
 using EnglishSchool.Modules.Catalogue.Features.Courses;
 using EnglishSchool.Modules.Catalogue.Features.Versions;
 using EnglishSchool.Modules.Catalogue.Infrastructure;
+using EnglishSchool.Modules.Catalogue.Infrastructure.Demo;
 using EnglishSchool.SharedKernel.Endpoints;
 using EnglishSchool.SharedKernel.Modules;
 using EnglishSchool.SharedKernel.Outbox;
@@ -55,6 +57,8 @@ public static class CatalogueModuleExtensions
 
         services.AddSingleton<MarkdownRenderer>();
         services.AddScoped<CourseHandler>();
+        services.AddScoped<BrowseHandler>();
+        services.AddHostedService<DemoCourseSeeder>(); // after the Host's migrator; no-op unless enabled
         services.AddScoped<VersionWriter>();
         services.AddScoped<ICatalogueModule, CatalogueModuleApi>();
         services.AddValidatorsFromAssemblyContaining<CatalogueModule>(includeInternalTypes: true);
@@ -71,6 +75,7 @@ public static class CatalogueModuleExtensions
             .ProducesProblem(StatusCodes.Status403Forbidden);
         catalogue.MapCourseEndpoints();
         catalogue.MapVersionEndpoints();
+        api.MapBrowseEndpoints();
         return api;
     }
 }

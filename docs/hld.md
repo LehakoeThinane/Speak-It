@@ -1,17 +1,26 @@
 # EnglishSchool — High-Level Design
 
-Status: living document. Last updated 2026-12-07 (aligned with CLAUDE.md after Stage 1a).
+Status: living document. Last updated 2026-12-09: scope widened to a school, live lessons and a teacher marketplace (ADR 0015).
 Rules for building live in `/CLAUDE.md`; this document explains the design and the reasons behind it.
 Decisions are recorded in `/docs/adr/`.
 
 ## 1. Purpose, scope and requirements
 
-EnglishSchool is an online English school, run by a South African company, for anyone in the world who wants to
-learn English: adults learning for themselves (school-leavers to retirees) and parents enrolling their children.
-It sells subscriptions and delivers recorded lessons, notes, quizzes, speaking practice and tutor feedback.
+EnglishSchool is an online English learning platform, run by a South African company, for anyone in the world who
+wants to learn English: adults learning for themselves (school-leavers to retirees, including people who start with
+no English at all) and parents enrolling their children. It has three parts, built in this order (ADR 0015):
+
+1. **A self-paced school**: recorded lessons, readings, quizzes, speaking practice and tutor feedback, paid for by
+   learner subscriptions.
+2. **Live lessons**: one-to-one and small-group lessons in an existing meeting tool (Zoom, Google Meet, Jitsi),
+   first with our own tutors.
+3. **A teacher marketplace**: vetted teachers (many in South Africa) use the curriculum and lesson tools for a monthly
+   subscription, teach their own students, and sell lessons to learners who book and pay through the platform, for a
+   commission.
+
 It is also a production portfolio project, so clear design decisions and good tests matter as much as features.
 
-### In scope for v1
+### In scope for v1 (the school, Stages 1–5)
 
 - Public marketing site, free trial and paid enrolment
 - Adult learner, guardian, child learner, tutor and admin roles
@@ -21,10 +30,24 @@ It is also a production portfolio project, so clear design decisions and good te
 - Auto-marked quizzes, tutor-marked assignments, audio speaking submissions, progress reports
 - Card payments from any country through Paystack; Paddle (merchant of record) switched on later behind the same interface
 - Email notifications, help centre, admin back office, public demo mode
+- Beginner support for learners with no English: key words translated in beginner courses
+
+### In scope after v1 (Stages 6–8, each with its own plan)
+
+- Live lessons with our tutors: availability, time-zone-aware booking, meeting links, reminders, rescheduling and
+  quick recovery after an outage (load-shedding), presenter mode (teacher notes and answer keys beside the
+  learner's view), post-lesson summaries with new words and homework
+- Teacher accounts: application and vetting, teacher subscriptions, curriculum access, a lesson builder for their own
+  materials, teaching their own students
+- Marketplace: public teacher profiles and search, booking and paying a teacher, commission, payout ledger and
+  payouts, reviews, cancellations, refunds and disputes
+- Interactive activities (fill in the blanks, drag-and-drop matching, listening), pronunciation guides (IPA,
+  text-to-speech with British and American voices), tap-a-word translation, a translated interface
+- Goal-based tracks beside the age tracks: Daily Conversation, Business English, Exam Prep (IELTS/TOEFL), Kids Phonics
 
 ### Out of scope for v1
 
-- Live classes and video calls
+- Building our own video calling or a shared whiteboard (live lessons use the meeting tool's; ADR 0015)
 - Native mobile apps (the web app is mobile-first and installable as a PWA)
 - Local payment methods beyond cards (UPI, Alipay, M-Pesa) and servers inside mainland China (needs an ICP licence)
 - AI tutor and automatic pronunciation scoring (later)
@@ -67,6 +90,15 @@ Work proceeds on the defaults until a decision replaces them.
 | 15 | Sanctioned countries | Blocked at sign-up and checkout (`CountryRule.IsBlocked`) |
 | 16 | Tax | SA VAT registration once turnover passes R2.3m in 12 months; foreign tax handled by Paddle once switched on; confirm with an accountant |
 | 17 | Legal | Privacy policy, terms, safeguarding policy reviewed before launch; owner acts as POPIA Information Officer |
+| 18 | Meeting tool for live lessons | Teacher adds their own Zoom, Meet or Jitsi link per lesson; provider integration later behind `IMeetingProvider` |
+| 19 | Marketplace commission | 20% of the lesson price, set in admin; teachers set their own prices within a minimum and maximum |
+| 20 | Teacher subscription | One monthly plan per country tier; includes curriculum, presenter mode and lesson builder |
+| 21 | Payouts | Paystack split payments / transfers to South African bank accounts first; other countries (Wise or Payoneer) decided in Stage 8. Earnings held until the lesson has taken place plus a 48-hour dispute window |
+| 22 | Children in live lessons | Only vetted platform tutors teach children; the marketplace is adults only at first; all booking and messages stay on the platform and are visible to the guardian |
+| 23 | Teacher vetting | Identity check, teaching qualification (TEFL/CELTA or equivalent), sample lesson or interview, admin approval, two-factor sign-in |
+| 24 | Cancellations and no-shows | Free cancellation up to 24 hours before; later cancellations and learner no-shows are paid to the teacher; teacher no-shows are refunded in full |
+| 25 | Interface languages for zero-English learners | Choose the first languages to translate (proposed: Arabic, French, Spanish, Portuguese); tap-a-word translation via DeepL or Google needs a privacy decision |
+| 26 | Marketplace legal role | Agent or seller of record, VAT on commission, teachers' tax status, KYC: confirm with an accountant and lawyer before Stage 8 |
 
 ## 3. Actors and use cases
 
@@ -79,7 +111,10 @@ learner (themselves); a guardian's account holds their children.
 | Guardian | Signs up, gives consent, adds children, starts trials, pays, reads progress reports, resets child PINs | Own account and their children |
 | Child learner | Watches lessons, takes quizzes, submits work and recordings, writes notes | Own enrolments only |
 | Tutor | Marks assignments and speaking tasks, answers lesson questions | Learners in assigned groups |
-| Admin | Builds courses, sets price tiers and country rules, manages users, refunds, moderation | Everything, with every action logged |
+| Admin | Builds courses, sets price tiers and country rules, manages users, refunds, moderation, vets teachers | Everything, with every action logged |
+| Teacher (later) | Applies and is vetted, subscribes, teaches live lessons with presenter mode, builds own materials, sets availability and prices, gets paid out | Own profile, own bookings and their learners' work for those lessons |
+| Meeting tool (later) | Hosts the live lesson video call (Zoom, Google Meet, Jitsi) | Meeting link and the people in the call |
+| Payout provider (later) | Transfers teacher earnings to bank accounts (Paystack first) | Teacher payout details |
 | Paystack | Takes card payments, runs subscriptions, sends webhooks | Payment data only |
 | Paddle (later) | Sells as merchant of record outside SA, collects tax, sends webhooks | Payment data only |
 | Bunny Stream | Stores, encodes and streams video | Video only |
@@ -98,6 +133,13 @@ Core use cases, in priority order:
 9. A guardian reads a weekly progress report; an adult gets the same about themselves.
 10. Admin builds and publishes a course version in a track.
 11. An account holder exports or deletes their data.
+
+Later stages add:
+
+12. A learner books a live lesson with a tutor in their own time zone, joins from a reminder, and gets a summary after.
+13. A teacher applies, is vetted and approved, subscribes, and teaches their own students with the curriculum.
+14. An adult learner finds a teacher in the marketplace, books and pays; the teacher is paid out after the lesson.
+15. A lesson is interrupted by a power cut; the teacher reschedules in two taps and the learner is told at once.
 
 ## 4. Architecture overview
 
@@ -138,7 +180,7 @@ changes a payment's status.
 
 ## 5. Modules and boundaries
 
-One deployable split into 11 modules, each owning its own schema. Inside a module, code is organised by feature
+One deployable split into 11 modules (13 once live lessons arrive), each owning its own schema. Inside a module, code is organised by feature
 (vertical slice).
 
 | Module | Owns | Others may ask | Publishes |
@@ -154,6 +196,10 @@ One deployable split into 11 modules, each owning its own schema. Inside a modul
 | Notifications | Templates, outgoing email log, preferences | Send this template to this user | — |
 | Support | Help articles, tickets, moderation reports | — | ReportFiled |
 | Reporting | Read-only views built from events | Weekly report; dashboards | — |
+| Teaching (later) | Teacher profiles, applications, vetting, qualifications, availability, ratings | Is this teacher approved? When are they free? | TeacherApproved, AvailabilityChanged |
+| Sessions (later) | Live lesson bookings, schedules, meeting links, attendance, rescheduling, summaries | May this learner join this lesson? | LessonBooked, LessonRescheduled, LessonCompleted, LessonCancelled |
+
+Billing also grows in later stages: teacher plans, booking payments, commission, a teacher earnings ledger and payouts.
 
 Rules that keep the boundaries honest:
 
@@ -163,6 +209,7 @@ Rules that keep the boundaries honest:
   background worker that polls every 2 seconds and is woken immediately after a save. Handlers run outside any
   transaction, so delivery is at least once per handler and handlers must be idempotent (ADR 0006).
 - Enrolment alone answers "may this learner see this?". Billing, trials and admin overrides feed into it.
+  Sessions answers "may this learner join this live lesson?" the same way, fed by Billing.
 - Architecture tests in CI fail the build if a module references another module's internals.
 
 If one module ever needs to scale alone (most likely Media or Reporting), it can be lifted out along these lines.
@@ -317,6 +364,21 @@ Only a verified payment webhook or a scheduled timer moves an enrolment between 
 2. The browser uploads directly to R2, then confirms. The submission joins the tutor's queue.
 3. The tutor replies with text or a voice note; learner and guardian are notified.
 
+### Book and teach a live lesson (later)
+
+1. The learner sees a teacher's free slots in their own time zone (stored in UTC, shown locally) and picks one.
+2. A tutor lesson is covered by the learner's plan; a marketplace lesson goes through hosted checkout first.
+3. The booking is confirmed only when payment is confirmed by webhook. Both sides get the time and the meeting link.
+4. Reminders go out 24 hours and 15 minutes before. The teacher opens presenter mode; the learner sees the lesson view.
+5. After the lesson the teacher marks attendance and the platform sends a summary: new words, corrections, homework.
+6. If the teacher's connection fails, they reschedule from the lesson page and the learner is notified immediately.
+
+### Pay a marketplace teacher (later)
+
+1. The learner pays the full lesson price; the payment webhook records it and the teacher's share in the earnings ledger.
+2. After the lesson plus the dispute window, the share becomes payable.
+3. A payout job requests a provider transfer; only the provider's webhook marks it paid. Everything is in minor units.
+
 ### Weekly report
 
 Sunday evening in the holder's time zone, a job builds each learner's report from Reporting's read models and emails a summary.
@@ -334,6 +396,10 @@ Sunday evening in the holder's time zone, a job builds each learner's report fro
 - Self-service data export and account deletion; invoices kept five years, anonymised.
 - All personal data stored in South Africa; the privacy policy covers cross-border transfer.
 - Safeguarding: no private messaging between tutors and children; all messages logged and visible to guardians; report button; tutor checks; written policy.
+- Live lessons (later): children only with vetted platform tutors; marketplace adults only at first; booking, links and
+  messages stay on the platform; teachers vetted and on two-factor; no sharing of personal contact details.
+- Teacher payout details (bank accounts, identity documents) are tagged PII, stored with the payout provider where
+  possible, and visible only to the teacher and finance admins.
 - Append-only audit log of admin actions and staff access to children's data.
 
 ## 9. Infrastructure and deployment
@@ -388,12 +454,26 @@ default on mobile data, no autoplay on mobile. Payment fees: Paystack about 2.9�
 | Paddle declines a tutoring school | Medium | Medium | Stay on Paystack; accountant handles foreign tax |
 | Child safety incident | Low | Very high | Safeguarding rules, logging, tutor checks, moderation |
 | One-person team | High | Medium | This document, ADRs, runbooks |
+| Child safety in live lessons | Low | Very high | Children only with vetted tutors; on-platform booking and messages; guardian visibility; reporting |
+| Teacher quality and no-shows | Medium | High | Vetting, ratings, no-show refunds, removal from search |
+| Teachers take learners off the platform | Medium | Medium | Fair commission, no contact details before booking, value from tools and curriculum |
+| Payout fraud or chargebacks | Low | High | KYC with the payout provider, dispute window before payout, reconciliation |
+| Marketplace legal and tax mistakes | Medium | High | Accountant and lawyer review before Stage 8 |
+| Time-zone errors in bookings | Medium | Medium | UTC storage, tests across time zones and DST changes |
 
 ## 13. Build stages
 
 1. Foundation — 1a: repo, back end, Identity, Vue app, tests, basic CI. 1b: CI hardening, production image, Bicep, deploy workflow.
 2. Catalogue — tracks, courses, versions, authoring, review-before-publish, Bunny upload.
-3. Learner experience — enrolment, trials, playback, progress, notes, downloads, placement quiz.
-4. Payments — Paystack checkout, webhooks, subscriptions, invoices, grace period, reconciliation.
-5. Assessment and speaking — quizzes, assignments, audio submissions, tutor marking, reports, safeguarding tools.
-6. Polish — reminders, certificates, help centre, demo mode, dashboards, status page.
+3. Learner experience — enrolment, trials, playback, progress, notes, downloads.
+4. Payments — Paystack checkout, webhooks, learner subscriptions, invoices, grace period, reconciliation.
+5. Assessment and speaking — placement quiz, quizzes and interactive activities, assignments, audio submissions,
+   tutor marking, reports, safeguarding tools.
+6. Live lessons — tutor availability, time-zone-aware booking, meeting links, reminders, rescheduling and outage
+   recovery, presenter mode, post-lesson summaries.
+7. Teachers — applications and vetting, teacher accounts and subscriptions, curriculum access, lesson builder for
+   teachers, teaching their own students.
+8. Marketplace — teacher profiles and search, paid bookings, commission, earnings ledger and payouts, reviews,
+   cancellations, refunds and disputes (after the legal and tax review).
+9. Polish — translated interface and tap-to-translate, pronunciation tools, reminders, certificates, help centre,
+   demo mode, dashboards, status page.

@@ -139,6 +139,15 @@ to get their codes. This key is for local databases only.
 To try course authoring, sign in as the admin and choose **Courses** in the header. In development, videos go to the
 local fake host (files on disk, "ready" after 3 seconds), so no Bunny account is needed.
 
+The same setting also publishes four demo courses (`Infrastructure/Demo/DemoCourses.cs` in the Catalogue module):
+**English from Zero** (complete beginners, with key words in Arabic and French), **Business English: First Steps**,
+**Kids English: Hello, World!** and **Everyday English for Teens**.
+Each one is skipped if its slug already exists, so restarts change nothing.
+
+To start again from a clean database (this deletes all local data): `docker compose down`, then
+`docker volume rm englishschool_pgdata`, then `docker compose up -d --build`. The end-to-end tests publish their own
+test courses into the same local database, so reset it after running them if you want a clean catalogue.
+
 ## Project layout
 
 ```
