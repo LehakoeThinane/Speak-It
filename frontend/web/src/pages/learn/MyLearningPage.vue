@@ -37,7 +37,7 @@ const enrolments = computed(() =>
     </header>
 
     <ErrorState v-if="query.isError.value" @retry="query.refetch()" />
-    <div v-else-if="!query.data.value" class="grid gap-4 sm:grid-cols-2">
+    <div v-else-if="!query.data.value" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <SkeletonBlock v-for="n in 2" :key="n" class="h-48" />
     </div>
     <EmptyState v-else-if="enrolments.length === 0" :title="t('pages.myLearning.emptyTitle')" :body="t('pages.myLearning.emptyBody')">
@@ -48,7 +48,7 @@ const enrolments = computed(() =>
         {{ t('pages.myLearning.browse') }}
       </RouterLink>
     </EmptyState>
-    <ul v-else class="grid gap-4 sm:grid-cols-2">
+    <ul v-else class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <li v-for="enrolment in enrolments" :key="enrolment.id">
         <EnrolmentCard
           :enrolment="enrolment"

@@ -92,7 +92,7 @@ async function markDone(): Promise<void> {
 </script>
 
 <template>
-  <div class="flex flex-col gap-6 pb-20 lg:pb-0">
+  <div class="flex flex-col gap-4 pb-20 lg:pb-0">
     <BaseBreadcrumbs
       :items="[
         { label: t('pages.myLearning.heading'), to: { name: 'my-learning' } },
@@ -110,7 +110,7 @@ async function markDone(): Promise<void> {
     <template v-else>
       <header class="flex flex-col gap-3">
         <div class="flex flex-wrap items-center gap-3">
-          <h1 class="me-auto text-2xl font-semibold text-text">{{ enrolment.courseTitle }}</h1>
+          <h1 class="text-2xl font-semibold text-text">{{ enrolment.courseTitle }}</h1>
           <BaseBadge v-if="enrolment.hasAccess" :tone="left <= 2 ? 'warm' : 'accent'">
             {{ t('pages.myLearning.daysLeft', left) }}
           </BaseBadge>

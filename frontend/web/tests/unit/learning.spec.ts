@@ -53,3 +53,10 @@ describe('nextLesson', () => {
     expect(nextLesson([], () => false)).toBeNull()
   })
 })
+
+describe('dashboard tips', () => {
+  it('has exactly as many tips as the dashboard rotates through (TIP_COUNT)', async () => {
+    const en = (await import('@/locales/en.json')).default as { pages: { dashboard: { tips: string[] } } }
+    expect(en.pages.dashboard.tips).toHaveLength(5)
+  })
+})

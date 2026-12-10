@@ -66,7 +66,7 @@ test.describe('wide screens', () => {
     // What a screen reader hears for the header navigation.
     await expect(nav).toMatchAriaSnapshot(`
       - navigation "Main navigation":
-        - link "EnglishSchool"
+        - link "Speak-It"
         - list:
           - listitem:
             - link "Home"

@@ -63,7 +63,7 @@ function clearFilters(): void {
 
     <ErrorState v-if="query.isError.value" @retry="query.refetch()" />
 
-    <div v-else-if="!query.data.value" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div v-else-if="!query.data.value" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
       <SkeletonBlock v-for="n in 3" :key="n" class="h-56" />
     </div>
 
@@ -120,7 +120,7 @@ function clearFilters(): void {
         <p class="sr-only" role="status">{{ t('pages.catalogue.resultCount', courses.length) }}</p>
         <ul
           v-if="courses.length > 0"
-          class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
           :aria-label="t('pages.catalogue.listLabel')"
         >
           <li v-for="course in courses" :key="course.id">

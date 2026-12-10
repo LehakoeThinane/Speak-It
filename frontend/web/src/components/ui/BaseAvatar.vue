@@ -10,12 +10,14 @@ const props = withDefaults(
   { src: undefined, size: 'md', labelled: false },
 )
 
+/** First letter of up to two words. Punctuation is skipped, so "Thandi (demo adult)" gives "TD", not "T(". */
 const initials = computed(() =>
   props.name
     .split(/\s+/)
-    .filter(Boolean)
+    .map((part) => part.match(/\p{L}/u)?.[0])
+    .filter((letter): letter is string => !!letter)
     .slice(0, 2)
-    .map((part) => part[0]!.toLocaleUpperCase())
+    .map((letter) => letter.toLocaleUpperCase())
     .join(''),
 )
 

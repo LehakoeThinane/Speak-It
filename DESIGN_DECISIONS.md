@@ -148,3 +148,23 @@ and dark; phones: bottom tab bar; glass on learner pages, solid panels on dense 
 Not automated: axe (it would be a new dependency) and a real screen-reader pass (NVDA / VoiceOver), which should
 be done by hand before launch. Moving focus to the main heading after in-app navigation is a suggested follow-up;
 it needs care around drawers that return focus to their opener.
+
+## Name and wide-screen layout (2026-12-10)
+
+- **Product name shown to users is "Speak-It"** (interface strings, email sender name, authenticator-app issuer).
+  The code namespace stays `EnglishSchool` (CLAUDE.md: the name lives in config and the root namespace only).
+- **Header**: three columns from `md` up — logo at the start, section links centred, account at the end.
+- **Width**: content and header go up to 110rem (1760 px) with 16/24/32 px side padding, instead of 72rem; card grids
+  add a column on very wide screens. Line length inside lessons stays readable because the outline takes a column.
+- **Lesson header**: the trial badge sits next to the course title instead of being pushed to the far end.
+- **Avatar initials** skip punctuation ("Thandi (demo adult)" → "TD").
+
+## Home redesign (2026-12-10)
+
+- **Hero**: a time-of-day line ("Good afternoon"), "Welcome, {name}" and the tagline, with three stat tiles —
+  courses, lessons done, trial days left — on the end side (stacked under the greeting on phones).
+- **Two columns from lg** (2 : 1): the main column has the continue card (or, with no courses, "Get started in 3
+  steps") and the course list, shown only from two courses because the continue card already covers one. The side
+  column has the children panel (guardians), up to three recommended courses (own track first) and a daily tip.
+- **Staff** get the hero with their short message and the "Manage courses" button.
+- Tips are a fixed list of five in the locale; a unit test keeps the count in step with the page.

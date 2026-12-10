@@ -40,6 +40,7 @@ export default defineConfigWithVueTs(
             '/^pages\\.admin\\.(status|tracks|itemTypes|unlock|upload\\.status|review\\.done)\\./',
             '/^pages\\.lesson\\.lockReasons\\./',
             '/^preferences\\.themes\\./',
+            '/^pages\\.dashboard\\.(greeting|start|tips)\\b/',
             '/^app\\.(home|courses|myLearning|adminCourses)$/',
           ],
         },
