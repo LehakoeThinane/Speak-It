@@ -27,7 +27,7 @@ onMounted(async () => {
 
 <template>
   <div
-    class="mx-auto flex max-w-md flex-col gap-6 rounded-lg border border-border bg-surface p-6 shadow-card sm:p-8"
+    class="glass-strong mx-auto mt-2 flex max-w-md flex-col gap-6 rounded-3xl p-6 shadow-[var(--shadow-glass),var(--shadow-glow-primary)] sm:mt-6 sm:p-8"
   >
     <h1 class="text-2xl font-semibold text-text">{{ $t('pages.confirmEmail.title') }}</h1>
     <p v-if="state === 'working'" role="status">{{ $t('pages.confirmEmail.working') }}</p>

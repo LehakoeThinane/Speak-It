@@ -125,3 +125,10 @@ and dark; phones: bottom tab bar; glass on learner pages, solid panels on dense 
 - **Signed-out header on phones** shows only the logo mark so Sign in and Create an account fit at 360 px.
 - **Trial days left** absorb up to an hour of device clock skew; a clock a second behind the server showed a fresh
   trial as "15 days left".
+
+## UI-G step 5 — account pages and admin (2026-12-10)
+
+- **Account pages** (sign in, register, confirm email, forgot and reset password, add a child, reset a child's PIN,
+  accept a staff invitation) sit on one strong-glass card with a soft primary glow, centred over the aurora.
+- **Admin and staff screens** keep solid panels (the BaseCard default) for dense tables and forms; their only glass
+  is the shared header and navigation. Two-factor setup is a staff screen, so it stays solid too.
