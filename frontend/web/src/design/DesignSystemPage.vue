@@ -349,6 +349,17 @@ const tones: BadgeTone[] = ['neutral', 'primary', 'accent', 'warm', 'success', '
           <p class="mt-1 text-muted">{{ $t('designSystem.cardBody') }}</p>
           <BaseButton class="mt-4" variant="accent">{{ $t('designSystem.continue') }}</BaseButton>
         </BaseCard>
+        <!-- Learner pages: frosted glass; interactive cards lift and glow on hover and keyboard focus. -->
+        <BaseCard glass>
+          <h3 class="text-lg font-semibold">{{ $t('designSystem.cardTitle') }}</h3>
+          <p class="mt-1 text-muted">{{ $t('designSystem.cardBody') }}</p>
+          <BaseBadge class="mt-4" tone="primary">{{ $t('designSystem.inProgress') }}</BaseBadge>
+        </BaseCard>
+        <BaseCard glass interactive>
+          <h3 class="text-lg font-semibold">{{ $t('designSystem.cardTitle') }}</h3>
+          <p class="mt-1 text-muted">{{ $t('designSystem.cardBody') }}</p>
+          <BaseButton class="mt-4">{{ $t('designSystem.continue') }}</BaseButton>
+        </BaseCard>
       </div>
     </section>
   </div>

@@ -45,9 +45,9 @@ async function onKey(event: KeyboardEvent): Promise<void> {
         :aria-controls="`${id}-panel`"
         :tabindex="model === tab.value ? 0 : -1"
         :class="[
-          '-mb-px min-h-11 shrink-0 border-b-3 px-4 font-semibold transition-colors duration-150',
+          '-mb-px min-h-11 shrink-0 rounded-t-lg border-b-3 px-4 font-semibold transition-colors duration-150 hover:bg-surface-muted/60',
           model === tab.value
-            ? 'border-primary text-primary'
+            ? 'border-primary text-primary [text-shadow:0_0_18px_color-mix(in_srgb,var(--es-primary)_45%,transparent)]'
             : 'border-transparent text-muted hover:border-border hover:text-text',
         ]"
         @click="model = tab.value"

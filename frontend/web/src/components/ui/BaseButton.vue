@@ -32,8 +32,8 @@ const props = withDefaults(
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-on-primary hover:bg-primary-hover',
-  accent: 'bg-accent text-on-accent hover:bg-accent-hover',
+  primary: 'bg-primary text-on-primary hover:bg-primary-hover hover:shadow-glow-primary focus-visible:shadow-glow-primary',
+  accent: 'bg-accent text-on-accent hover:bg-accent-hover hover:shadow-glow-accent focus-visible:shadow-glow-accent',
   secondary: 'border border-border bg-surface text-text hover:bg-surface-muted',
   ghost: 'text-primary hover:bg-surface-muted',
   danger: 'bg-danger text-white hover:opacity-90 dark:text-slate-900',
@@ -45,7 +45,9 @@ const sizes: Record<ButtonSize, string> = {
 }
 
 const classes = computed(() => [
-  'inline-flex items-center justify-center gap-2 rounded-md font-semibold transition-colors duration-150 ease-out',
+  'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-[color,background-color,box-shadow,transform] duration-150 ease-out',
+  // A small press so taps feel physical; off for people who ask for less motion.
+  'enabled:active:scale-[0.97] motion-reduce:transform-none',
   'disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress',
   variants[props.variant],
   sizes[props.size],

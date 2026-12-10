@@ -96,3 +96,14 @@ and dark; phones: bottom tab bar; glass on learner pages, solid panels on dense 
 - **Account panel**: name, theme (Auto / Light / Dark radios), larger text switch, sign out. One component for both.
 - **Guardian check**: "is a guardian" means `user.kind === 'Holder'` *and* a guardian account. A child's account is
   their guardian's, so the account type alone showed children the guardian dashboard and their username.
+
+## UI-G step 3 — components (2026-12-10)
+
+- **Cards**: solid by default (admin). `glass` frosts a card for learner pages; `interactive` adds lift and glow.
+- **Buttons**: rounded-lg; primary and accent glow on hover and keyboard focus; a 3% press on tap. No motion
+  under `prefers-reduced-motion`.
+- **Dialogs and drawers**: strong glass with a blurred backdrop; modals pop in, drawers slide from the end edge
+  (mirrored in right-to-left). **Toasts**: strong glass that slides up; success toasts glow green.
+- **Progress**: bars and rings glow in their own colour and animate to the new value.
+- **Tabs**: the active tab's label glows softly. **Badges**: a thin highlight on the top edge. **Inputs**: rounded-lg
+  with a primary border and glow on focus, alongside the focus outline (which stays the accessible indicator).

@@ -30,6 +30,7 @@ const dash = computed(() => `${percent.value} 100`)
         stroke-width="3.5"
         stroke-linecap="round"
         :stroke-dasharray="dash"
+        class="drop-shadow-[0_0_3px_var(--es-primary)] transition-[stroke-dasharray] duration-500 ease-out motion-reduce:transition-none"
       />
     </svg>
     <span class="text-sm font-bold text-text" aria-hidden="true">{{

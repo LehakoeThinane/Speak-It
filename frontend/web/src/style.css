@@ -43,6 +43,23 @@ body {
     background-color: rgb(from var(--es-glass) r g b / var(--es-glass-strong-alpha));
   }
 
+  /* Dialogs ease in: modals pop, drawers slide from the end edge (mirrored for right-to-left). */
+  dialog.dialog-pop[open] {
+    animation: es-pop 180ms ease-out;
+  }
+  dialog.dialog-slide[open] {
+    animation: es-slide 220ms ease-out;
+  }
+  [dir='rtl'] dialog.dialog-slide[open] {
+    animation-name: es-slide-rtl;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    dialog.dialog-pop[open],
+    dialog.dialog-slide[open] {
+      animation: none;
+    }
+  }
+
   /* Lifts and glows on hover and keyboard focus: cards and other large targets. */
   .glow-hover {
     transition:
@@ -189,5 +206,22 @@ html.text-large {
   }
   .prose hr {
     border-color: var(--es-border);
+  }
+}
+
+@keyframes es-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes es-slide {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes es-slide-rtl {
+  from {
+    transform: translateX(-100%);
   }
 }
