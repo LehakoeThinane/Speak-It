@@ -821,6 +821,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/learning/enrolments/{enrolmentId}/items/{itemId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a lesson item as done (repeats change nothing) */
+        post: operations["CompleteLessonItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/enrolments/{enrolmentId}/items/{itemId}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The learner's notes on a lesson (their guardian can read them) */
+        get: operations["ListNotes"];
+        put?: never;
+        /** Write a note on a lesson (the learner only) */
+        post: operations["WriteNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learning/enrolments/{enrolmentId}/items/{itemId}/notes/{noteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a note (the learner only) */
+        put: operations["EditNote"];
+        post?: never;
+        /** Delete a note (the learner only) */
+        delete: operations["DeleteNote"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1036,6 +1089,10 @@ export interface components {
             /** @description One of the recovery codes, if the phone is lost. */
             recoveryCode: null | string;
         };
+        /** @description Change a note's text. */
+        EditNoteRequest: {
+            body: string;
+        };
         /** @description Turn two-factor on by proving the authenticator app works. */
         EnableTwoFactorCommand: {
             /** @description The current 6-digit code from the app. */
@@ -1043,7 +1100,7 @@ export interface components {
         };
         /**
          * @description An enrolment as its account sees it. string EnrolmentDto.Status is "Trial" or "Ended"; bool EnrolmentDto.HasAccess is
-         *     worked out at the time of the request.
+         *     worked out at the time of the request. int EnrolmentDto.LessonsDone of int EnrolmentDto.LessonCount come from Learning.
          */
         EnrolmentDto: {
             /** Format: uuid */
@@ -1065,6 +1122,10 @@ export interface components {
             /** Format: date-time */
             endedAt: null | string;
             hasAccess: boolean;
+            /** Format: int32 */
+            lessonsDone: number | string;
+            /** Format: int32 */
+            lessonCount: number | string;
         };
         /** @description The learner's course outline with what they may open now (D4). Lesson content is fetched per item. */
         EnrolmentOutline: {
@@ -1243,11 +1304,27 @@ export interface components {
             /** Format: int32 */
             index: number | string;
         };
+        /** @description A note as the learner (or their guardian) sees it. bool NoteDto.CanEdit is true only for the learner. */
+        NoteDto: {
+            /** Format: uuid */
+            id: string;
+            body: string;
+            /** Format: int32 */
+            positionSeconds: null | number | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            canEdit: boolean;
+        };
         /** @description The full new order: every current ID exactly once. */
         OrderRequest: {
             ids: string[];
         };
-        /** @description string OutlineEntry.Access is Open, Preview or Locked; string OutlineEntry.LockReason says why. */
+        /**
+         * @description string OutlineEntry.Access is Open, Preview or Locked; string OutlineEntry.LockReason says why. bool OutlineEntry.Completed
+         *             is the learner's progress (Learning).
+         */
         OutlineEntry: {
             /** Format: uuid */
             id: string;
@@ -1262,6 +1339,7 @@ export interface components {
             opensAt: null | string;
             /** Format: date-time */
             dueAt: null | string;
+            completed: boolean;
         };
         OutlineModule: {
             /** Format: uuid */
@@ -1499,6 +1577,16 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
             providerVideoId: string;
+        };
+        /** @description Write a note on a lesson. */
+        WriteNoteRequest: {
+            /** @description Plain text, up to 2,000 characters. */
+            body: string;
+            /**
+             * Format: int32
+             * @description Optional moment in the lesson video.
+             */
+            positionSeconds: null | number | string;
         };
     };
     responses: never;
@@ -4115,6 +4203,271 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CompleteLessonItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrolmentId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListNotes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrolmentId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteDto"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    WriteNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrolmentId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WriteNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    EditNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrolmentId: string;
+                itemId: string;
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DeleteNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrolmentId: string;
+                itemId: string;
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
